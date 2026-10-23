@@ -162,4 +162,4 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 2. Database: MySQL atau PostgreSQL?
 3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship?
 4. Hosting production (VPS, Laravel Cloud, Forge, dll.)?
-5. Logo, warna, dan font brand Neoskara.
+5. Logo, warna, dan font brand Neoskara. **Sementara (23 Okt 2026):** palet netral (hitam/putih/abu, aksen merah tua `#b3262d`), font Inter via Bunny Fonts, logo teks "NEOSKARA". Semua didefinisikan sebagai token `@theme` di `resources/css/app.css`, jadi cukup ganti di sana saat aset brand final tersedia.
