@@ -7,20 +7,20 @@
 
 @php
     $variants = [
-        'primary' => 'bg-ink text-surface hover:bg-ink/85 disabled:bg-ink-subtle',
-        'secondary' => 'border border-ink bg-surface text-ink hover:bg-surface-muted disabled:border-line disabled:text-ink-subtle',
-        'ghost' => 'bg-transparent text-ink hover:bg-surface-muted disabled:text-ink-subtle',
-        'accent' => 'bg-accent text-on-accent hover:bg-accent-hover disabled:bg-ink-subtle',
+        'primary' => 'border-transparent bg-accent text-on-accent hover:bg-accent-hover disabled:bg-ink-subtle',
+        'outline' => 'border-ink text-ink hover:bg-ink hover:text-surface disabled:border-line disabled:text-ink-subtle',
+        'light' => 'border-transparent bg-ink text-surface hover:bg-accent hover:text-on-accent disabled:bg-ink-subtle',
+        'ghost' => 'border-transparent text-ink hover:bg-ink/10 disabled:text-ink-subtle',
     ];
 
     $sizes = [
-        'sm' => 'h-9 px-4 text-xs',
-        'md' => 'h-11 px-6 text-sm',
-        'lg' => 'h-12 px-8 text-sm',
+        'sm' => 'min-h-10 px-4 text-xs',
+        'md' => 'min-h-12 px-7 text-[13px]',
+        'lg' => 'min-h-14 px-8 text-sm',
     ];
 
     $classes = implode(' ', [
-        'inline-flex items-center justify-center gap-2 font-semibold uppercase tracking-wider transition-colors disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-[2px] border font-bold tracking-[0.14em] uppercase transition-colors duration-300 ease-brand disabled:cursor-not-allowed',
         $variants[$variant] ?? $variants['primary'],
         $sizes[$size] ?? $sizes['md'],
     ]);

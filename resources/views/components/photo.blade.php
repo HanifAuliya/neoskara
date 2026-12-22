@@ -1,0 +1,22 @@
+@props([
+    'photo',
+    'ratio' => 'aspect-[3/4.6]',
+    'priority' => false,
+])
+
+{{-- Foto dengan keterangan dan titik fokus yang nanti diatur dari CMS. --}}
+<figure {{ $attributes->class('grain relative m-0 overflow-hidden bg-surface-raised') }}>
+    <img
+        src="{{ asset($photo['src']) }}"
+        alt="{{ $photo['alt'] }}"
+        @if ($priority) fetchpriority="high" @else loading="lazy" @endif
+        decoding="async"
+        style="object-position: {{ \App\Support\ImageFocus::toCss($photo['focus'] ?? null) }}"
+        @class(['block h-auto w-full object-cover contrast-105 saturate-90', $ratio])
+    >
+    @if (filled($photo['caption'] ?? null))
+        <figcaption class="absolute bottom-3 left-3 bg-surface/70 px-2 py-1 text-[11px] tracking-[0.12em] uppercase">
+            {{ $photo['caption'] }}
+        </figcaption>
+    @endif
+</figure>

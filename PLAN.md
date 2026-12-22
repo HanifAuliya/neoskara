@@ -55,6 +55,7 @@ Sumber versi: [Laravel 13 release notes](https://laravel.com/docs/13.x/releases.
 - Kelola pesanan: ubah status, input resi, lihat log pembayaran
 - Laporan penjualan sederhana
 - Akses admin dengan peran (role) & 2FA
+- **Editor halaman ala Google Sites** (permintaan Hanif, 22 Des 2026): semua isi halaman bisa diubah dari admin, yaitu teks, foto, tautan, posisi/titik fokus foto, sisi foto (kiri/kanan), urutan blok, serta menambah dan menyembunyikan blok. Beranda sudah disusun dari blok di `app/Support/HomeContent.php` dengan bentuk data yang siap dipindah ke database.
 
 ## 5. Arsitektur kode
 
@@ -162,4 +163,4 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 2. Database: MySQL atau PostgreSQL?
 3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship?
 4. Hosting production (VPS, Laravel Cloud, Forge, dll.)?
-5. Logo, warna, dan font brand Neoskara. **Sementara (23 Okt 2026):** palet netral (hitam/putih/abu, aksen merah tua `#b3262d`), font Inter via Bunny Fonts, logo teks "NEOSKARA". Semua didefinisikan sebagai token `@theme` di `resources/css/app.css`, jadi cukup ganti di sana saat aset brand final tersedia.
+5. ~~Logo, warna, dan font brand Neoskara~~ → **Tema gelap dari desain [neoskara-ui](https://github.com/HanifAuliya/neoskara-ui)** (22 Des 2026): latar `#0b0b0c`, teks `#f1ece4`, aksen merah logo `#e0301e`, oranye `#f39a2b`; font Archivo (condensed) + Cinzel untuk kampanye, disimpan lokal lewat paket npm Fontsource (tanpa CDN). Logo asli di `public/images/brand/`. Token tetap di `@theme` `resources/css/app.css`.

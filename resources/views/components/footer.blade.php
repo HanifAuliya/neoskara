@@ -1,79 +1,51 @@
 @php
+    $home = route('home');
     $groups = [
+        __('store.footer.shop') => [
+            ['label' => __('store.footer.all_products'), 'href' => $home.'#shop'],
+            ['label' => __('store.nav.campaign'), 'href' => $home.'#saveborneo'],
+            ['label' => __('store.nav.community'), 'href' => $home.'#neofc'],
+        ],
+        // Halaman bantuan dibuat di tahap SEO dan halaman info.
         __('store.footer.help') => [
-            __('store.footer.shipping'),
-            __('store.footer.returns'),
-            __('store.footer.size_guide'),
-            __('store.footer.faq'),
+            ['label' => __('store.footer.size_guide'), 'href' => '#'],
+            ['label' => __('store.footer.preorder_guide'), 'href' => '#'],
+            ['label' => __('store.footer.shipping'), 'href' => '#'],
+            ['label' => __('store.footer.returns'), 'href' => '#'],
         ],
-        __('store.footer.policies') => [
-            __('store.footer.privacy'),
-            __('store.footer.terms'),
-        ],
-    ];
-
-    $socials = [
-        ['label' => 'Instagram', 'href' => '#'],
-        ['label' => 'TikTok', 'href' => '#'],
-        ['label' => 'YouTube', 'href' => '#'],
     ];
 @endphp
 
-<footer class="mt-24 border-t border-line bg-surface-muted">
-    <x-container class="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-        <div class="lg:col-span-3">
-            <a href="{{ route('home') }}" class="text-lg font-bold tracking-brand">NEOSKARA</a>
-            <p class="mt-3 max-w-xs text-sm text-ink-muted">{{ __('store.tagline') }}</p>
+<footer class="bg-surface-deep pt-12 text-sm text-ink-muted md:pt-20">
+    <x-container class="grid grid-cols-2 gap-8 md:grid-cols-[1.6fr_repeat(3,1fr)]">
+        <div class="col-span-2 md:col-span-1">
+            <img src="{{ asset('images/brand/logo-white.png') }}" alt="Neoskara" width="217" height="59" class="h-auto w-42.5" loading="lazy">
+            <p class="mt-4 max-w-[24em]">{{ __('store.footer.address') }}</p>
         </div>
 
         @foreach ($groups as $title => $items)
-            <div class="lg:col-span-2">
-                <h2 class="text-xs font-semibold uppercase tracking-wider">{{ $title }}</h2>
-                <ul class="mt-4 space-y-2 text-sm text-ink-muted">
+            <div>
+                <h2 class="mb-3.5 text-xs leading-normal font-bold tracking-[0.18em] text-ink uppercase [font-stretch:normal]">{{ $title }}</h2>
+                <ul class="space-y-2">
                     @foreach ($items as $item)
-                        <li><a href="#" class="hover:text-ink hover:underline">{{ $item }}</a></li>
+                        <li><a href="{{ $item['href'] }}" class="hover:text-ink">{{ $item['label'] }}</a></li>
                     @endforeach
                 </ul>
             </div>
         @endforeach
 
-        <div class="lg:col-span-2">
-            <h2 class="text-xs font-semibold uppercase tracking-wider">{{ __('store.footer.contact') }}</h2>
-            <address class="mt-4 space-y-2 text-sm not-italic text-ink-muted">
-                <a href="mailto:{{ __('store.footer.contact_email') }}" class="block hover:text-ink hover:underline">{{ __('store.footer.contact_email') }}</a>
-                <p>{{ __('store.footer.contact_hours') }}</p>
-            </address>
-            <h2 class="mt-6 text-xs font-semibold uppercase tracking-wider">{{ __('store.footer.social') }}</h2>
-            <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-muted">
-                @foreach ($socials as $social)
-                    <li><a href="{{ $social['href'] }}" class="hover:text-ink hover:underline">{{ $social['label'] }}</a></li>
+        <div>
+            <h2 class="mb-3.5 text-xs leading-normal font-bold tracking-[0.18em] text-ink uppercase [font-stretch:normal]">{{ __('store.footer.follow') }}</h2>
+            <ul class="space-y-2">
+                @foreach (\App\Support\HomeContent::socials() as $social)
+                    <li><a href="{{ $social['href'] }}" target="_blank" rel="noopener" class="hover:text-ink">{{ $social['label'] }}</a></li>
                 @endforeach
             </ul>
         </div>
-
-        <div class="sm:col-span-2 lg:col-span-3" x-data="{ submitted: false }">
-            <h2 class="text-xs font-semibold uppercase tracking-wider">{{ __('store.footer.newsletter') }}</h2>
-            <p class="mt-4 text-sm text-ink-muted">{{ __('store.footer.newsletter_text') }}</p>
-            <form class="mt-4 flex gap-2" x-on:submit.prevent="submitted = true">
-                <label for="newsletter-email" class="sr-only">{{ __('store.footer.newsletter_email') }}</label>
-                <input
-                    id="newsletter-email"
-                    type="email"
-                    name="email"
-                    required
-                    autocomplete="email"
-                    placeholder="{{ __('store.footer.newsletter_placeholder') }}"
-                    class="h-11 min-w-0 flex-1 border border-line bg-surface px-3 text-sm placeholder:text-ink-subtle"
-                >
-                <x-button type="submit">{{ __('store.footer.newsletter_submit') }}</x-button>
-            </form>
-            <p x-show="submitted" x-cloak role="status" class="mt-2 text-sm text-ink-muted">{{ __('store.footer.newsletter_soon') }}</p>
-        </div>
     </x-container>
 
-    <div class="border-t border-line">
-        <x-container class="py-6 text-xs text-ink-subtle">
-            {{ __('store.footer.copyright', ['year' => now()->year]) }}
-        </x-container>
-    </div>
+    <x-container class="mt-12 flex flex-wrap justify-between gap-2 border-t border-line pt-5 pb-7 text-xs tracking-[0.08em] uppercase">
+        <p>{{ __('store.footer.copyright', ['year' => now()->year]) }}</p>
+        <p>{{ __('store.footer.origin') }}</p>
+    </x-container>
 </footer>

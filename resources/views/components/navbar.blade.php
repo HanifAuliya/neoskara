@@ -1,75 +1,80 @@
 @php
+    $home = route('home');
     $links = [
-        ['label' => __('store.nav.home'), 'href' => route('home'), 'active' => request()->routeIs('home')],
-        ['label' => __('store.nav.collections'), 'href' => '#', 'active' => false],
-        ['label' => __('store.nav.lookbook'), 'href' => '#', 'active' => false],
-        ['label' => __('store.nav.about'), 'href' => '#', 'active' => false],
+        ['label' => __('store.nav.shop'), 'href' => $home.'#shop'],
+        ['label' => __('store.nav.campaign'), 'href' => $home.'#saveborneo'],
+        ['label' => __('store.nav.community'), 'href' => $home.'#neofc'],
+        ['label' => __('store.nav.about'), 'href' => $home.'#tentang'],
     ];
+    $announcement = \App\Support\HomeContent::announcement();
 @endphp
 
-<header
-    x-data="{ open: false }"
-    x-on:keydown.escape.window="if (open) { open = false; $refs.menuButton.focus() }"
-    class="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur"
->
-    <x-container class="flex h-16 items-center justify-between gap-4">
-        <div class="flex flex-1 items-center md:hidden">
-            <button
-                type="button"
-                x-ref="menuButton"
-                x-on:click="open = !open"
-                x-bind:aria-expanded="open.toString()"
-                x-bind:aria-label="open ? @js(__('store.nav.close_menu')) : @js(__('store.nav.open_menu'))"
-                aria-controls="mobile-menu"
-                aria-expanded="false"
-                aria-label="{{ __('store.nav.open_menu') }}"
-                class="-ml-2 inline-flex size-10 items-center justify-center"
-            >
-                <svg x-show="!open" class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                </svg>
-                <svg x-show="open" x-cloak class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
+<div class="bg-accent px-4 py-2.5 text-center text-[11px] tracking-[0.1em] text-on-accent uppercase sm:text-xs sm:tracking-[0.16em]">
+    <a href="{{ $home.$announcement['href'] }}" class="hover:underline">
+        {{ $announcement['text'] }} <strong class="font-extrabold">{{ $announcement['highlight'] }}</strong> now <span aria-hidden="true">→</span>
+    </a>
+</div>
 
-        <a href="{{ route('home') }}" class="text-lg font-bold tracking-brand md:flex-1">
-            NEOSKARA
+<header
+    x-data="{ open: false, scrolled: false }"
+    x-init="scrolled = window.scrollY > 8"
+    x-on:scroll.window.passive="scrolled = window.scrollY > 8"
+    x-on:keydown.escape.window="if (open) { open = false; $refs.menuButton.focus() }"
+    x-effect="document.body.classList.toggle('overflow-hidden', open)"
+    x-bind:class="scrolled || open ? 'border-line' : 'border-transparent'"
+    class="sticky top-0 z-50 border-b border-transparent bg-surface/80 backdrop-blur-md transition-colors duration-300"
+>
+    <x-container class="flex h-16 items-center gap-2 md:h-18 md:gap-6">
+        <button
+            type="button"
+            x-ref="menuButton"
+            x-on:click="open = !open"
+            x-bind:aria-expanded="open.toString()"
+            x-bind:aria-label="open ? @js(__('store.nav.close_menu')) : @js(__('store.nav.open_menu'))"
+            aria-controls="mobile-menu"
+            aria-expanded="false"
+            aria-label="{{ __('store.nav.open_menu') }}"
+            class="-ml-2.5 inline-grid size-11 place-items-center rounded-full hover:bg-ink/10 md:hidden"
+        >
+            <span class="relative block h-3.5 w-5" aria-hidden="true">
+                <span class="absolute top-0 left-0 h-[1.6px] w-full bg-current transition-transform duration-300 ease-brand" x-bind:class="open && 'translate-y-[6px] rotate-45'"></span>
+                <span class="absolute top-[6px] left-0 h-[1.6px] w-full bg-current transition-opacity duration-300" x-bind:class="open && 'opacity-0'"></span>
+                <span class="absolute top-[12px] left-0 h-[1.6px] w-full bg-current transition-transform duration-300 ease-brand" x-bind:class="open && '-translate-y-[6px] -rotate-45'"></span>
+            </span>
+        </button>
+
+        <a href="{{ $home }}" class="mr-auto shrink-0">
+            <img src="{{ asset('images/brand/logo.png') }}" alt="{{ __('store.brand_home') }}" width="217" height="59" class="h-auto w-31 md:w-37.5">
         </a>
 
         <nav aria-label="{{ __('store.nav.label') }}" class="hidden md:block">
-            <ul class="flex items-center gap-8 text-sm font-medium">
+            <ul class="flex items-center gap-6 lg:gap-8">
                 @foreach ($links as $link)
                     <li>
                         <a
                             href="{{ $link['href'] }}"
-                            @if ($link['active']) aria-current="page" @endif
-                            @class([
-                                'border-b-2 py-1 transition-colors',
-                                'border-ink' => $link['active'],
-                                'border-transparent text-ink-muted hover:text-ink' => ! $link['active'],
-                            ])
+                            class="relative py-1.5 text-[13px] font-semibold tracking-[0.14em] uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100"
                         >{{ $link['label'] }}</a>
                     </li>
                 @endforeach
             </ul>
         </nav>
 
-        <div class="flex flex-1 items-center justify-end gap-1">
-            <a href="#" class="inline-flex size-10 items-center justify-center" aria-label="{{ __('store.nav.search') }}">
-                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+        <div class="flex items-center gap-1">
+            {{-- Pencarian, akun, dan keranjang dibuat di tahap katalog dan keranjang. --}}
+            <a href="#" class="inline-grid size-11 place-items-center rounded-full hover:bg-ink/10" aria-label="{{ __('store.nav.search') }}">
+                <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
                 </svg>
             </a>
-            <a href="#" class="hidden size-10 items-center justify-center sm:inline-flex" aria-label="{{ __('store.nav.account') }}">
-                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+            <a href="#" class="hidden size-11 place-items-center rounded-full hover:bg-ink/10 sm:inline-grid" aria-label="{{ __('store.nav.account') }}">
+                <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.75" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
                 </svg>
             </a>
-            <a href="#" class="relative inline-flex size-10 items-center justify-center" aria-label="{{ __('store.nav.cart') }}">
-                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+            <a href="#" class="-mr-2.5 inline-grid size-11 place-items-center rounded-full hover:bg-ink/10" aria-label="{{ __('store.nav.cart') }}">
+                <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
                 </svg>
             </a>
         </div>
@@ -79,23 +84,28 @@
         id="mobile-menu"
         x-show="open"
         x-cloak
-        x-transition.opacity
+        x-transition:enter="transition duration-300 ease-brand"
+        x-transition:enter-start="-translate-y-2 opacity-0"
+        x-transition:leave="transition duration-200"
+        x-transition:leave-end="opacity-0"
         aria-label="{{ __('store.nav.label') }}"
-        class="border-t border-line bg-surface md:hidden"
+        class="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-surface md:hidden"
     >
-        <x-container as="ul" class="flex flex-col py-2">
-            @foreach ($links as $link)
+        <x-container class="py-6">
+            <ul>
+                @foreach ($links as $link)
+                    <li>
+                        <a
+                            href="{{ $link['href'] }}"
+                            x-on:click="open = false"
+                            class="font-condensed block border-b border-line py-4 text-3xl font-extrabold uppercase"
+                        >{{ $link['label'] }}</a>
+                    </li>
+                @endforeach
                 <li>
-                    <a
-                        href="{{ $link['href'] }}"
-                        @if ($link['active']) aria-current="page" @endif
-                        @class(['block py-3 text-base', 'font-semibold' => $link['active'], 'text-ink-muted' => ! $link['active']])
-                    >{{ $link['label'] }}</a>
+                    <a href="#" x-on:click="open = false" class="block py-4 text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">{{ __('store.nav.account') }}</a>
                 </li>
-            @endforeach
-            <li class="border-t border-line">
-                <a href="#" class="block py-3 text-base text-ink-muted">{{ __('store.nav.account') }}</a>
-            </li>
+            </ul>
         </x-container>
     </nav>
 </header>

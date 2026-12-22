@@ -1,14 +1,14 @@
-@props(['variant' => 'neutral'])
+@props(['variant' => 'accent'])
 
 @php
     $variants = [
-        'neutral' => 'bg-surface-muted text-ink',
-        'dark' => 'bg-ink text-surface',
         'accent' => 'bg-accent text-on-accent',
-        'outline' => 'border border-line bg-surface text-ink-muted',
+        'dark' => 'bg-surface text-ink',
+        'light' => 'bg-ink text-surface',
+        'outline' => 'border border-line bg-surface/70 text-ink',
     ];
 @endphp
 
-<span {{ $attributes->class(['inline-flex items-center px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider', $variants[$variant] ?? $variants['neutral']]) }}>
+<span {{ $attributes->class(['inline-flex items-center px-2.5 py-1 text-[11px] font-bold tracking-[0.12em] uppercase', $variants[$variant] ?? $variants['accent']]) }}>
     {{ $slot }}
 </span>
