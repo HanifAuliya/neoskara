@@ -146,6 +146,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 2. Katalog ✅ | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk (selesai 28 Des 2026, lihat bagian 12) |
 | 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk & beranda bisa dikelola (selesai 28 Des 2026, lihat bagian 13) |
 | 3b. Akun & email ✅ | Akun pembeli (daftar, masuk, verifikasi, reset, akun saya), daftar email double opt-in, kampanye email dari CMS | Pembeli punya akun, toko bisa kirim promo (selesai 28 Des 2026, lihat bagian 14) |
+| 3c. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
 | 4. Keranjang & alamat | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
@@ -271,7 +272,7 @@ Belum dikerjakan dari permintaan ini:
 
 ## 14. Catatan Tahap 3b (akun pembeli, daftar email, kampanye email, 28 Des 2026)
 
-Tahap ini mengambil bagian **akun** dari rencana Tahap 4. Keranjang, alamat, dan riwayat pesanan tetap di Tahap 4. Dasbor analitik tidak termasuk (dikerjakan terpisah).
+Tahap ini mengambil bagian **akun** dari rencana Tahap 4. Keranjang, alamat, dan riwayat pesanan tetap di Tahap 4. Dasbor analitik dikerjakan di tahap terpisah (Tahap 3c analitik, lihat bagian 15).
 
 ### Route toko
 
@@ -349,3 +350,59 @@ Supaya email promo tidak masuk spam: aktifkan SPF, DKIM, dan DMARC domain di hPa
 - Bounce/complaint dari server email belum dibaca otomatis (Hostinger SMTP tidak punya webhook); alamat yang memantul berhentikan manual di Daftar email.
 - Kebijakan privasi (halaman statis) perlu menyebut penggunaan email promo & hak hapus data; isinya dari Hanif (Tahap 8).
 - Batas kirim email harian paket Hostinger perlu dicek; kalau daftar email besar, pertimbangkan layanan email massal (mis. Brevo/Mailgun) di belakang `MAIL_MAILER` yang sama.
+
+## 15. Catatan Tahap 3c (dasbor analisis, 28 Des 2026)
+
+> Nama tahap "3c" juga dipakai commit editor visual sebelumnya; branch ini `tahap-3c-analitik`.
+
+Analitik kunjungan dibangun sendiri, mirip Plausible: **tanpa cookie, tanpa skrip pihak ketiga, tanpa menyimpan IP**. Karena tidak ada cookie atau penyimpanan di perangkat pengunjung, tidak perlu banner persetujuan cookie.
+
+| Route | Isi |
+|---|---|
+| `GET /admin/analisis` | Dasbor analisis (gate `access-admin`), menu "Analisis" di sidebar. Dasbor admin (`/admin`) menampilkan ringkasan 7 hari + tautan ke sini. |
+
+### Yang dicatat (tabel `page_views`)
+
+Satu baris per tampilan halaman: `path` (tanpa query string), `route_name`, `product_id` (halaman produk), `visitor_hash`, `referrer_host` (hanya situs luar, `www.` dibuang), `utm_source`/`utm_medium`/`utm_campaign` (huruf kecil, maks. 100 karakter), `device` (mobile/tablet/desktop dari user agent), `user_id` (pembeli yang login), `viewed_on` (tanggal WITA) dan `created_at` (WITA).
+
+- **visitor_hash** = `sha256(garam harian + IP + user agent + tanggal)`; garam = HMAC dari APP_KEY + tanggal WITA (`App\Support\Analytics\VisitorHash`). Hash berganti setiap hari, jadi pengunjung tidak bisa dilacak antarhari, dan IP/user agent mentah tidak pernah disimpan. Catatan jujur: siapa pun yang memegang APP_KEY *secara teori* bisa menebak-cocokkan IP untuk satu hari tertentu (ruang IPv4 kecil); kalau ingin lebih ketat, garam bisa diganti angka acak harian yang dibuang tengah malam (butuh penyimpanan garam di cache/DB).
+- **Pengunjung unik** = jumlah hash berbeda per hari, dijumlahkan untuk rentang. Orang yang sama di dua hari dihitung dua kali (sama seperti Plausible).
+
+### Yang tidak dicatat
+
+Middleware `TrackPageView` (grup `web`) mencatat di `terminate()` setelah respons terkirim, lewat Action `RecordPageView`, dibungkus try/catch (analitik tidak pernah merusak halaman). Tidak dicatat: selain GET; respons selain 2xx atau bukan `text/html`; `/admin/*`; request Livewire (`X-Livewire`, `/livewire*`); prefetch/prerender (`Sec-Purpose`/`Purpose`); bot, crawler, pratinjau tautan (WhatsApp, Facebook, dll.), browser headless, Lighthouse, user agent kosong; **admin yang login**; pratinjau CMS (`?pratinjau=1`, iframe editor); browser dengan **`DNT: 1` atau `Sec-GPC: 1`**; halaman yang alamatnya memuat token rahasia (reset password, verifikasi email, konfirmasi & berhenti langganan newsletter). Matikan semua lewat `ANALYTICS_ENABLED=false`.
+
+### Dasbor
+
+- Rentang: Hari ini, 7 hari, 30 hari (bawaan), 90 hari, 12 bulan, Pilih tanggal (maks. 400 hari). Semua batas hari dalam **WITA**; dibandingkan dengan periode sebelumnya yang sama panjang (% naik/turun).
+- Angka: Pengunjung unik, Tampilan halaman, Halaman per kunjungan, Akun baru (non-admin), Pelanggan email baru (`confirmed_at` di rentang), Kampanye terkirim (mulai dikirim di rentang) + jumlah email terkirim.
+- Grafik tren: SVG dirender server (tanpa JS/CDN), batang = tampilan, garis = pengunjung, satu sumbu. Per jam untuk Hari ini, per hari sampai 92 hari, per bulan di atasnya. Ada tooltip bawaan browser, legenda, dan tabel ("Lihat sebagai tabel") untuk pembaca layar.
+- Tabel 10 teratas: Halaman, Produk paling dilihat (tautan ke edit produk), Sumber kunjungan ("Langsung / tidak diketahui" untuk tanpa referrer), Kampanye/UTM, Perangkat (porsi dari pengunjung unik).
+- Logika di `App\Actions\Analytics\GetAnalyticsReport` (hasil `AnalyticsReport`, hanya nilai skalar karena `cache.serializable_classes = false`), di-cache 5 menit per rentang (`ANALYTICS_CACHE_SECONDS`). Agregasi `GROUP BY` di kolom `viewed_on` berindeks (indeks gabungan dengan hash, path, produk, referrer).
+- Kartu "Data penjualan akan muncul setelah tahap checkout & Midtrans": belum ada tabel pesanan, tidak ada data penjualan palsu.
+
+### Email kampanye
+
+Tautan ke toko sendiri di email kampanye (produk, tombol, logo) otomatis diberi `utm_source=newsletter&utm_medium=email&utm_campaign={id}-{slug-nama}`, jadi kunjungan dari promo muncul di tabel Kampanye/UTM. Tautan ke situs lain dan tautan berhenti langganan tidak diubah.
+
+### Masa simpan
+
+`neoskara:prune-page-views` jalan setiap hari 03.15 WITA lewat `schedule:run` (cron Hostinger yang sama, bagian 14), menghapus baris lebih tua dari `ANALYTICS_RETENTION_DAYS` (bawaan 395 hari ≈ 13 bulan) bertahap per 5.000 baris.
+
+### Cara uji di lokal
+
+```
+php artisan migrate
+php artisan neoskara:demo-analytics --days=90 --fresh   # data contoh; menolak jalan di production
+```
+
+Buka `/admin/analisis`. Untuk mencoba pencatatan asli: buka toko di jendela private (tidak login admin), lalu muat ulang dasbor setelah 5 menit (cache) atau `php artisan cache:clear`. Browser dengan Do Not Track/GPC aktif (mis. Brave, Firefox mode ketat) memang tidak tercatat.
+
+### Belum dikerjakan / sengaja tidak
+
+- Realtime ("sedang online"), funnel/alur halaman, durasi kunjungan, dan bounce rate.
+- Laporan penjualan, konversi, dan nilai keranjang menunggu Tahap 5–7 (pesanan & Midtrans).
+- Lokasi/negara sengaja tidak dibuat (butuh database GeoIP dan memproses IP lebih jauh).
+- Halaman yang di-prerender browser (Speculation Rules) lalu benar-benar dibuka tidak tercatat; jumlahnya kecil.
+- Kalimat untuk kebijakan privasi (analitik tanpa cookie & tanpa IP, masa simpan 13 bulan) ditulis di halaman kebijakan privasi Tahap 8; belum dimasukkan ke `SiteTexts` karena belum ada tempat tampil yang pas.
+- Kalau trafik besar (puluhan ribu tampilan/hari), pertimbangkan tabel ringkasan harian yang diisi job terjadwal, supaya dasbor tidak memindai baris mentah.
