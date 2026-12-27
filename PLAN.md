@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.6 · 2026-12-28 · Tahap 0–3 selesai
+Status: draf v0.7 · 2026-12-28 · Tahap 0–3 dan 3b (akun & email) selesai
 
 ---
 
@@ -33,7 +33,7 @@ Prinsip utama:
 | Livewire | **4.x** (≥ 4.2) | 4.2 menambah dukungan Laravel 13 dan beberapa hardening keamanan |
 | Database | MySQL 8.4 LTS atau PostgreSQL 17 **[KEPUTUSAN]** | Wajib mendukung transaksi & row locking |
 | Frontend | Blade + Livewire 4 + Alpine.js + Tailwind CSS 4, Vite | |
-| Queue & cache | Redis | Untuk webhook, email, dan pekerjaan berat |
+| Queue & cache | Database (`QUEUE_CONNECTION=database`, `CACHE_STORE=database`) | Hosting bersama tidak punya Redis/daemon; antrean dijalankan cron `schedule:run` tiap menit (bagian 14). Redis bisa dipakai lagi kalau pindah ke VPS. |
 | Testing & kualitas | Pest, Larastan (PHPStan) level tinggi, Laravel Pint, `composer audit` | Wajib lolos di CI |
 | Payment gateway | **Midtrans (Snap)** | Hanya biaya per transaksi sukses (QRIS 0,7%, VA Rp4.000, kartu 2,9% + Rp2.000, + PPN 11% atas biaya). Lihat bagian 7 |
 | Ongkir | RajaOngkir/Komerce atau Biteship **[KEPUTUSAN]** | |
@@ -54,6 +54,7 @@ Sumber versi: [Laravel 13 release notes](https://laravel.com/docs/13.x/releases.
 - Kelola produk, varian (warna × ukuran), stok, harga, foto, koleksi, kategori
 - Kelola pesanan: ubah status, input resi, lihat log pembayaran
 - Laporan penjualan sederhana
+- Pelanggan, daftar email (ekspor CSV), dan kampanye email promo (Tahap 3b, bagian 14)
 - Akses admin dengan peran (role) & 2FA
 - **Editor halaman ala Google Sites** (permintaan Hanif, 22 Des 2026): semua isi halaman bisa diubah dari admin, yaitu teks, foto, tautan, posisi/titik fokus foto, sisi foto (kiri/kanan), urutan blok, serta menambah dan menyembunyikan blok. Beranda sudah bisa diatur lewat `/admin/beranda` (Tahap 3, lihat bagian 13); halaman lain menyusul.
 
@@ -144,7 +145,8 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 1. Desain dasar | Tema warna & font brand, layout, Navbar, Footer, komponen Blade dasar | Kerangka tampilan |
 | 2. Katalog ✅ | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk (selesai 28 Des 2026, lihat bagian 12) |
 | 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk & beranda bisa dikelola (selesai 28 Des 2026, lihat bagian 13) |
-| 4. Keranjang & akun | Keranjang (tamu & login), autentikasi, alamat | Siap checkout |
+| 3b. Akun & email ✅ | Akun pembeli (daftar, masuk, verifikasi, reset, akun saya), daftar email double opt-in, kampanye email dari CMS | Pembeli punya akun, toko bisa kirim promo (selesai 28 Des 2026, lihat bagian 14) |
+| 4. Keranjang & alamat | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
 | 7. Admin pesanan & notifikasi | Kelola pesanan, resi, email status | Operasional toko |
@@ -162,7 +164,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 1. ~~Payment gateway~~ → **Midtrans** (diputuskan 23 Okt 2026)
 2. Database: MySQL atau PostgreSQL?
 3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship?
-4. Hosting production (VPS, Laravel Cloud, Forge, dll.)?
+4. Hosting production → **Hostinger shared hosting** (arah dari Tahap 3b): tanpa daemon, antrean & jadwal lewat satu cron (bagian 14). Perlu dicek ulang sebelum go-live: versi PHP 8.5 tersedia, batas kirim email per hari, dan `proc_open`/`exec` untuk `schedule:run`.
 5. ~~Logo, warna, dan font brand Neoskara~~ → **Tema gelap dari desain [neoskara-ui](https://github.com/HanifAuliya/neoskara-ui)** (22 Des 2026): latar `#0b0b0c`, teks `#f1ece4`, aksen merah logo `#e0301e`, oranye `#f39a2b`; font Archivo (condensed) + Cinzel untuk kampanye, disimpan lokal lewat paket npm Fontsource (tanpa CDN). Logo asli di `public/images/brand/`. Token tetap di `@theme` `resources/css/app.css`.
 
 ## 12. Catatan Tahap 2 (Katalog, 28 Des 2026)
@@ -266,3 +268,84 @@ Belum dikerjakan dari permintaan ini:
 - Unggah font sendiri (sengaja tidak: hanya font yang dibundel supaya tidak memanggil server luar dan berkasnya aman).
 - Teks lain di luar daftar putih (mis. label filter, breadcrumb) masih dari file lang.
 - Unggahan foto yang ditinggal sebelum tersimpan ke draf bisa jadi berkas yatim; nanti dibersihkan job terjadwal.
+
+## 14. Catatan Tahap 3b (akun pembeli, daftar email, kampanye email, 28 Des 2026)
+
+Tahap ini mengambil bagian **akun** dari rencana Tahap 4. Keranjang, alamat, dan riwayat pesanan tetap di Tahap 4. Dasbor analitik tidak termasuk (dikerjakan terpisah).
+
+### Route toko
+
+| Route | Halaman |
+|---|---|
+| `GET /daftar` | Daftar akun (nama, email, password, centang persetujuan promo **tidak tercentang** dari awal) |
+| `GET /masuk`, `POST /keluar` | Masuk / keluar pembeli |
+| `GET /lupa-password`, `GET /reset-password/{token}` | Lupa & atur ulang password |
+| `GET /email/verifikasi`, `GET /email/verifikasi/{id}/{hash}` | Pemberitahuan & tautan verifikasi email |
+| `GET /akun` | Akun saya: ubah nama, ganti password, email promo on/off, hapus akun (butuh email terverifikasi) |
+| `GET /newsletter/konfirmasi/{token}` + `POST` | Konfirmasi double opt-in (URL bertanda tangan, berlaku 7 hari) |
+| `GET /berhenti-langganan/{token}` + `POST` | Berhenti langganan (URL bertanda tangan, tidak kedaluwarsa); `POST` juga melayani one-click RFC 8058 |
+
+### Halaman CMS
+
+| Route | Halaman |
+|---|---|
+| `GET /admin/pelanggan`, `/admin/pelanggan/{id}` | Daftar akun pembeli (cari, filter verifikasi & email promo), detail (verifikasi, persetujuan + IP, status daftar email) |
+| `GET /admin/daftar-email`, `/admin/daftar-email/ekspor` | Daftar email: filter status, cari, berhentikan manual, tambah alamat (tetap double opt-in), ekspor CSV |
+| `GET /admin/kampanye`, `/admin/kampanye/baru`, `/admin/kampanye/{id}` | Kampanye email: draf, pratinjau langsung, kirim tes, kirim/jadwalkan dengan konfirmasi, hasil (terkirim/gagal) |
+
+### Keputusan
+
+1. **Satu tabel `users`, satu guard `web`.** Pembeli dan admin dibedakan `is_admin`. Pembeli tidak bisa masuk CMS (gate `access-admin`, sudah dari Tahap 3). Sebaliknya **akun admin ditolak di `/masuk`** (pesan sama dengan password salah) dan tidak dilayani lupa password toko, supaya admin hanya masuk lewat `/admin/login` dan 2FA admin nanti tidak bisa dilewati. Admin tidak bisa menghapus akunnya dari `/akun`. Tamu yang membuka `/admin/*` diarahkan ke `/admin/login`, selain itu ke `/masuk`.
+2. **Dibangun sendiri** dengan primitif Laravel (Auth, Password broker, `MustVerifyEmail`, signed URL) dan komponen Livewire di `app/Livewire/Account/`; logika di `app/Actions/Account/` dan `app/Actions/Newsletter/`. Tanpa Breeze/Jetstream/Fortify.
+3. **Password pembeli**: `Password::defaults()` min. 10 karakter, huruf + angka, maks. 255; di production ditambah cek kebocoran (`uncompromised()`, Have I Been Pwned dengan k-anonymity). Ganti password dan reset password memutus sesi di perangkat lain; reset tidak langsung login.
+4. **Rate limit** (semua di Action): masuk 5/menit per email+IP dan 20/menit per IP; daftar 5 per 10 menit per IP; lupa password 5 per 10 menit per IP (+ broker Laravel 1/menit per akun); simpan password baru 10 per 10 menit per IP; kirim ulang verifikasi 3 per 10 menit per akun; form newsletter 5 per 10 menit per IP + kolom jebakan bot; kirim tes kampanye 20/jam per admin; tautan verifikasi `throttle:6,1`.
+5. **Persetujuan promo (UU PDP)**: centang terpisah, opsional, tidak tercentang. Saat daftar hanya dicatat di akun (`marketing_consent_at` + IP). Alamat baru masuk daftar email (`subscribed`, sumber `register`) **setelah email terverifikasi** (listener `AddConsentingCustomerToList` pada event `Verified`), jadi email orang lain yang didaftarkan tanpa izin tidak pernah dikirimi promo. Entri newsletter lama dengan email yang sama dipakai ulang dan dihubungkan ke akun. Halaman akun bisa menyalakan/mematikan langganan; berhenti langganan dari email ikut mengosongkan persetujuan di akun.
+6. **Newsletter tanpa akun = double opt-in.** Form di blok newsletter (komponen `newsletter.signup-form`; di pratinjau CMS diganti form tiruan) membuat entri `pending` dan mengirim email konfirmasi. Konfirmasi dan berhenti langganan dilakukan dengan **tombol** di halaman (POST), bukan saat tautan dibuka, supaya pemindai tautan di aplikasi email tidak ikut mengeklik. Jawaban form selalu sama (terdaftar atau belum), supaya tidak bisa dipakai menebak isi daftar. Alamat yang ditambah admin juga tetap `pending` sampai pemiliknya konfirmasi.
+7. **Setiap email promo** berisi tautan berhenti langganan bertanda tangan + header `List-Unsubscribe` dan `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058; dibutuhkan Gmail/Yahoo untuk pengirim massal). Route POST `berhenti-langganan/*` dikecualikan dari CSRF karena dikirim klien email; keamanannya dari tanda tangan URL + token acak 48 karakter.
+8. **Kampanye hanya ke `subscribed`.** `PrepareCampaignRecipients` mencatat setiap pelanggan `subscribed` di `campaign_recipients` (unique per kampanye) lalu membagi ke job `SendCampaignBatch`. Setiap penerima **diklaim** (`pending → sending`, UPDATE bersyarat) sebelum dikirim, dan status langganan dicek lagi saat kirim (yang berhenti di tengah jalan = `skipped`). Job boleh diulang/dijalankan dua worker tanpa kirim ganda. Gagal SMTP = `failed` + pesan error, tidak dikirim ulang otomatis. Kalau worker mati di tengah email, penerima itu ditandai gagal setelah 15 menit (tidak dikirim ulang, karena bisa jadi sudah keluar) dan batch yang macet dilanjutkan oleh `neoskara:send-scheduled-campaigns`.
+9. **State machine kampanye** di enum `CampaignStatus` (`draft → scheduled → sending → sent`, jadwal bisa dibatalkan ke draf). Hanya draf yang bisa diubah/dihapus; yang sudah terkirim jadi riwayat. Kirim ke pelanggan butuh langkah konfirmasi (jumlah penerima + centang). Jadwal kirim diketik dalam **WITA** (`Asia/Makassar`) dan harus di masa depan.
+10. **Template email** Blade tulisan tangan (`resources/views/mail/`): tabel + gaya inline, gelap ala brand, logo, lebar 600 px, versi teks biasa, preheader. Dipakai juga untuk verifikasi, reset password, dan konfirmasi newsletter (Bahasa Indonesia, lewat antrean). Isi kampanye = teks biasa (di-escape, paragraf dipisah baris kosong), foto utama opsional (JPG/PNG/WebP maks. 5 MB), maks. 6 produk aktif (foto, harga, harga coret, tautan), tombol (tautan `/...` atau `http(s)://`; `javascript:`, `//host`, `#` ditolak). Pratinjau di CMS memakai template yang sama di iframe `srcdoc` dengan `sandbox` tanpa `allow-scripts`.
+11. **Ekspor CSV** mengikuti filter/pencarian yang aktif, UTF-8 + BOM (Excel), dan sel yang diawali `=`, `+`, `-`, `@`, tab, atau CR diberi awalan `'` (cegah formula injection).
+12. **Hapus akun** menghapus akun, entri daftar email, riwayat penerima kampanyenya, sesi, dan token reset (hak hapus data UU PDP). Jumlah terkirim di kampanye tetap.
+13. **Teks toko dari CMS**: judul & pengantar daftar/masuk/lupa password, teks centang persetujuan, catatan privasi, teks verifikasi, judul akun, label menu Akun/Masuk, pesan newsletter, teks konfirmasi & berhenti langganan ditambahkan ke `SiteTexts` (CMS > Tema & teks > Teks). Ikon akun di navbar tetap diatur dari editor header (centang "Tampilkan ikon akun"); tautannya otomatis ke `/akun` atau `/masuk`.
+
+### Hosting (Hostinger shared hosting): cron, antrean, SMTP
+
+Satu cron menjalankan semuanya. Di hPanel > Advanced > **Cron Jobs**, pilih "Custom" dan isi (sesuaikan path PHP & folder proyek):
+
+```
+* * * * * /usr/bin/php /home/u123456789/domains/neoskara.id/neoskara/artisan schedule:run >> /dev/null 2>&1
+```
+
+`routes/console.php` lalu menjalankan tiap menit: `neoskara:send-scheduled-campaigns` (mulai kampanye terjadwal, lanjutkan yang macet) dan `queue:work database --stop-when-empty --max-time=50` (berhenti sendiri sebelum menit berikutnya; `withoutOverlapping`). Email verifikasi/reset/konfirmasi juga lewat antrean, jadi **tanpa cron email tidak terkirim**. Kampanye dikirim bertahap: `NEWSLETTER_BATCH_SIZE` (bawaan 20) email per `NEWSLETTER_BATCH_DELAY` (bawaan 60) detik ≈ 1.200/jam; sesuaikan dengan batas kirim paket email Hostinger.
+
+`.env` production (email di domain sendiri, dibuat di hPanel > Emails):
+
+```
+QUEUE_CONNECTION=database
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_USERNAME=halo@neoskara.id
+MAIL_PASSWORD=...           # password kotak email, hanya di .env server
+MAIL_FROM_ADDRESS=halo@neoskara.id
+MAIL_FROM_NAME="Neoskara"
+APP_URL=https://neoskara.id # dipakai untuk tautan di email
+```
+
+Supaya email promo tidak masuk spam: aktifkan SPF, DKIM, dan DMARC domain di hPanel (Emails > DNS/Deliverability) sebelum kampanye pertama.
+
+### Cara uji di lokal
+
+`MAIL_MAILER=log`: semua email ditulis ke `storage/logs/laravel.log` (cari "Subject:" dan salin tautannya). Antrean: `composer run dev` sudah menjalankan worker; atau sekali jalan `php artisan queue:work --stop-when-empty`, atau tiru cron hosting dengan `php artisan schedule:run`. Alur cepat: daftar di `/daftar` (centang persetujuan) → buka tautan verifikasi dari log → akun muncul di CMS > Pelanggan dan Daftar email → buat kampanye di CMS > Kampanye email → Kirim tes → Kirim ke pelanggan → `php artisan schedule:run`.
+
+### Belum dikerjakan / perlu keputusan
+
+- **2FA admin tetap wajib sebelum go-live** (Tahap 3 poin 3); login admin masih password saja.
+- Riwayat pesanan, alamat, dan keranjang di halaman akun (Tahap 4). Ganti email sendiri dari halaman akun belum ada (perlu verifikasi ulang).
+- Login sosial (Google) dan login tanpa password tidak dibuat.
+- Pelacakan buka/klik email sengaja tidak dibuat (butuh piksel pelacak & persetujuan tambahan); hasil kampanye hanya terkirim/gagal. Kirim ulang ke yang gagal belum ada.
+- Bounce/complaint dari server email belum dibaca otomatis (Hostinger SMTP tidak punya webhook); alamat yang memantul berhentikan manual di Daftar email.
+- Kebijakan privasi (halaman statis) perlu menyebut penggunaan email promo & hak hapus data; isinya dari Hanif (Tahap 8).
+- Batas kirim email harian paket Hostinger perlu dicek; kalau daftar email besar, pertimbangkan layanan email massal (mis. Brevo/Mailgun) di belakang `MAIL_MAILER` yang sama.

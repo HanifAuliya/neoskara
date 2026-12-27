@@ -1,6 +1,6 @@
 # Rancangan Database — Neoskara
 
-Status: v0.2 · 2026-12-28 · tabel katalog sudah dibuat di Tahap 2 · acuan untuk migration di Tahap 2–7 (lihat `PLAN.md`).
+Status: v0.3 · 2026-12-28 · tabel katalog (Tahap 2), CMS (Tahap 3), akun & email (Tahap 3b) sudah dibuat · acuan untuk migration di Tahap 2–7 (lihat `PLAN.md`).
 
 Asumsi: **MySQL 8.4** (sudah ada di Laragon). Semua tabel memakai `id` bigint auto increment dan `timestamps()` kecuali disebut lain.
 
@@ -85,7 +85,30 @@ Pengaturan situs dari CMS: `key` string(40) unique (`theme`, `texts`), `draft` J
 ## Pengguna
 
 ### `users`
-Bawaan Laravel + `is_admin` boolean (Tahap 3, tidak fillable; diubah lewat `php artisan neoskara:make-admin`). `phone` nullable menyusul di Tahap 4. Tabel role menyusul jika admin lebih dari satu jenis.
+Bawaan Laravel + `is_admin` boolean (Tahap 3, tidak fillable; diubah lewat `php artisan neoskara:make-admin`). Tahap 3b: `marketing_consent_at` timestamp nullable dan `marketing_consent_ip` string(45) nullable, bukti persetujuan email promo saat daftar/di halaman akun (dikosongkan lagi saat berhenti langganan). `email_verified_at` dipakai (`MustVerifyEmail`). `phone` nullable menyusul di Tahap 4. Tabel role menyusul jika admin lebih dari satu jenis.
+
+### `subscribers` (Tahap 3b)
+Daftar email promo. Hanya status `subscribed` yang dikirimi kampanye.
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| email | string unique | huruf kecil |
+| name | string(120) nullable | |
+| user_id | FK users nullable unique, `nullOnDelete` | terhubung ke akun kalau daftar lewat akun / email sama |
+| source | string(20) (`SubscriberSource`) | `register`, `newsletter`, `admin` |
+| status | string(20) (`SubscriberStatus`), index | `pending` (belum konfirmasi), `subscribed`, `unsubscribed` |
+| consent_at | timestamp nullable | waktu persetujuan berlaku (konfirmasi double opt-in / verifikasi email) |
+| consent_ip | string(45) nullable | IP saat mengisi form / menyetujui |
+| confirmation_sent_at | timestamp nullable | jeda kirim ulang email konfirmasi (10 menit) |
+| confirmed_at, unsubscribed_at | timestamp nullable | |
+| unsubscribe_token | string(64) unique | rahasia acak di tautan konfirmasi & berhenti langganan (URL juga bertanda tangan) |
+
+Menghapus akun ikut menghapus baris subscriber-nya (dan `campaign_recipients`-nya lewat cascade).
+
+### `email_campaigns` (Tahap 3b)
+`name` (internal), `subject`, `preheader` nullable, `heading`, `body` text (teks biasa, paragraf dipisah baris kosong), `hero_image_path`/`hero_image_alt` nullable (unggahan `uploads/campaigns/`), `product_ids` JSON (maks. 6, urutan tampil), `button_text`/`button_url` nullable, `status` (`CampaignStatus`: `draft → scheduled → sending → sent`, `scheduled → draft` boleh), `scheduled_at` (WITA), `started_at`, `prepared_at` (daftar penerima selesai dicatat), `finished_at`, `recipients_count`, `sent_count`, `failed_count`, `created_by` FK users nullable. Index (`status`, `scheduled_at`).
+
+### `campaign_recipients` (Tahap 3b)
+`email_campaign_id` (cascade), `subscriber_id` (cascade), `status` (`RecipientStatus`: `pending`, `sending`, `sent`, `failed`, `skipped`), `sent_at`, `error` string(255) nullable. **Unique (`email_campaign_id`, `subscriber_id`)**: satu orang satu baris per kampanye walau job diulang; baris diklaim `pending → sending` dengan UPDATE bersyarat sebelum email dikirim, jadi tidak pernah dikirim dua kali.
 
 ### `addresses`
 `user_id`, `label`, `recipient_name`, `phone`, `province`, `city`, `district`, `postal_code`, `street`, `area_id` (ID wilayah dari API ongkir), `is_default`.
@@ -174,6 +197,7 @@ categories 1─n products n─n collections
 products 1─n product_variants n─1 colors / sizes
 products 1─n product_images
 users 1─n addresses, carts, orders
+users 1─1 subscribers 1─n campaign_recipients n─1 email_campaigns
 carts 1─n cart_items n─1 product_variants
 orders 1─n order_items, order_status_histories
 orders 1─n payments 1─n payment_events

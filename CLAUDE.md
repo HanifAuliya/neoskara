@@ -15,6 +15,7 @@ Komunikasi dengan Hanif dalam Bahasa Indonesia.
 composer install && npm install
 php artisan migrate --seed
 composer run dev          # server + vite + queue
+php artisan schedule:run  # sama seperti cron hosting: kampanye terjadwal + antrean (lihat PLAN.md bagian 14)
 php artisan test          # Pest
 vendor/bin/pint           # format
 vendor/bin/phpstan analyse
