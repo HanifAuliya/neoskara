@@ -16,6 +16,10 @@
     $iconClass = 'inline-grid size-11 place-items-center rounded-full hover:bg-ink/10';
     // Latar bawaan: transparan di atas hero sampai halaman digulir, atau gelap semi-transparan.
     $hasCustomBg = $s['background'] !== 'auto';
+    // Ikon akun: ke "Akun saya" kalau sudah masuk, selain itu ke halaman masuk.
+    $signedIn = auth()->check();
+    $accountHref = $editing ? '#' : ($signedIn ? route('account') : route('login'));
+    $accountLabel = $signedIn ? __('store.nav.account') : __('store.nav.login');
 @endphp
 
 <header
@@ -79,7 +83,7 @@
                 @include('blocks.partials.navbar-menu')
             @endif
             <div class="flex items-center gap-1">
-                {{-- Akun dan keranjang dibuat di Tahap 4. --}}
+                {{-- Keranjang dibuat di Tahap 4. --}}
                 @if ($content['show_search'])
                     <a href="{{ route('shop') }}#catalog-search" class="{{ $iconClass }}" aria-label="{{ __('store.nav.search') }}">
                         <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -88,7 +92,7 @@
                     </a>
                 @endif
                 @if ($content['show_account'])
-                    <a href="#" class="hidden size-11 place-items-center rounded-full hover:bg-ink/10 sm:inline-grid" aria-label="{{ __('store.nav.account') }}">
+                    <a href="{{ $accountHref }}" class="hidden size-11 place-items-center rounded-full hover:bg-ink/10 sm:inline-grid" aria-label="{{ $accountLabel }}" title="{{ $accountLabel }}">
                         <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="8" r="3.75" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
                         </svg>
@@ -133,7 +137,7 @@
                     @endforeach
                     @if ($content['show_account'])
                         <li>
-                            <a href="#" x-on:click="open = false" class="block py-4 text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">{{ __('store.nav.account') }}</a>
+                            <a href="{{ $accountHref }}" x-on:click="open = false" class="block py-4 text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">{{ $accountLabel }}</a>
                         </li>
                     @endif
                 </ul>

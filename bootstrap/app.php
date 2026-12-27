@@ -15,11 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [ApplySiteSettings::class]);
 
-        // Baru ada login admin; login pembeli menyusul di Tahap 4.
-        $middleware->redirectGuestsTo(fn (Request $request): string => route('admin.login'));
+        // Admin dan pembeli punya halaman masuk sendiri.
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('admin', 'admin/*')
+            ? route('admin.login')
+            : route('login'));
         $middleware->redirectUsersTo(fn (Request $request): string => $request->is('admin', 'admin/*')
             ? route('admin.dashboard')
-            : route('home'));
+            : route('account'));
+
+        // One-click unsubscribe (RFC 8058) dikirim klien email tanpa token CSRF; URL-nya sudah bertanda tangan.
+        $middleware->preventRequestForgery(except: ['berhenti-langganan/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

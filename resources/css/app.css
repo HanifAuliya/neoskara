@@ -149,6 +149,25 @@
     display: none !important;
 }
 
+/* Form akun pelanggan di toko (ikut tema dari CMS). */
+@layer components {
+    .store-label {
+        @apply mb-2 block text-xs font-bold tracking-[0.14em] text-ink-muted uppercase;
+    }
+
+    .store-input {
+        @apply block min-h-12 w-full rounded-(--radius-field) border border-line bg-surface-raised px-4 text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none aria-invalid:border-accent;
+    }
+
+    .store-error {
+        @apply mt-1.5 text-sm font-semibold text-flame;
+    }
+
+    .store-link {
+        @apply font-semibold underline decoration-line underline-offset-4 hover:decoration-ink;
+    }
+}
+
 /* Form & panel CMS admin. */
 @layer components {
     .form-label {

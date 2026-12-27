@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // Menangkap N+1 di lokal dan test; di production tidak boleh membuat halaman error.
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        // Aturan password pembeli. Cek kebocoran (Have I Been Pwned, k-anonymity) hanya di production
+        // supaya test dan lokal tidak memanggil layanan luar.
+        Password::defaults(fn (): Password => $this->app->isProduction()
+            ? Password::min(10)->max(255)->letters()->numbers()->uncompromised()
+            : Password::min(10)->max(255)->letters()->numbers());
 
         // Dipakai middleware `can:access-admin` di semua route /admin; aksi per model dicek lagi lewat Policy.
         Gate::define('access-admin', fn (User $user): bool => $user->isAdmin());

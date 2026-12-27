@@ -13,20 +13,16 @@
             <p class="mt-2.5 text-ink-muted">{{ $content['text'] }}</p>
         </div>
 
-        {{-- Pendaftaran newsletter belum tersimpan; dibuat bersama notifikasi email. --}}
-        <form class="flex flex-wrap gap-2.5" x-data="{ submitted: false }" x-on:submit.prevent="submitted = true; $el.reset()">
-            <label for="{{ $inputId }}" class="sr-only">{{ __('store.newsletter.email') }}</label>
-            <input
-                id="{{ $inputId }}"
-                type="email"
-                name="email"
-                required
-                autocomplete="email"
-                placeholder="{{ __('store.newsletter.placeholder') }}"
-                class="min-h-12 flex-[1_1_220px] rounded-(--radius-field) border border-line bg-surface-raised px-4 placeholder:text-ink-subtle focus:border-ink"
-            >
-            <x-button type="submit">{{ __('store.newsletter.submit') }}</x-button>
-            <p x-show="submitted" x-cloak role="status" class="basis-full text-sm">{{ __('store.newsletter.soon') }}</p>
-        </form>
+        @if ($editing)
+            {{-- Pratinjau CMS: form tiruan, tidak menyimpan apa pun. --}}
+            <form class="flex flex-wrap gap-2.5">
+                <label for="{{ $inputId }}" class="sr-only">{{ __('store.newsletter.email') }}</label>
+                <input id="{{ $inputId }}" type="email" placeholder="{{ __('store.newsletter.placeholder') }}" class="min-h-12 flex-[1_1_220px] rounded-(--radius-field) border border-line bg-surface-raised px-4 placeholder:text-ink-subtle">
+                <x-button type="submit">{{ __('store.newsletter.submit') }}</x-button>
+                <p class="basis-full text-xs text-ink-subtle">{{ __('store.newsletter.consent_note') }}</p>
+            </form>
+        @else
+            <livewire:newsletter.signup-form :input-id="$inputId" :key="'newsletter-'.$block['id']" />
+        @endif
     </div>
 </section>

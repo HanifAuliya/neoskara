@@ -4,26 +4,37 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
+use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 
 /**
- * `is_admin` sengaja tidak fillable: hanya diubah lewat command `neoskara:make-admin`.
+ * Akun pembeli dan admin di tabel yang sama; admin ditandai `is_admin` (tidak fillable)
+ * dan hanya bisa masuk lewat /admin/login.
  *
  * @property int $id
  * @property string $name
  * @property string $email
- * @property bool $is_admin
  * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property bool $is_admin
+ * @property Carbon|null $marketing_consent_at
+ * @property string|null $marketing_consent_ip
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+#[Hidden(['password', 'remember_token', 'marketing_consent_ip'])]
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -33,15 +44,35 @@ class User extends Authenticatable
         return $this->is_admin;
     }
 
-    /**
-     * @return array<string, string>
-     */
+    /** @return HasOne<Subscriber, $this> */
+    public function subscriber(): HasOne
+    {
+        return $this->hasOne(Subscriber::class);
+    }
+
+    /** @param  Builder<User>  $query */
+    public function scopeCustomers(Builder $query): void
+    {
+        $query->where('is_admin', false);
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'marketing_consent_at' => 'datetime',
         ];
     }
 }

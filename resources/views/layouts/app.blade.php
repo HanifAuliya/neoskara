@@ -26,6 +26,11 @@
         @include('blocks.list', [...$siteRegions['header'], 'prefix' => 'header-', 'region' => 'header'])
 
         <main id="main-content" class="flex-1">
+            @if (session('notice'))
+                <x-container class="pt-6">
+                    <div role="status" class="border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ session('notice') }}</div>
+                </x-container>
+            @endif
             {{ $slot }}
         </main>
 
