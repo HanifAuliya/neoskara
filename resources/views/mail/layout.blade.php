@@ -38,7 +38,7 @@
                 <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background-color:{{ $card }};border:1px solid {{ $line }};">
                     <tr>
                         <td class="px" style="padding:28px 40px;border-bottom:3px solid #e0301e;">
-                            <a href="{{ url('/') }}" style="text-decoration:none;">
+                            <a href="{{ $homeUrl ?? url('/') }}" style="text-decoration:none;">
                                 <img src="{{ asset('images/brand/logo-white.png') }}" width="150" alt="{{ config('app.name') }}" style="display:block;width:150px;height:auto;border:0;outline:none;color:{{ $ink }};font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;letter-spacing:3px;">
                             </a>
                         </td>

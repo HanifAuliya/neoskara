@@ -13,6 +13,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
+use Illuminate\Support\Str;
 
 /**
  * Email promo. Dikirim langsung oleh job SendCampaignBatch (bukan antrean terpisah), supaya
@@ -67,13 +68,13 @@ final class CampaignMail extends Mailable
             fn (string $paragraph): bool => $paragraph !== '',
         ));
 
-        $products = $campaign->featuredProducts()->map(function (Product $product): array {
+        $products = $campaign->featuredProducts()->map(function (Product $product) use ($campaign): array {
             $image = $product->primaryImage();
             $compareAt = $product->compareAtPrice();
 
             return [
                 'name' => $product->name,
-                'url' => route('products.show', $product),
+                'url' => self::trackedUrl(route('products.show', $product), $campaign),
                 'image' => $image === null ? null : PublicImage::url($image->path),
                 'price' => Rupiah::format($product->fromPrice()),
                 'compare_at' => $compareAt !== null && $compareAt > $product->fromPrice() ? Rupiah::format($compareAt) : null,
@@ -89,10 +90,48 @@ final class CampaignMail extends Mailable
             'paragraphs' => $paragraphs,
             'products' => $products,
             'buttonText' => $campaign->button_text,
-            'buttonUrl' => self::absoluteUrl($campaign->button_url),
+            'buttonUrl' => self::trackedUrl(self::absoluteUrl($campaign->button_url), $campaign),
+            'homeUrl' => self::trackedUrl(url('/'), $campaign),
             'reason' => __('mail.footer.reason'),
             'unsubscribeUrl' => $subscriber?->unsubscribeUrl() ?? route('home'),
         ];
+    }
+
+    /** Nilai utm_campaign: id + slug nama, supaya tetap unik walau nama kampanye kembar. */
+    public static function utmCampaign(EmailCampaign $campaign): string
+    {
+        return Str::limit($campaign->id.'-'.Str::slug($campaign->name), 100, '');
+    }
+
+    /**
+     * Tautan ke toko sendiri diberi UTM supaya kunjungan dari email terlihat di dasbor analisis.
+     * Tautan ke situs lain dan tautan berhenti langganan tidak diubah.
+     */
+    public static function trackedUrl(?string $url, EmailCampaign $campaign): ?string
+    {
+        if ($url === null || $url === '') {
+            return $url;
+        }
+
+        $host = parse_url($url, PHP_URL_HOST);
+        $ownHost = parse_url(url('/'), PHP_URL_HOST);
+        if (! is_string($host) || ! is_string($ownHost) || strcasecmp($host, $ownHost) !== 0) {
+            return $url;
+        }
+
+        $fragment = '';
+        if (str_contains($url, '#')) {
+            [$url, $fragment] = explode('#', $url, 2);
+            $fragment = '#'.$fragment;
+        }
+
+        $query = http_build_query([
+            'utm_source' => 'newsletter',
+            'utm_medium' => 'email',
+            'utm_campaign' => self::utmCampaign($campaign),
+        ]);
+
+        return $url.(str_contains($url, '?') ? '&' : '?').$query.$fragment;
     }
 
     /** Tautan relatif dari CMS (mis. /shop) dijadikan absolut supaya bisa diklik dari aplikasi email. */
