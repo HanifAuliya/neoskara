@@ -221,6 +221,9 @@ Belum dikerjakan / perlu keputusan Hanif:
 
 ### Bagian kedua: editor beranda (`/admin/beranda`)
 
+> Poin 15–21 adalah versi pertama editor. Sudah digantikan oleh editor visual di bagian ketiga (poin 22 dst.);
+> tabel `home_blocks` dipindah ke `pages` lewat migration.
+
 15. **Blok beranda di tabel `home_blocks`** (`type`, `anchor` unik, `settings` JSON, `content` JSON, `is_visible`, `sort_order`) dengan bentuk data yang sama seperti `HomeContent` dulu. Migration mengisi tabel dengan isi beranda lama (`HomeContent::defaultBlocks()`), jadi tampilan tidak berubah setelah `migrate`.
 16. **Skema per jenis blok** di `App\Support\HomeBlockSchema`: daftar isian (teks, paragraf, daftar baris, tautan, foto, daftar foto, daftar kartu/poin). Skema dipakai untuk menyusun form editor, aturan validasi, dan merapikan data sebelum ditampilkan (`normalize`), jadi data yang tidak lengkap tidak membuat beranda error.
 17. Editor bisa: ubah teks, tautan, foto (unggah/ganti, alt, keterangan, titik fokus dengan klik), sisi foto kiri/kanan (hero, kampanye, komunitas), anchor; tambah/hapus/urutkan foto dan item kartu/poin; naik/turunkan blok, sembunyikan/tampilkan, tambah blok baru (berisi contoh isi dan tersembunyi dulu), hapus blok.
@@ -228,3 +231,27 @@ Belum dikerjakan / perlu keputusan Hanif:
 19. Foto beranda diunggah ke `uploads/home/` saat dipilih, dan baru dipakai setelah klik Simpan. Saat disimpan atau bloknya dihapus, unggahan yang tidak dipakai lagi ikut dihapus. Unggahan yang ditinggal tanpa disimpan masih tersisa sebagai berkas yatim; nanti bisa dibersihkan dengan job terjadwal.
 20. Satu jenis blok boleh dipakai lebih dari sekali; id judul diberi akhiran (`products-title-2`) supaya tetap unik.
 21. Pengumuman di navbar dan tautan sosial di footer masih di `HomeContent::announcement()`/`socials()` (kode). Nanti dipindah ke pengaturan situs di CMS.
+
+### Bagian ketiga: editor visual ala Google Sites (permintaan Hanif, 28 Des 2026)
+
+Hanif minta semua tampilan situs bisa diatur dari CMS tanpa coding: letak foto & konten, header, footer, dan komponen lain.
+
+| Route | Isi |
+|---|---|
+| `GET /admin/beranda` | Editor visual beranda |
+| `GET /admin/halaman` | Daftar halaman: buat halaman tambahan, ubah judul/slug/meta, hapus |
+| `GET /admin/halaman/{id}/editor` | Editor visual halaman tambahan |
+| `GET /admin/tampilan/header`, `/admin/tampilan/footer` | Editor visual header & footer (berlaku di semua halaman) |
+| `GET /admin/pratinjau/{id}` | Pratinjau draf (dimuat di iframe editor) |
+| `GET /halaman/{slug}` | Halaman tambahan untuk pengunjung (hanya versi terbit) |
+
+22. **Semua tampilan = daftar blok di tabel `pages`** (`kind` page/header/footer, `slug`, `title`, `meta_description`, `draft` JSON, `published` JSON, `published_at`). Beranda (`beranda`), header (`_header`), dan footer (`_footer`) adalah baris khusus yang dibuat migration dari isi lama (beranda dari `home_blocks`, header/footer dari navbar & footer yang dulu ditulis di kode, termasuk tautan #SaveBorneo), jadi tampilan tidak berubah. `home_blocks`, `components/navbar` dan `components/footer` dihapus.
+23. **Draf & terbit.** Editor hanya mengubah `draft` (disimpan otomatis setiap perubahan yang lolos validasi). Pengunjung hanya melihat `published`. "Terbitkan" menyalin draf ke versi terbit; "Batalkan perubahan" mengembalikan draf ke versi terbit terakhir. Halaman tambahan baru belum tampil (404) sampai diterbitkan. Setiap perubahan draf lewat `ChangeDraft` (baris dikunci `lockForUpdate`, hasil dirapikan `BlockSchema`).
+24. **Editor visual**: panel kiri + pratinjau draf di iframe (lebar desktop/tablet/HP). Klik blok atau elemen di pratinjau untuk memilihnya; blok diurutkan dengan drag (`wire:sort` Livewire 4), bisa disembunyikan, diduplikat, dihapus, ditambah di bawah blok terpilih. Pratinjau memakai draf header, footer, dan halaman; tautan dan form di pratinjau tidak dijalankan. Pesan iframe ↔ editor lewat `postMessage` dan hanya diterima dari origin yang sama.
+25. **Tata letak & warna per blok dari preset** (`App\Support\BlockLayout`): posisi foto (kiri, kanan, atas, bawah, latar penuh), perataan (kiri/tengah/kanan), lebar (dalam kotak, sempit, penuh), jarak atas/bawah, ukuran judul, garis, warna latar dan teks dari palet tema atau warna bebas. Setiap preset dipetakan ke kelas Tailwind yang ditulis lengkap di kode; satu-satunya nilai bebas adalah warna `#rrggbb` yang divalidasi regex sebelum masuk atribut `style`. Warna teks dipasang lewat variabel `--color-ink` supaya teks redup di dalam blok ikut berubah.
+26. **Blok "Bagian bebas"** (`section`): 1–4 kolom (lebar sama / kiri lebar / kanan lebar / pertama lebar, posisi vertikal, jarak). Setiap kolom berisi elemen yang bisa ditambah, dihapus, diduplikat, dan di-drag (juga antarkolom): judul, paragraf, foto (titik fokus, rasio), tombol, jarak/pemisah, daftar produk (terbaru, per kategori, per koleksi), daftar tautan. Setiap elemen punya perataan, warna latar, dan warna teks sendiri.
+27. **Paragraf berformat** (tebal, miring, tautan) diedit dengan `contenteditable` dan **disanitasi di server** (`App\Support\RichText`, DOMDocument + daftar putih tag `p/br/strong/em/u/a`; semua atribut dibuang kecuali `href` yang lolos pola tautan; `<script>`, `<style>`, `<iframe>`, `<svg>` dibuang bersama isinya). Disanitasi saat disimpan dan sekali lagi saat ditampilkan.
+28. **Header & footer dari blok**: header boleh berisi bar pengumuman (boleh lebih dari satu atau tidak ada), navbar, teks berjalan, Bagian bebas. Navbar: logo (unggah), item menu dengan sub-menu (drag, tampil/sembunyi), ikon cari/akun/keranjang, posisi logo (kiri/tengah), posisi menu (kiri/tengah/kanan), sticky atau tidak, transparan di atas hero. Kalau header tidak punya navbar yang tampil, editor memberi peringatan tapi tetap mengizinkan. Footer: blok logo + kolom tautan (kolom & tautan di-drag; item "daftar kategori" otomatis), baris hak cipta (`{tahun}` diganti tahun berjalan), dan blok lain termasuk Bagian bebas.
+29. **Halaman tambahan** `/halaman/{slug}`: slug huruf kecil-angka-tanda hubung (slug khusus `_header`/`_footer`/`beranda` tidak bisa dipakai), judul untuk `<title>`, meta deskripsi. Ditautkan dari navbar/footer; isian tautan di editor punya saran (halaman, kategori, koleksi, anchor beranda).
+30. **Foto unggahan** editor masuk `uploads/pages/`. Foto yang tidak dipakai lagi oleh draf maupun versi terbit dihapus otomatis (saat diganti, blok dihapus, terbit, batal, atau halaman dihapus).
+31. **Keamanan**: semua route editor & pratinjau butuh admin (`PagePolicy`: hanya halaman tambahan yang bisa dihapus). Validasi di `App\Support\BlockRules` (tautan `/`, `#`, `http(s)://`; preset dari daftar; hex warna; anchor unik per halaman; `src` foto hanya `uploads/` atau `images/`). Unggahan hanya ke lokasi foto yang memang ada di blok.

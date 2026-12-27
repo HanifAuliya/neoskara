@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#0b0b0c">
         <meta name="description" content="{{ $description ?? __('store.meta_description') }}">
+        @if ($siteRegions['header']['editing'])
+            <meta name="robots" content="noindex, nofollow">
+        @endif
 
         <title>{{ isset($title) ? $title.' | '.config('app.name') : config('app.name') }}</title>
 
@@ -18,13 +21,17 @@
             {{ __('store.skip_to_content') }}
         </a>
 
-        <x-navbar />
+        @include('blocks.list', [...$siteRegions['header'], 'prefix' => 'header-', 'region' => 'header'])
 
         <main id="main-content" class="flex-1">
             {{ $slot }}
         </main>
 
-        <x-footer />
+        @include('blocks.list', [...$siteRegions['footer'], 'prefix' => 'footer-', 'region' => 'footer'])
+
+        @if ($siteRegions['header']['editing'])
+            @include('admin.preview-bridge')
+        @endif
 
         {{-- Grain tipis di seluruh halaman, seperti foto feed @neoskara. --}}
         <div class="grain pointer-events-none fixed inset-0 z-[90] opacity-60" aria-hidden="true"></div>

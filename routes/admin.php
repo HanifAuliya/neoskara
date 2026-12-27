@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\LogoutController;
+use App\Http\Controllers\Admin\PreviewController;
 use App\Livewire\Admin\Auth\Login;
 use App\Livewire\Admin\Categories\Index as CategoryIndex;
 use App\Livewire\Admin\Collections\Form as CollectionForm;
 use App\Livewire\Admin\Collections\Index as CollectionIndex;
 use App\Livewire\Admin\Dashboard;
-use App\Livewire\Admin\Home\Editor as HomeEditor;
+use App\Livewire\Admin\Pages\Editor as PageEditor;
+use App\Livewire\Admin\Pages\Index as PageIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductIndex;
 use Illuminate\Support\Facades\Route;
@@ -29,7 +31,13 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::livewire('/produk/baru', ProductForm::class)->name('products.create');
         Route::livewire('/produk/{product:id}', ProductForm::class)->whereNumber('product')->name('products.edit');
 
-        Route::livewire('/beranda', HomeEditor::class)->name('home.edit');
+        // Editor visual: beranda, halaman tambahan, header, footer. Pratinjau draf dimuat di iframe editor.
+        Route::livewire('/beranda', PageEditor::class)->name('home.edit');
+        Route::livewire('/halaman', PageIndex::class)->name('pages.index');
+        Route::livewire('/halaman/{page:id}/editor', PageEditor::class)->whereNumber('page')->name('pages.edit');
+        Route::livewire('/tampilan/header', PageEditor::class)->name('site.header');
+        Route::livewire('/tampilan/footer', PageEditor::class)->name('site.footer');
+        Route::get('/pratinjau/{page:id}', PreviewController::class)->whereNumber('page')->name('preview');
 
         Route::livewire('/kategori', CategoryIndex::class)->name('categories.index');
 

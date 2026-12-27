@@ -4,73 +4,118 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Models\HomeBlock;
-
 /**
- * Isi beranda. Blok disimpan di tabel `home_blocks` dan diubah lewat editor beranda di CMS (/admin/beranda).
+ * Jenis blok halaman dan isi awal beranda. Blok disimpan per halaman di tabel `pages`
+ * (draf & versi terbit) dan diatur lewat editor visual di CMS (/admin/beranda, /admin/halaman).
  *
- * Beranda disusun dari blok berurutan. Setiap blok punya:
+ * Setiap blok punya:
+ * - `id`       kunci acak, untuk memilih & mengurutkan di editor
  * - `type`     jenis blok, menentukan view di resources/views/home/blocks/
  * - `anchor`   id untuk tautan menu (#shop, #saveborneo, ...)
- * - `settings` tata letak yang bisa diatur admin: sisi foto (`media_side`)
+ * - `visible`  tampil atau disembunyikan
+ * - `settings` tata letak dari preset (lihat BlockLayout)
  * - `content`  teks, tautan, dan foto. Setiap foto punya `focus` (titik fokus, lihat ImageFocus)
  *
- * Isian per jenis blok dijelaskan di HomeBlockSchema. `defaultBlocks()` adalah isi awal
+ * Isian per jenis blok dijelaskan di BlockSchema. `defaultBlocks()` adalah isi awal
  * yang dimasukkan migration ke database, dan dipakai sebagai templat saat admin menambah blok.
  *
- * @phpstan-type Block array{type: string, anchor: string|null, settings: array<string, string>, content: array<string, mixed>}
+ * @phpstan-type Block array{id: string, type: string, anchor: string|null, visible: bool, settings: array<string, string>, content: array<string, mixed>}
+ * @phpstan-type DefaultBlock array{type: string, anchor: string|null, settings: array<string, string>, content: array<string, mixed>}
  */
 final class HomeContent
 {
     /** Jenis blok yang punya view; blok lain diabaikan supaya data CMS yang salah tidak merusak halaman. */
-    public const array BLOCK_TYPES = ['hero', 'marquee', 'products', 'campaign', 'community', 'hometown', 'newsletter'];
+    public const array BLOCK_TYPES = [
+        'hero', 'marquee', 'products', 'campaign', 'community', 'hometown', 'newsletter', 'section',
+        'announcement', 'navbar', 'footer_links', 'footer_bottom',
+    ];
 
     /**
-     * @return array{text: string, highlight: string, href: string}
-     */
-    public static function announcement(): array
-    {
-        return [
-            'text' => 'Open pre-order',
-            'highlight' => '#SAVEBORNEO',
-            'href' => '#saveborneo',
-        ];
-    }
-
-    /**
-     * @return list<array{label: string, href: string}>
-     */
-    public static function socials(): array
-    {
-        return [
-            ['label' => 'Instagram @neoskara', 'href' => 'https://www.instagram.com/neoskara/'],
-            ['label' => '@neofcteam', 'href' => 'https://www.instagram.com/neofcteam/'],
-        ];
-    }
-
-    /**
-     * Blok yang tampil di beranda, urut, sudah dirapikan sesuai skema.
+     * Isi awal header (sebelumnya ditulis langsung di components/navbar.blade.php).
      *
-     * @return list<Block>
+     * @return list<DefaultBlock>
      */
-    public static function blocks(): array
+    public static function defaultHeaderBlocks(): array
     {
-        $blocks = HomeBlock::query()->visible()->ordered()->get()
-            ->map(fn (HomeBlock $block): array => $block->toBlock())
-            ->values()
-            ->all();
+        return [
+            [
+                'type' => 'announcement',
+                'anchor' => null,
+                'settings' => ['background' => 'accent', 'text_color' => 'on-accent', 'align' => 'center'],
+                'content' => ['text' => 'Open pre-order', 'highlight' => '#SAVEBORNEO', 'suffix' => 'now', 'href' => '/#saveborneo'],
+            ],
+            [
+                'type' => 'navbar',
+                'anchor' => null,
+                'settings' => [],
+                'content' => [
+                    'logo' => ['src' => 'images/brand/logo.png', 'alt' => 'Neoskara Indonesia, beranda', 'caption' => '', 'focus' => '50% 50%'],
+                    'items' => [
+                        ['label' => 'Shop', 'href' => '/shop', 'visible' => true, 'children' => []],
+                        ['label' => '#SaveBorneo', 'href' => '/koleksi/saveborneo', 'visible' => true, 'children' => []],
+                        ['label' => 'NeoFC', 'href' => '/#neofc', 'visible' => true, 'children' => []],
+                        ['label' => 'Kota Apam', 'href' => '/#tentang', 'visible' => true, 'children' => []],
+                    ],
+                    'show_search' => true,
+                    'show_account' => true,
+                    'show_cart' => true,
+                ],
+            ],
+        ];
+    }
 
-        return self::onlyKnownTypes($blocks);
+    /**
+     * Isi awal footer (sebelumnya ditulis langsung di components/footer.blade.php).
+     *
+     * @return list<DefaultBlock>
+     */
+    public static function defaultFooterBlocks(): array
+    {
+        return [
+            [
+                'type' => 'footer_links',
+                'anchor' => null,
+                'settings' => ['background' => 'deep'],
+                'content' => [
+                    'logo' => ['src' => 'images/brand/logo-white.png', 'alt' => 'Neoskara', 'caption' => '', 'focus' => '50% 50%'],
+                    'address' => 'Neoskara Indonesia. Barabai, Hulu Sungai Tengah, Kalimantan Selatan.',
+                    'columns' => [
+                        ['title' => 'Shop', 'links' => [
+                            ['kind' => 'link', 'label' => 'Semua produk', 'href' => '/shop'],
+                            ['kind' => 'categories', 'label' => '', 'href' => ''],
+                            ['kind' => 'link', 'label' => '#SaveBorneo', 'href' => '/koleksi/saveborneo'],
+                            ['kind' => 'link', 'label' => 'NeoFC', 'href' => '/#neofc'],
+                        ]],
+                        ['title' => 'Bantuan', 'links' => [
+                            ['kind' => 'link', 'label' => 'Panduan ukuran', 'href' => '#'],
+                            ['kind' => 'link', 'label' => 'Cara pre-order', 'href' => '#'],
+                            ['kind' => 'link', 'label' => 'Pengiriman', 'href' => '#'],
+                            ['kind' => 'link', 'label' => 'Retur', 'href' => '#'],
+                        ]],
+                        ['title' => 'Ikuti', 'links' => [
+                            ['kind' => 'link', 'label' => 'Instagram @neoskara', 'href' => 'https://www.instagram.com/neoskara/', 'new_tab' => true],
+                            ['kind' => 'link', 'label' => '@neofcteam', 'href' => 'https://www.instagram.com/neofcteam/', 'new_tab' => true],
+                        ]],
+                    ],
+                ],
+            ],
+            [
+                'type' => 'footer_bottom',
+                'anchor' => null,
+                'settings' => ['background' => 'deep'],
+                'content' => ['left' => '© {tahun} Neoskara Indonesia', 'right' => 'Dari Barabai, Borneo'],
+            ],
+        ];
     }
 
     /**
      * Isi awal beranda sebelum diubah lewat CMS.
      *
-     * @return list<Block>
+     * @return list<DefaultBlock>
      */
     public static function defaultBlocks(): array
     {
-        $blocks = [
+        return [
             [
                 'type' => 'hero',
                 'anchor' => null,
@@ -202,20 +247,21 @@ final class HomeContent
                 ],
             ],
         ];
-
-        return self::onlyKnownTypes($blocks);
     }
 
     /**
-     * Templat blok baru: isi awal blok pertama dengan jenis itu, tanpa anchor (anchor harus unik).
+     * Templat blok baru: isi awal blok pertama dengan jenis itu, tanpa anchor (anchor harus unik),
+     * tersembunyi dulu sampai admin selesai mengisinya.
      *
      * @return Block|null
      */
     public static function template(string $type): ?array
     {
-        foreach (self::defaultBlocks() as $block) {
+        $defaults = [...self::defaultBlocks(), ...self::extraTemplates()];
+
+        foreach ($defaults as $block) {
             if ($block['type'] === $type) {
-                return [...$block, 'anchor' => null];
+                return BlockSchema::normalizeBlock([...$block, 'anchor' => null, 'visible' => false]);
             }
         }
 
@@ -223,16 +269,28 @@ final class HomeContent
     }
 
     /**
-     * Data dari CMS jenis bloknya tidak dijamin valid; blok tanpa view dibuang.
+     * Templat untuk jenis blok yang tidak ada di beranda awal.
      *
-     * @param  list<Block>  $blocks
-     * @return list<Block>
+     * @return list<DefaultBlock>
      */
-    public static function onlyKnownTypes(array $blocks): array
+    public static function extraTemplates(): array
     {
-        return array_values(array_filter(
-            $blocks,
-            static fn (array $block): bool => in_array($block['type'], self::BLOCK_TYPES, true),
-        ));
+        return [
+            ...self::defaultHeaderBlocks(),
+            ...self::defaultFooterBlocks(),
+            [
+                'type' => 'section',
+                'anchor' => null,
+                'settings' => [],
+                'content' => ['columns' => [
+                    ['elements' => [
+                        BlockSchema::newElement('heading'),
+                        BlockSchema::newElement('paragraph'),
+                        BlockSchema::newElement('button'),
+                    ]],
+                    ['elements' => [BlockSchema::newElement('photo')]],
+                ]],
+            ],
+        ];
     }
 }

@@ -35,3 +35,83 @@ document.addEventListener('livewire:init', () => {
         succeed(() => queueMicrotask(setupReveal));
     });
 });
+
+/*
+ * Editor visual CMS (admin/pages/editor). Pratinjau dimuat di iframe dari origin yang sama;
+ * pesan dari iframe hanya diterima dari origin ini.
+ */
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('pageEditor', () => ({
+        device: 'desktop',
+        widths: { desktop: '100%', tablet: '768px', mobile: '390px' },
+        other: null,
+        loading: false,
+        scroll: 0,
+        last: null,
+
+        init() {
+            this.onMessage = (event) => {
+                if (event.origin !== window.location.origin || !event.data || !event.data.neoskara) return;
+                if (event.data.type === 'select') {
+                    this.other = null;
+                    this.$wire.selectFromPreview(event.data.region || 'page', event.data.block, event.data.element || null);
+                }
+                if (event.data.type === 'ready') this.restore();
+            };
+            window.addEventListener('message', this.onMessage);
+        },
+
+        destroy() {
+            window.removeEventListener('message', this.onMessage);
+        },
+
+        reload() {
+            const frame = this.$refs.frame;
+            if (!frame || !frame.contentWindow) return;
+            this.scroll = frame.contentWindow.scrollY || 0;
+            this.loading = true;
+            frame.contentWindow.location.reload();
+        },
+
+        restore() {
+            this.loading = false;
+            const frame = this.$refs.frame;
+            if (this.scroll) frame.contentWindow.scrollTo(0, this.scroll);
+            if (this.last) this.post({ ...this.last, scroll: false });
+        },
+
+        highlight(detail) {
+            this.last = detail;
+            this.post(detail);
+        },
+
+        post(detail) {
+            const frame = this.$refs.frame;
+            if (!frame || !frame.contentWindow) return;
+            frame.contentWindow.postMessage({ neoskara: true, type: 'highlight', ...detail }, window.location.origin);
+        },
+    }));
+
+    // Paragraf dengan format sederhana. HTML disanitasi di server (App\Support\RichText) sebelum disimpan.
+    window.Alpine.data('richText', (initial, model) => ({
+        init() {
+            this.$refs.editor.innerHTML = initial;
+        },
+
+        command(name) {
+            document.execCommand(name);
+            this.sync();
+        },
+
+        link(question) {
+            const href = window.prompt(question, 'https://');
+            if (!href) return;
+            document.execCommand('createLink', false, href.trim());
+            this.sync();
+        },
+
+        sync() {
+            this.$wire.set(model, this.$refs.editor.innerHTML);
+        },
+    }));
+});

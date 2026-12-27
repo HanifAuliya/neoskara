@@ -99,10 +99,11 @@ it('returns 404 for inactive, unpublished, deleted or unknown products', functio
 });
 
 it('links the navbar and footer to the catalog pages', function (): void {
+    // Tautan menu/footer dari CMS disimpan relatif (/shop); daftar kategori di footer dibuat otomatis.
     $this->get(route('shop'))
-        ->assertSee('href="'.route('shop').'"', false)
+        ->assertSee('href="/shop"', false)
         ->assertSee('href="'.route('categories.show', 'outer').'"', false)
-        ->assertSee('href="'.route('collections.show', 'saveborneo').'"', false);
+        ->assertSee('href="/koleksi/saveborneo"', false);
 });
 
 it('only offers filter options used on the current page', function (): void {

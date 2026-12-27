@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\PageKind;
 use App\Livewire\Pages\Home;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\BlockSchema;
 use App\Support\HomeContent;
 use Database\Seeders\CatalogSeeder;
 
@@ -57,11 +59,20 @@ it('hides inactive products from the home page', function (): void {
     $this->get('/')->assertOk()->assertDontSee(route('products.show', 'hoodie-zip-nskr'));
 });
 
-it('only keeps block types that have a view', function (): void {
-    foreach (HomeContent::blocks() as $block) {
-        expect(view()->exists('home.blocks.'.$block['type']))->toBeTrue();
+it('has a view for every block and element type', function (): void {
+    foreach (HomeContent::BLOCK_TYPES as $type) {
+        expect(view()->exists('blocks.'.$type))->toBeTrue($type);
+    }
+    foreach (BlockSchema::ELEMENT_TYPES as $type) {
+        expect(view()->exists('blocks.elements.'.$type))->toBeTrue($type);
     }
 });
+
+it('has a template for every block type each page kind allows', function (PageKind $kind): void {
+    foreach ($kind->blockTypes() as $type) {
+        expect(HomeContent::template($type))->not->toBeNull($type);
+    }
+})->with(PageKind::cases());
 
 it('applies the image focus point to photos', function (): void {
     $this->get('/')->assertSee('object-position: 50% 50%', false);

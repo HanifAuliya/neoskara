@@ -76,8 +76,8 @@ Unique (`product_id`, `color_id`, `size_id`). `stock` unsigned, jadi database ik
 ### `size_charts`
 `category_id` nullable, `product_id` nullable (cascade), `size_id`, `chest_cm`, `waist_cm`, `length_cm`, `sleeve_cm` (nullable sesuai jenis; `waist_cm` untuk celana). Baris milik kategori (bawaan) atau milik satu produk; size chart produk menimpa size chart kategori. Unique (`category_id`, `size_id`) dan (`product_id`, `size_id`). Kolom yang kosong untuk semua ukuran tidak ditampilkan di tabel panduan ukuran.
 
-### `home_blocks`
-Blok beranda untuk editor CMS: `type` string(30) (hero, marquee, products, campaign, community, hometown, newsletter), `anchor` string(40) unique nullable, `settings` JSON (mis. `media_side`), `content` JSON (bentuk per jenis di `App\Support\HomeBlockSchema`), `is_visible` boolean, `sort_order`. Diisi isi beranda awal oleh migration.
+### `pages`
+Halaman yang disusun dari blok (editor visual CMS): `kind` string(20) (`page`, `header`, `footer`), `slug` string(80) unique (`beranda`, `_header`, `_footer`, atau slug halaman tambahan), `title` string(120), `meta_description` string(300) nullable, `draft` JSON (daftar blok yang sedang diedit), `published` JSON nullable (versi yang dilihat pengunjung; null = belum pernah terbit), `published_at`. Bentuk blok: `{id, type, anchor, visible, settings, content}`; isian per jenis di `App\Support\BlockSchema`, preset tata letak di `App\Support\BlockLayout`. Menggantikan `home_blocks` (dipindah oleh migration `create_pages_table`).
 
 ## Pengguna
 

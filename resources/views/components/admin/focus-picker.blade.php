@@ -1,4 +1,4 @@
-@props(['src', 'model', 'ratio' => 'aspect-[3/4.6]'])
+@props(['src', 'model', 'ratio' => 'aspect-[3/4.6]', 'live' => false])
 
 {{--
     Pilih titik fokus foto dengan klik (seperti menggeser posisi foto di Google Sites).
@@ -6,7 +6,7 @@
 --}}
 <div
     x-data="{
-        focus: $wire.entangle(@js($model)),
+        focus: $wire.entangle(@js($model)){{ $live ? '.live' : '' }},
         point() { const m = /^(\d{1,3})% (\d{1,3})%$/.exec(this.focus || ''); return m ? [Math.min(100, +m[1]), Math.min(100, +m[2])] : [50, 50] },
         pick(event) {
             const r = event.currentTarget.getBoundingClientRect();
