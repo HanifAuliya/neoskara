@@ -31,6 +31,21 @@
         @endforeach
     </dl>
 
+    <section class="admin-card mt-8" aria-labelledby="traffic-heading">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="traffic-heading" class="admin-heading">{{ __('admin.dashboard.analytics_heading') }}</h2>
+            <a href="{{ route('admin.analytics', ['periode' => '7-hari']) }}" class="text-xs font-bold tracking-[0.12em] text-flame uppercase hover:underline">{{ __('admin.dashboard.analytics_link') }} →</a>
+        </div>
+        <dl class="mt-4 grid grid-cols-2 gap-6 sm:max-w-md">
+            @foreach (['visitors' => 'analytics_visitors', 'views' => 'analytics_views'] as $key => $label)
+                <div>
+                    <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">{{ __('admin.dashboard.'.$label) }}</dt>
+                    <dd class="mt-1 text-3xl font-extrabold font-condensed tabular-nums">{{ number_format($traffic->kpi($key)['value'], 0, ',', '.') }}</dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
+
     <section class="admin-card mt-8" aria-labelledby="low-stock-heading">
         <h2 id="low-stock-heading" class="admin-heading mb-4">{{ __('admin.dashboard.low_stock', ['count' => \App\Actions\Admin\GetDashboardStats::LOW_STOCK]) }}</h2>
 

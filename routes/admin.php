@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\LogoutController;
 use App\Http\Controllers\Admin\PreviewController;
 use App\Http\Controllers\Admin\SubscriberExportController;
+use App\Livewire\Admin\Analytics\Index as AnalyticsIndex;
 use App\Livewire\Admin\Auth\Login;
 use App\Livewire\Admin\Campaigns\Form as CampaignForm;
 use App\Livewire\Admin\Campaigns\Index as CampaignIndex;
@@ -33,6 +34,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware(['auth', 'can:access-admin'])->group(function (): void {
         Route::livewire('/', Dashboard::class)->name('dashboard');
+        Route::livewire('/analisis', AnalyticsIndex::class)->name('analytics');
 
         Route::livewire('/produk', ProductIndex::class)->name('products.index');
         Route::livewire('/produk/baru', ProductForm::class)->name('products.create');
