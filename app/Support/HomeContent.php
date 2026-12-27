@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\HomeBlock;
+
 /**
- * Isi beranda yang nanti diubah lewat CMS admin (banner, teks beranda, Look Book).
+ * Isi beranda. Blok disimpan di tabel `home_blocks` dan diubah lewat editor beranda di CMS (/admin/beranda).
  *
  * Beranda disusun dari blok berurutan. Setiap blok punya:
  * - `type`     jenis blok, menentukan view di resources/views/home/blocks/
@@ -13,9 +15,8 @@ namespace App\Support;
  * - `settings` tata letak yang bisa diatur admin: sisi foto (`media_side`)
  * - `content`  teks, tautan, dan foto. Setiap foto punya `focus` (titik fokus, lihat ImageFocus)
  *
- * Saat CMS dibuat, sumber data ini diganti ke database dengan bentuk yang sama,
- * jadi admin bisa mengubah urutan blok, menyembunyikan blok, memindah foto ke kiri/kanan,
- * dan menggeser posisi foto tanpa menyentuh tampilan.
+ * Isian per jenis blok dijelaskan di HomeBlockSchema. `defaultBlocks()` adalah isi awal
+ * yang dimasukkan migration ke database, dan dipakai sebagai templat saat admin menambah blok.
  *
  * @phpstan-type Block array{type: string, anchor: string|null, settings: array<string, string>, content: array<string, mixed>}
  */
@@ -48,9 +49,26 @@ final class HomeContent
     }
 
     /**
+     * Blok yang tampil di beranda, urut, sudah dirapikan sesuai skema.
+     *
      * @return list<Block>
      */
     public static function blocks(): array
+    {
+        $blocks = HomeBlock::query()->visible()->ordered()->get()
+            ->map(fn (HomeBlock $block): array => $block->toBlock())
+            ->values()
+            ->all();
+
+        return self::onlyKnownTypes($blocks);
+    }
+
+    /**
+     * Isi awal beranda sebelum diubah lewat CMS.
+     *
+     * @return list<Block>
+     */
+    public static function defaultBlocks(): array
     {
         $blocks = [
             [
@@ -189,7 +207,23 @@ final class HomeContent
     }
 
     /**
-     * Dipisah dari blocks() karena nanti dipakai untuk data dari CMS, yang jenis bloknya tidak dijamin valid.
+     * Templat blok baru: isi awal blok pertama dengan jenis itu, tanpa anchor (anchor harus unik).
+     *
+     * @return Block|null
+     */
+    public static function template(string $type): ?array
+    {
+        foreach (self::defaultBlocks() as $block) {
+            if ($block['type'] === $type) {
+                return [...$block, 'anchor' => null];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Data dari CMS jenis bloknya tidak dijamin valid; blok tanpa view dibuang.
      *
      * @param  list<Block>  $blocks
      * @return list<Block>

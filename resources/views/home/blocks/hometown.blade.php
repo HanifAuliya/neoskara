@@ -15,11 +15,11 @@
     }
 @endphp
 
-<section @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif aria-labelledby="hometown-title" class="py-16 md:py-28 lg:py-32">
+<section @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif aria-labelledby="{{ $headingId }}" class="py-16 md:py-28 lg:py-32">
     <x-container>
         <x-kicker>{{ $content['kicker'] }}</x-kicker>
         {{-- Teks sudah di-escape lewat e() di atas; hanya span sorotan yang ditambahkan. --}}
-        <h2 id="hometown-title" class="mt-3.5 max-w-[18em] text-[clamp(2rem,4.6vw,4rem)] leading-[1.08] font-bold tracking-normal normal-case [font-stretch:80%]" data-reveal>{!! $statement !!}</h2>
+        <h2 id="{{ $headingId }}" class="mt-3.5 max-w-[18em] text-[clamp(2rem,4.6vw,4rem)] leading-[1.08] font-bold tracking-normal normal-case [font-stretch:80%]" data-reveal>{!! $statement !!}</h2>
 
         <ul class="mt-10 grid gap-4 sm:grid-cols-2 md:mt-18 lg:grid-cols-4">
             @foreach ($content['cards'] as $card)

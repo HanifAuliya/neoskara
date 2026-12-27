@@ -5,13 +5,13 @@
 
 <section
     @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif
-    aria-labelledby="campaign-title"
+    aria-labelledby="{{ $headingId }}"
     class="relative overflow-hidden bg-[radial-gradient(ellipse_at_80%_30%,rgb(243_154_43/0.16),transparent_55%),radial-gradient(ellipse_at_10%_90%,rgb(224_48_30/0.12),transparent_50%),linear-gradient(#0b0b0c,#170b06_40%,#0b0b0c)] py-18 md:py-36"
 >
     <x-container class="grid items-center gap-8 md:grid-cols-[1.1fr_0.9fr] md:gap-16 lg:gap-24">
         <div @class(['md:order-last' => $mediaLeft]) data-reveal>
             <x-kicker :parts="$content['kicker']" />
-            <h2 id="campaign-title" class="mt-3.5 font-serif text-[clamp(3.25rem,8vw,7.5rem)] leading-none font-bold tracking-[0.02em] [font-stretch:normal] [text-shadow:0_0_40px_rgb(243_154_43/0.25)]">
+            <h2 id="{{ $headingId }}" class="mt-3.5 font-serif text-[clamp(3.25rem,8vw,7.5rem)] leading-none font-bold tracking-[0.02em] [font-stretch:normal] [text-shadow:0_0_40px_rgb(243_154_43/0.25)]">
                 {{ $content['title'] }}
             </h2>
             <ul class="mt-7 font-serif text-lg leading-normal text-ink/55 uppercase md:text-2xl" aria-label="{{ __('store.home.campaign_lines') }}">

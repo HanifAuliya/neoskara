@@ -4,10 +4,11 @@
     'priority' => false,
 ])
 
-{{-- Foto dengan keterangan dan titik fokus yang nanti diatur dari CMS. --}}
+{{-- Foto dengan keterangan dan titik fokus yang diatur dari CMS. Foto tanpa src (belum diunggah) tidak ditampilkan. --}}
+@if (filled($photo['src'] ?? null))
 <figure {{ $attributes->class('grain relative m-0 overflow-hidden bg-surface-raised') }}>
     <img
-        src="{{ asset($photo['src']) }}"
+        src="{{ \App\Support\PublicImage::url($photo['src']) }}"
         alt="{{ $photo['alt'] }}"
         @if ($priority) fetchpriority="high" @else loading="lazy" @endif
         decoding="async"
@@ -20,3 +21,4 @@
         </figcaption>
     @endif
 </figure>
+@endif

@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.5 · 2026-12-28 · Tahap 0–2 selesai, Tahap 3 bagian pertama selesai
+Status: draf v0.6 · 2026-12-28 · Tahap 0–3 selesai
 
 ---
 
@@ -55,7 +55,7 @@ Sumber versi: [Laravel 13 release notes](https://laravel.com/docs/13.x/releases.
 - Kelola pesanan: ubah status, input resi, lihat log pembayaran
 - Laporan penjualan sederhana
 - Akses admin dengan peran (role) & 2FA
-- **Editor halaman ala Google Sites** (permintaan Hanif, 22 Des 2026): semua isi halaman bisa diubah dari admin, yaitu teks, foto, tautan, posisi/titik fokus foto, sisi foto (kiri/kanan), urutan blok, serta menambah dan menyembunyikan blok. Beranda sudah disusun dari blok di `app/Support/HomeContent.php` dengan bentuk data yang siap dipindah ke database.
+- **Editor halaman ala Google Sites** (permintaan Hanif, 22 Des 2026): semua isi halaman bisa diubah dari admin, yaitu teks, foto, tautan, posisi/titik fokus foto, sisi foto (kiri/kanan), urutan blok, serta menambah dan menyembunyikan blok. Beranda sudah bisa diatur lewat `/admin/beranda` (Tahap 3, lihat bagian 13); halaman lain menyusul.
 
 ## 5. Arsitektur kode
 
@@ -143,7 +143,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 0. Fondasi | Tinjau kode yang ada di D:\neoskara, pastikan PHP 8.5 + Laravel 13 + Livewire 4, pasang Pint, Larastan, Pest, `CLAUDE.md`, `README.md`, Git + GitHub | Proyek bersih & siap dikerjakan bersama |
 | 1. Desain dasar | Tema warna & font brand, layout, Navbar, Footer, komponen Blade dasar | Kerangka tampilan |
 | 2. Katalog ✅ | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk (selesai 28 Des 2026, lihat bagian 12) |
-| 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk bisa dikelola (bagian pertama selesai 28 Des 2026, lihat bagian 13) |
+| 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk & beranda bisa dikelola (selesai 28 Des 2026, lihat bagian 13) |
 | 4. Keranjang & akun | Keranjang (tamu & login), autentikasi, alamat | Siap checkout |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
@@ -218,4 +218,13 @@ Belum dikerjakan / perlu keputusan Hanif:
 - **Zona waktu**: `timezone` di `config/app.php` masih UTC, jadi tanggal terbit/rilis yang diketik di CMS dibaca sebagai UTC. Usul: ganti ke `Asia/Jakarta` (WIB) selama toko hanya untuk Indonesia.
 - 2FA admin (poin 3), halaman edit size chart kategori, dan kelola ukuran (S–XXL masih dari seeder).
 - Foto belum di-resize/konversi otomatis (mis. WebP beberapa ukuran); masuk Tahap 8 (performa gambar).
-- Bagian kedua Tahap 3: editor beranda ala Google Sites (blok `HomeContent` pindah ke database).
+
+### Bagian kedua: editor beranda (`/admin/beranda`)
+
+14. **Blok beranda di tabel `home_blocks`** (`type`, `anchor` unik, `settings` JSON, `content` JSON, `is_visible`, `sort_order`) dengan bentuk data yang sama seperti `HomeContent` dulu. Migration mengisi tabel dengan isi beranda lama (`HomeContent::defaultBlocks()`), jadi tampilan tidak berubah setelah `migrate`.
+15. **Skema per jenis blok** di `App\Support\HomeBlockSchema`: daftar isian (teks, paragraf, daftar baris, tautan, foto, daftar foto, daftar kartu/poin). Skema dipakai untuk menyusun form editor, aturan validasi, dan merapikan data sebelum ditampilkan (`normalize`), jadi data yang tidak lengkap tidak membuat beranda error.
+16. Editor bisa: ubah teks, tautan, foto (unggah/ganti, alt, keterangan, titik fokus dengan klik), sisi foto kiri/kanan (hero, kampanye, komunitas), anchor; tambah/hapus/urutkan foto dan item kartu/poin; naik/turunkan blok, sembunyikan/tampilkan, tambah blok baru (berisi contoh isi dan tersembunyi dulu), hapus blok.
+17. **Keamanan isi**: semua teks di-escape di view. Tautan hanya boleh diawali `/`, `#`, atau `http(s)://` (`javascript:` dan `//host` ditolak). `src` foto hanya `uploads/...` atau `images/...` tanpa `..`. Titik fokus format `X% Y%`.
+18. Foto beranda diunggah ke `uploads/home/` saat dipilih, dan baru dipakai setelah klik Simpan. Saat disimpan atau bloknya dihapus, unggahan yang tidak dipakai lagi ikut dihapus. Unggahan yang ditinggal tanpa disimpan masih tersisa sebagai berkas yatim; nanti bisa dibersihkan dengan job terjadwal.
+19. Satu jenis blok boleh dipakai lebih dari sekali; id judul diberi akhiran (`products-title-2`) supaya tetap unik.
+20. Pengumuman di navbar dan tautan sosial di footer masih di `HomeContent::announcement()`/`socials()` (kode). Nanti dipindah ke pengaturan situs di CMS.

@@ -76,6 +76,9 @@ Unique (`product_id`, `color_id`, `size_id`). `stock` unsigned, jadi database ik
 ### `size_charts`
 `category_id` nullable, `product_id` nullable (cascade), `size_id`, `chest_cm`, `waist_cm`, `length_cm`, `sleeve_cm` (nullable sesuai jenis; `waist_cm` untuk celana). Baris milik kategori (bawaan) atau milik satu produk; size chart produk menimpa size chart kategori. Unique (`category_id`, `size_id`) dan (`product_id`, `size_id`). Kolom yang kosong untuk semua ukuran tidak ditampilkan di tabel panduan ukuran.
 
+### `home_blocks`
+Blok beranda untuk editor CMS: `type` string(30) (hero, marquee, products, campaign, community, hometown, newsletter), `anchor` string(40) unique nullable, `settings` JSON (mis. `media_side`), `content` JSON (bentuk per jenis di `App\Support\HomeBlockSchema`), `is_visible` boolean, `sort_order`. Diisi isi beranda awal oleh migration.
+
 ## Pengguna
 
 ### `users`

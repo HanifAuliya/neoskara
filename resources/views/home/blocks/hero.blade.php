@@ -3,11 +3,11 @@
     $mediaLeft = ($block['settings']['media_side'] ?? 'right') === 'left';
 @endphp
 
-<section @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif aria-labelledby="hero-title" class="pt-8 pb-14 sm:pt-12 md:pt-18 md:pb-24">
+<section @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif aria-labelledby="{{ $headingId }}" class="pt-8 pb-14 sm:pt-12 md:pt-18 md:pb-24">
     <x-container class="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-18">
         <div @class(['md:order-last' => $mediaLeft])>
             <x-kicker :parts="$content['kicker']" />
-            <h1 id="hero-title" class="mt-5 text-[clamp(4rem,10.5vw,10.5rem)]">
+            <h1 id="{{ $headingId }}" class="mt-5 text-[clamp(4rem,10.5vw,10.5rem)]">
                 <span class="block">{{ $content['title'] }}</span>
                 <span class="text-outline block">{{ $content['title_outline'] }}</span>
             </h1>

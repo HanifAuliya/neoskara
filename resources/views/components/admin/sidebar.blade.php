@@ -1,6 +1,7 @@
 @php
     $links = [
         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => __('admin.nav.dashboard')],
+        ['route' => 'admin.home.edit', 'active' => 'admin.home.*', 'label' => __('admin.nav.home')],
         ['route' => 'admin.products.index', 'active' => 'admin.products.*', 'label' => __('admin.nav.products')],
         ['route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'label' => __('admin.nav.categories')],
         ['route' => 'admin.collections.index', 'active' => 'admin.collections.*', 'label' => __('admin.nav.collections')],

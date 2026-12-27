@@ -2,7 +2,7 @@
 
 <section
     @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif
-    aria-labelledby="products-title"
+    aria-labelledby="{{ $headingId }}"
     class="py-16 md:py-28 lg:py-32"
     x-data="{ active: 'all' }"
 >
@@ -10,7 +10,7 @@
         <header class="mb-7 flex flex-wrap items-end justify-between gap-5 md:mb-12" data-reveal>
             <div>
                 <x-kicker>{{ $content['kicker'] }}</x-kicker>
-                <h2 id="products-title" class="mt-2.5 text-[clamp(3rem,7vw,6rem)]">{{ $content['title'] }}</h2>
+                <h2 id="{{ $headingId }}" class="mt-2.5 text-[clamp(3rem,7vw,6rem)]">{{ $content['title'] }}</h2>
             </div>
 
             <div class="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none]" role="group" aria-label="{{ __('store.home.filter_label') }}">

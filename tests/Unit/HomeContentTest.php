@@ -17,7 +17,7 @@ it('drops blocks with an unknown type', function (): void {
 });
 
 it('only ships known block types on the home page', function (): void {
-    foreach (HomeContent::blocks() as $block) {
+    foreach (HomeContent::defaultBlocks() as $block) {
         expect(HomeContent::BLOCK_TYPES)->toContain($block['type']);
     }
 });

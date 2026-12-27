@@ -1,9 +1,9 @@
 @php($content = $block['content'])
 
-<section @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif aria-labelledby="newsletter-title" class="border-t border-line py-12 md:py-20">
+<section @if ($block['anchor']) id="{{ $block['anchor'] }}" @endif aria-labelledby="{{ $headingId }}" class="border-t border-line py-12 md:py-20">
     <x-container class="grid items-center gap-6 md:grid-cols-2 md:gap-12">
         <div>
-            <h2 id="newsletter-title" class="text-[clamp(2rem,4vw,3.25rem)]">{{ $content['title'] }}</h2>
+            <h2 id="{{ $headingId }}" class="text-[clamp(2rem,4vw,3.25rem)]">{{ $content['title'] }}</h2>
             <p class="mt-2.5 text-ink-muted">{{ $content['text'] }}</p>
         </div>
 
