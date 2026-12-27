@@ -9,6 +9,9 @@
         ['route' => 'admin.products.index', 'active' => 'admin.products.*', 'label' => __('admin.nav.products')],
         ['route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'label' => __('admin.nav.categories')],
         ['route' => 'admin.collections.index', 'active' => 'admin.collections.*', 'label' => __('admin.nav.collections')],
+        ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'label' => __('admin.nav.customers')],
+        ['route' => 'admin.subscribers.index', 'active' => 'admin.subscribers.*', 'label' => __('admin.nav.subscribers')],
+        ['route' => 'admin.campaigns.index', 'active' => 'admin.campaigns.*', 'label' => __('admin.nav.campaigns')],
     ];
 @endphp
 

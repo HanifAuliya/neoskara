@@ -1,8 +1,21 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+declare(strict_types=1);
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+use Illuminate\Support\Facades\Schedule;
+
+/*
+ * Hosting bersama (Hostinger) tidak bisa menjalankan worker antrean terus-menerus. Satu cron
+ * `* * * * * php artisan schedule:run` menjalankan semua di bawah ini tiap menit:
+ * 1. memulai kampanye email yang jadwalnya sudah tiba,
+ * 2. menjalankan worker antrean sampai antrean kosong (maks. 50 detik, supaya selesai sebelum menit berikutnya).
+ */
+Schedule::command('neoskara:send-scheduled-campaigns')
+    ->everyMinute()
+    ->withoutOverlapping(10);
+
+Schedule::command('queue:work database --stop-when-empty --max-time=50 --tries=3 --timeout=45 --sleep=3')
+    ->everyMinute()
+    ->withoutOverlapping(5);
+
+Schedule::command('queue:prune-failed --hours=720')->daily();

@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\LogoutController;
 use App\Http\Controllers\Admin\PreviewController;
+use App\Http\Controllers\Admin\SubscriberExportController;
 use App\Livewire\Admin\Auth\Login;
+use App\Livewire\Admin\Campaigns\Form as CampaignForm;
+use App\Livewire\Admin\Campaigns\Index as CampaignIndex;
 use App\Livewire\Admin\Categories\Index as CategoryIndex;
 use App\Livewire\Admin\Collections\Form as CollectionForm;
 use App\Livewire\Admin\Collections\Index as CollectionIndex;
+use App\Livewire\Admin\Customers\Index as CustomerIndex;
+use App\Livewire\Admin\Customers\Show as CustomerShow;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Pages\Editor as PageEditor;
 use App\Livewire\Admin\Pages\Index as PageIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductIndex;
 use App\Livewire\Admin\Site\ThemeEditor;
+use App\Livewire\Admin\Subscribers\Index as SubscriberIndex;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -46,5 +52,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::livewire('/koleksi', CollectionIndex::class)->name('collections.index');
         Route::livewire('/koleksi/baru', CollectionForm::class)->name('collections.create');
         Route::livewire('/koleksi/{collection:id}', CollectionForm::class)->whereNumber('collection')->name('collections.edit');
+
+        // Pelanggan & email promo.
+        Route::livewire('/pelanggan', CustomerIndex::class)->name('customers.index');
+        Route::livewire('/pelanggan/{customer:id}', CustomerShow::class)->whereNumber('customer')->name('customers.show');
+        Route::livewire('/daftar-email', SubscriberIndex::class)->name('subscribers.index');
+        Route::get('/daftar-email/ekspor', SubscriberExportController::class)->name('subscribers.export');
+        Route::livewire('/kampanye', CampaignIndex::class)->name('campaigns.index');
+        Route::livewire('/kampanye/baru', CampaignForm::class)->name('campaigns.create');
+        Route::livewire('/kampanye/{campaign:id}', CampaignForm::class)->whereNumber('campaign')->name('campaigns.edit');
     });
 });

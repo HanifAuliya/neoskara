@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mail;
+
+use App\Models\EmailCampaign;
+use App\Models\Product;
+use App\Models\Subscriber;
+use App\Support\PublicImage;
+use App\Support\Rupiah;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
+
+/**
+ * Email promo. Dikirim langsung oleh job SendCampaignBatch (bukan antrean terpisah), supaya
+ * status per penerima tercatat setelah email benar-benar diserahkan ke SMTP.
+ * Tanpa $subscriber = pratinjau / kirim tes (tautan berhenti langganan contoh).
+ */
+final class CampaignMail extends Mailable
+{
+    public function __construct(
+        public readonly EmailCampaign $campaign,
+        public readonly ?Subscriber $subscriber = null,
+    ) {}
+
+    public function envelope(): Envelope
+    {
+        $subject = $this->subscriber === null
+            ? __('mail.campaign.test_prefix').$this->campaign->subject
+            : $this->campaign->subject;
+
+        return new Envelope(subject: $subject);
+    }
+
+    public function headers(): Headers
+    {
+        if ($this->subscriber === null) {
+            return new Headers;
+        }
+
+        // RFC 8058: tombol "berhenti langganan" di Gmail/Yahoo mengirim POST ke URL ini tanpa konfirmasi.
+        return new Headers(text: [
+            'List-Unsubscribe' => '<'.$this->subscriber->unsubscribeUrl().'>',
+            'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+        ]);
+    }
+
+    public function content(): Content
+    {
+        return new Content(
+            view: 'mail.campaign',
+            text: 'mail.campaign-text',
+            with: self::viewData($this->campaign, $this->subscriber),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function viewData(EmailCampaign $campaign, ?Subscriber $subscriber): array
+    {
+        $paragraphs = array_values(array_filter(
+            array_map(trim(...), preg_split('/\R{2,}/', str_replace("\r\n", "\n", $campaign->body)) ?: []),
+            fn (string $paragraph): bool => $paragraph !== '',
+        ));
+
+        $products = $campaign->featuredProducts()->map(function (Product $product): array {
+            $image = $product->primaryImage();
+            $compareAt = $product->compareAtPrice();
+
+            return [
+                'name' => $product->name,
+                'url' => route('products.show', $product),
+                'image' => $image === null ? null : PublicImage::url($image->path),
+                'price' => Rupiah::format($product->fromPrice()),
+                'compare_at' => $compareAt !== null && $compareAt > $product->fromPrice() ? Rupiah::format($compareAt) : null,
+            ];
+        })->all();
+
+        return [
+            'subjectLine' => $campaign->subject,
+            'preheader' => $campaign->preheader,
+            'heroUrl' => $campaign->heroImageUrl(),
+            'heroAlt' => (string) $campaign->hero_image_alt,
+            'heading' => $campaign->heading,
+            'paragraphs' => $paragraphs,
+            'products' => $products,
+            'buttonText' => $campaign->button_text,
+            'buttonUrl' => self::absoluteUrl($campaign->button_url),
+            'reason' => __('mail.footer.reason'),
+            'unsubscribeUrl' => $subscriber?->unsubscribeUrl() ?? route('home'),
+        ];
+    }
+
+    /** Tautan relatif dari CMS (mis. /shop) dijadikan absolut supaya bisa diklik dari aplikasi email. */
+    private static function absoluteUrl(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        return str_starts_with($url, '/') ? url($url) : $url;
+    }
+}
