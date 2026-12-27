@@ -71,15 +71,15 @@ Satu baris = satu kombinasi warna × ukuran.
 Unique (`product_id`, `color_id`, `size_id`). `stock` unsigned, jadi database ikut menolak stok minus.
 
 ### `product_images`
-`product_id` (cascade), `color_id` nullable (foto per warna; null = semua warna), `path`, `alt`, `focus` (titik fokus `X% Y%`), `sort_order`. Foto pertama = foto utama kartu, foto kedua = foto hover.
+`product_id` (cascade), `color_id` nullable (foto per warna; null = semua warna), `path` (unggahan admin di disk `public` berawalan `uploads/`, aset bawaan relatif ke `public/`; lihat `App\Support\PublicImage`), `alt`, `focus` (titik fokus `X% Y%`), `sort_order`. Foto pertama = foto utama kartu, foto kedua = foto hover.
 
 ### `size_charts`
-`category_id`, `size_id`, `chest_cm`, `waist_cm`, `length_cm`, `sleeve_cm` (nullable sesuai jenis; `waist_cm` untuk celana). Unique (`category_id`, `size_id`). Kolom yang kosong untuk semua ukuran tidak ditampilkan di tabel panduan ukuran.
+`category_id` nullable, `product_id` nullable (cascade), `size_id`, `chest_cm`, `waist_cm`, `length_cm`, `sleeve_cm` (nullable sesuai jenis; `waist_cm` untuk celana). Baris milik kategori (bawaan) atau milik satu produk; size chart produk menimpa size chart kategori. Unique (`category_id`, `size_id`) dan (`product_id`, `size_id`). Kolom yang kosong untuk semua ukuran tidak ditampilkan di tabel panduan ukuran.
 
 ## Pengguna
 
 ### `users`
-Bawaan Laravel + `phone` nullable, `is_admin` boolean (atau tabel role jika admin lebih dari satu jenis).
+Bawaan Laravel + `is_admin` boolean (Tahap 3, tidak fillable; diubah lewat `php artisan neoskara:make-admin`). `phone` nullable menyusul di Tahap 4. Tabel role menyusul jika admin lebih dari satu jenis.
 
 ### `addresses`
 `user_id`, `label`, `recipient_name`, `phone`, `province`, `city`, `district`, `postal_code`, `street`, `area_id` (ID wilayah dari API ongkir), `is_default`.

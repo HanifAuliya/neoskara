@@ -10,10 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Ukuran badan/pakaian per kategori untuk panduan ukuran (cm).
+ * Ukuran pakaian untuk panduan ukuran (cm). Milik kategori (bawaan) atau satu produk (menimpa bawaan).
  *
  * @property int $id
- * @property int $category_id
+ * @property int|null $category_id
+ * @property int|null $product_id
  * @property int $size_id
  * @property int|null $chest_cm
  * @property int|null $waist_cm
@@ -27,7 +28,7 @@ class SizeChart extends Model
 
     public const array MEASUREMENTS = ['chest_cm', 'waist_cm', 'length_cm', 'sleeve_cm'];
 
-    protected $fillable = ['category_id', 'size_id', 'chest_cm', 'waist_cm', 'length_cm', 'sleeve_cm'];
+    protected $fillable = ['category_id', 'product_id', 'size_id', 'chest_cm', 'waist_cm', 'length_cm', 'sleeve_cm'];
 
     /**
      * @return BelongsTo<Category, $this>
@@ -35,6 +36,14 @@ class SizeChart extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<Product, $this>
+     */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 
     /**
@@ -49,6 +58,7 @@ class SizeChart extends Model
     {
         return [
             'category_id' => 'integer',
+            'product_id' => 'integer',
             'size_id' => 'integer',
             'chest_cm' => 'integer',
             'waist_cm' => 'integer',

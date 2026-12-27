@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\ImageFocus;
+use App\Support\PublicImage;
 use Database\Factories\ProductImageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -49,7 +50,7 @@ class ProductImage extends Model
 
     public function url(): string
     {
-        return asset($this->path);
+        return PublicImage::url($this->path);
     }
 
     protected function casts(): array

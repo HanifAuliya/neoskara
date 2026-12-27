@@ -13,3 +13,5 @@ Route::livewire('/shop', Shop::class)->name('shop');
 Route::livewire('/kategori/{category:slug}', Shop::class)->name('categories.show');
 Route::livewire('/koleksi/{collection:slug}', Shop::class)->name('collections.show');
 Route::livewire('/produk/{product}', ProductShow::class)->name('products.show');
+
+require __DIR__.'/admin.php';

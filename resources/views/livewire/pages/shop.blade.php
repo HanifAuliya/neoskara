@@ -3,10 +3,10 @@
     @if ($collection && $collection->banner_path)
         <section class="relative isolate overflow-hidden border-b border-line">
             <img
-                src="{{ asset($collection->banner_path) }}"
+                src="{{ $collection->bannerUrl() }}"
                 alt="{{ $collection->banner_alt }}"
                 fetchpriority="high"
-                style="object-position: {{ \App\Support\ImageFocus::toCss($collection->banner_focus) }}"
+                style="object-position: {{ $collection->bannerFocusCss() }}"
                 class="absolute inset-0 -z-10 h-full w-full object-cover opacity-45"
             >
             <div class="absolute inset-0 -z-10 bg-gradient-to-t from-surface via-surface/60 to-transparent"></div>

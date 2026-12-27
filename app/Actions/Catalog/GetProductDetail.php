@@ -21,6 +21,7 @@ final class GetProductDetail
             ->where('slug', $slug)
             ->with([
                 'category.sizeCharts' => fn ($query) => $query->with('size'),
+                'sizeCharts' => fn ($query) => $query->with('size'),
                 'variants' => fn ($query) => $query->with(['color', 'size']),
                 'images',
             ])

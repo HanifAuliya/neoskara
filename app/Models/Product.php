@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property-read EloquentCollection<int, ProductVariant> $variants
  * @property-read EloquentCollection<int, ProductImage> $images
  * @property-read EloquentCollection<int, Collection> $collections
+ * @property-read EloquentCollection<int, SizeChart> $sizeCharts
  */
 class Product extends Model
 {
@@ -70,6 +71,16 @@ class Product extends Model
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * Size chart khusus produk ini; kosong berarti memakai size chart kategori.
+     *
+     * @return HasMany<SizeChart, $this>
+     */
+    public function sizeCharts(): HasMany
+    {
+        return $this->hasMany(SizeChart::class);
     }
 
     /**

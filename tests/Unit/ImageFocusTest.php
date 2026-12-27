@@ -21,3 +21,10 @@ it('falls back to the center for empty or unsafe values', function (?string $foc
     'keyword' => ['top'],
     'css injection' => ['50% 50%; background: url(x)'],
 ]);
+
+it('converts between css and a point', function (): void {
+    expect(ImageFocus::toPoint('30% 75%'))->toBe([30, 75])
+        ->and(ImageFocus::toPoint('bukan fokus'))->toBe([50, 50])
+        ->and(ImageFocus::fromPoint(33.6, -5))->toBe('34% 0%')
+        ->and(ImageFocus::fromPoint(120, 100))->toBe('100% 100%');
+});

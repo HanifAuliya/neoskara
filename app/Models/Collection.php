@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\ImageFocus;
+use App\Support\PublicImage;
 use Database\Factories\CollectionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,6 +59,16 @@ class Collection extends Model
     public function scopeFeatured(Builder $query): void
     {
         $query->where('is_featured', true);
+    }
+
+    public function bannerUrl(): ?string
+    {
+        return $this->banner_path === null ? null : PublicImage::url($this->banner_path);
+    }
+
+    public function bannerFocusCss(): string
+    {
+        return ImageFocus::toCss($this->banner_focus);
     }
 
     public function getRouteKeyName(): string

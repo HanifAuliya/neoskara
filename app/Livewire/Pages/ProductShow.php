@@ -32,7 +32,10 @@ class ProductShow extends Component
     {
         $product = $getProduct->handle($this->slug);
 
-        $sizeCharts = $product->category->sizeCharts->sortBy('size.sort_order')->values();
+        // Size chart khusus produk menimpa size chart bawaan kategori.
+        $sizeCharts = ($product->sizeCharts->isNotEmpty() ? $product->sizeCharts : $product->category->sizeCharts)
+            ->sortBy('size.sort_order')
+            ->values();
         $measurements = array_values(array_filter(
             SizeChart::MEASUREMENTS,
             fn (string $column): bool => $sizeCharts->contains(fn (SizeChart $row): bool => $row->{$column} !== null),

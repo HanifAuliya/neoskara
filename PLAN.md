@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.4 · 2026-12-28 · Tahap 0–2 selesai
+Status: draf v0.5 · 2026-12-28 · Tahap 0–2 selesai, Tahap 3 bagian pertama selesai
 
 ---
 
@@ -143,7 +143,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 0. Fondasi | Tinjau kode yang ada di D:\neoskara, pastikan PHP 8.5 + Laravel 13 + Livewire 4, pasang Pint, Larastan, Pest, `CLAUDE.md`, `README.md`, Git + GitHub | Proyek bersih & siap dikerjakan bersama |
 | 1. Desain dasar | Tema warna & font brand, layout, Navbar, Footer, komponen Blade dasar | Kerangka tampilan |
 | 2. Katalog ✅ | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk (selesai 28 Des 2026, lihat bagian 12) |
-| 3. Admin produk | CRUD produk, varian, stok, foto | Produk bisa dikelola |
+| 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk bisa dikelola (bagian pertama selesai 28 Des 2026, lihat bagian 13) |
 | 4. Keranjang & akun | Keranjang (tamu & login), autentikasi, alamat | Siap checkout |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
@@ -182,3 +182,40 @@ Keputusan:
 10. Link #SaveBorneo di navbar/footer masih menunjuk slug `saveborneo`; nanti diambil dari koleksi unggulan lewat CMS.
 
 Keputusan Hanif (28 Des 2026): harga, harga coret, stok, bahan, dan size chart **diatur belakangan** lewat admin (Tahap 3); data seeder tetap contoh. **Warna lain akan ditambah** karena ada baju warna lain, juga lewat admin bersama fotonya (struktur `colors` + `product_images.color_id` sudah siap). Nama kategori dan ukuran mengikuti seeder sampai diubah.
+
+## 13. Catatan Tahap 3 (CMS admin, bagian pertama, 28 Des 2026)
+
+CMS dibangun sendiri dengan Livewire 4 + tema gelap (tanpa Filament). Route di `routes/admin.php`:
+
+| Route | Halaman |
+|---|---|
+| `GET /admin/login` | Login admin (tamu saja) |
+| `POST /admin/logout` | Keluar |
+| `GET /admin` | Dasbor: jumlah produk, varian habis/menipis, kategori, koleksi |
+| `GET /admin/produk` | Daftar produk: cari nama/slug/SKU, filter kategori & status, tampilkan/sembunyikan, hapus, pulihkan |
+| `GET /admin/produk/baru`, `/admin/produk/{id}` | Form produk: info, varian, warna baru, foto per warna, size chart |
+| `GET /admin/kategori` | Kategori induk/sub, tambah/ubah/hapus |
+| `GET /admin/koleksi`, `/admin/koleksi/baru`, `/admin/koleksi/{id}` | Koleksi + banner (alt, titik fokus) |
+
+Membuat akun admin: `php artisan neoskara:make-admin` (email & nama boleh lewat `--email=`/`--name=`; password selalu lewat prompt, min. 12 karakter berisi huruf dan angka). Akun yang sudah ada bisa dijadikan admin setelah konfirmasi.
+
+Keputusan:
+1. **Satu peran dulu**: kolom `users.is_admin` (tidak fillable). Gate `access-admin` di semua route `/admin` (middleware `auth` + `can:access-admin`, yang juga dijalankan ulang Livewire di setiap request update), dan setiap aksi dicek lagi lewat Policy (`ProductPolicy`, `CategoryPolicy`, `CollectionPolicy`, `ColorPolicy`, turunan `AdminOnlyPolicy`).
+2. **Login admin** di `App\Actions\Admin\Auth\LoginAdmin`: hanya akun `is_admin`; akun non-admin mendapat pesan yang sama dengan password salah. Rate limit 5 percobaan/menit per email+IP dan 20/menit per IP. Session di-regenerate setelah login. Tamu yang membuka `/admin/*` diarahkan ke `/admin/login` (sampai login pembeli ada di Tahap 4).
+3. **2FA admin belum dibuat**, dicatat sebagai lanjutan (rencana: TOTP + kode cadangan, wajib untuk semua admin sebelum go-live).
+4. **Status tampil produk** diturunkan lewat enum `ProductStatus` (aktif, terjadwal, nonaktif, terhapus). Mengaktifkan produk tanpa tanggal terbit = terbit sekarang; tanggal mendatang = terjadwal.
+5. **Hapus produk = soft delete** (bisa dipulihkan dari filter "Terhapus"); tidak ada hapus permanen dari CMS supaya pesanan nanti tetap bisa merujuk produk/varian.
+6. **Varian**: warna × ukuran varian yang sudah tersimpan tidak bisa diubah (selalu dibaca ulang dari DB); untuk kombinasi lain admin menambah baris. Varian yang dibuang di-soft delete, dan kalau kombinasinya ditambah lagi, varian lama dipulihkan. SKU unik di seluruh tabel (termasuk yang terhapus), disimpan huruf besar, boleh ditukar antar-varian produk yang sama. Tombol "Buat varian" mengisi kombinasi warna × ukuran terpilih dengan harga dasar.
+7. **Uang** divalidasi `integer` (tanpa titik/koma desimal), 0 sampai Rp100.000.000, lalu di-cast ke `int` sebelum masuk Action. Harga coret harus lebih tinggi dari harga jual.
+8. **Warna baru** bisa dibuat langsung dari form produk (nama, slug, kode warna hex).
+9. **Foto**: diunggah setelah produk tersimpan, ke disk `public` di `uploads/products/{id}/` dengan nama acak. Hanya JPG/PNG/WebP (SVG & GIF ditolak), maks. 5 MB dan 8000 px per sisi, maks. 10 foto sekali unggah. Foto bisa diatur per warna, diurutkan (geser dalam grup warna yang sama), diberi alt, dan diberi titik fokus dengan mengklik foto (komponen `x-admin.focus-picker`, nilai `X% Y%` lewat `ImageFocus`). Menghapus foto ikut menghapus berkas unggahan; aset bawaan di `public/images` tidak pernah dihapus. URL dibentuk `App\Support\PublicImage`. Butuh `php artisan storage:link` sekali di setiap mesin/server.
+10. **Size chart per produk**: kolom baru `size_charts.product_id`; kalau produk punya size chart sendiri, halaman produk memakainya, kalau tidak memakai size chart kategori. Size chart kategori belum punya halaman edit sendiri (masih dari seeder).
+11. **Kategori** dibatasi dua tingkat (induk → sub). Kategori yang masih dipakai produk (termasuk yang terhapus) atau masih punya sub tidak bisa dihapus.
+12. **Koleksi**: banner diunggah ke `uploads/collections/`, banner lama dihapus saat diganti/dihapus; alt wajib kalau ada banner. Produk dimasukkan ke koleksi dari form produk. Menghapus koleksi tidak menghapus produknya.
+13. Pesan validasi Bahasa Indonesia di `lang/id/validation.php`; teks CMS di `lang/id/admin.php`.
+
+Belum dikerjakan / perlu keputusan Hanif:
+- **Zona waktu**: `timezone` di `config/app.php` masih UTC, jadi tanggal terbit/rilis yang diketik di CMS dibaca sebagai UTC. Usul: ganti ke `Asia/Jakarta` (WIB) selama toko hanya untuk Indonesia.
+- 2FA admin (poin 3), halaman edit size chart kategori, dan kelola ukuran (S–XXL masih dari seeder).
+- Foto belum di-resize/konversi otomatis (mis. WebP beberapa ukuran); masuk Tahap 8 (performa gambar).
+- Bagian kedua Tahap 3: editor beranda ala Google Sites (blok `HomeContent` pindah ke database).
