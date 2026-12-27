@@ -79,6 +79,9 @@ Unique (`product_id`, `color_id`, `size_id`). `stock` unsigned, jadi database ik
 ### `pages`
 Halaman yang disusun dari blok (editor visual CMS): `kind` string(20) (`page`, `header`, `footer`), `slug` string(80) unique (`beranda`, `_header`, `_footer`, atau slug halaman tambahan), `title` string(120), `meta_description` string(300) nullable, `draft` JSON (daftar blok yang sedang diedit), `published` JSON nullable (versi yang dilihat pengunjung; null = belum pernah terbit), `published_at`. Bentuk blok: `{id, type, anchor, visible, settings, content}`; isian per jenis di `App\Support\BlockSchema`, preset tata letak di `App\Support\BlockLayout`. Menggantikan `home_blocks` (dipindah oleh migration `create_pages_table`).
 
+### `site_settings`
+Pengaturan situs dari CMS: `key` string(40) unique (`theme`, `texts`), `draft` JSON, `published` JSON nullable, `published_at`. `theme` = warna hex, font, sudut, gaya tombol (`App\Support\Theme`); `texts` = teks toko yang diganti (`App\Support\SiteTexts`). Diisi tema bawaan Neoskara oleh migration.
+
 ## Pengguna
 
 ### `users`

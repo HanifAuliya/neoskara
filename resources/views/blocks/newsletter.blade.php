@@ -23,7 +23,7 @@
                 required
                 autocomplete="email"
                 placeholder="{{ __('store.newsletter.placeholder') }}"
-                class="min-h-12 flex-[1_1_220px] rounded-[var(--radius-field)] border border-line bg-surface-raised px-4 placeholder:text-ink-subtle focus:border-ink"
+                class="min-h-12 flex-[1_1_220px] rounded-(--radius-field) border border-line bg-surface-raised px-4 placeholder:text-ink-subtle focus:border-ink"
             >
             <x-button type="submit">{{ __('store.newsletter.submit') }}</x-button>
             <p x-show="submitted" x-cloak role="status" class="basis-full text-sm">{{ __('store.newsletter.soon') }}</p>

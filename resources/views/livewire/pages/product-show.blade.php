@@ -133,7 +133,7 @@
                                         x-bind:aria-pressed="(size === @js($variant->size_id)).toString()"
                                         aria-pressed="false"
                                         data-variant="{{ $variant->sku }}"
-                                        class="grid h-12 place-items-center rounded-[2px] border border-line text-sm font-semibold transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface"
+                                        class="grid h-12 place-items-center rounded-(--radius-field) border border-line text-sm font-semibold transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface"
                                     >{{ $variant->size->code }}</button>
                                 @else
                                     <button
@@ -141,7 +141,7 @@
                                         disabled
                                         data-variant="{{ $variant->sku }}"
                                         aria-label="{{ $variant->size->code }}, {{ __('store.product.sold_out') }}"
-                                        class="relative grid h-12 cursor-not-allowed place-items-center rounded-[2px] border border-dashed border-line text-sm text-ink-subtle"
+                                        class="relative grid h-12 cursor-not-allowed place-items-center rounded-(--radius-field) border border-dashed border-line text-sm text-ink-subtle"
                                     >
                                         <span class="line-through">{{ $variant->size->code }}</span>
                                         <span class="absolute -bottom-px left-1/2 -translate-x-1/2 translate-y-1/2 bg-surface px-1 text-[9px] font-bold tracking-[0.12em] uppercase">{{ __('store.product.sold_out') }}</span>

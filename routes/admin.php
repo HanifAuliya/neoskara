@@ -13,6 +13,7 @@ use App\Livewire\Admin\Pages\Editor as PageEditor;
 use App\Livewire\Admin\Pages\Index as PageIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductIndex;
+use App\Livewire\Admin\Site\ThemeEditor;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::livewire('/halaman/{page:id}/editor', PageEditor::class)->whereNumber('page')->name('pages.edit');
         Route::livewire('/tampilan/header', PageEditor::class)->name('site.header');
         Route::livewire('/tampilan/footer', PageEditor::class)->name('site.footer');
+        Route::livewire('/tampilan/tema', ThemeEditor::class)->name('site.theme');
         Route::get('/pratinjau/{page:id}', PreviewController::class)->whereNumber('page')->name('preview');
 
         Route::livewire('/kategori', CategoryIndex::class)->name('categories.index');

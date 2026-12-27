@@ -18,6 +18,12 @@ final class SitePreview
         $this->active = true;
     }
 
+    /** Dipanggil di awal setiap request web, supaya status pratinjau tidak terbawa ke request lain. */
+    public function set(bool $active): void
+    {
+        $this->active = $active;
+    }
+
     public function active(): bool
     {
         return $this->active;

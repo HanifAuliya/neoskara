@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Actions\Site\GetSiteRegions;
 use App\Models\User;
 use App\Support\SitePreview;
+use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -17,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(SitePreview::class);
+        $this->app->scoped(SiteSettings::class);
     }
 
     public function boot(): void
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         // Header & footer toko disusun dari blok (diatur di CMS > Tampilan situs).
         View::composer(['layouts.app', 'layouts::app'], function (\Illuminate\View\View $view): void {
             $view->with('siteRegions', app(GetSiteRegions::class)->handle());
+            $view->with('siteTheme', app(SiteSettings::class)->theme());
         });
     }
 }

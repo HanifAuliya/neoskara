@@ -5,6 +5,7 @@
         ['route' => 'admin.pages.index', 'active' => 'admin.pages.*', 'label' => __('admin.nav.pages')],
         ['route' => 'admin.site.header', 'active' => 'admin.site.header', 'label' => __('admin.nav.header')],
         ['route' => 'admin.site.footer', 'active' => 'admin.site.footer', 'label' => __('admin.nav.footer')],
+        ['route' => 'admin.site.theme', 'active' => 'admin.site.theme', 'label' => __('admin.nav.theme')],
         ['route' => 'admin.products.index', 'active' => 'admin.products.*', 'label' => __('admin.nav.products')],
         ['route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'label' => __('admin.nav.categories')],
         ['route' => 'admin.collections.index', 'active' => 'admin.collections.*', 'label' => __('admin.nav.collections')],

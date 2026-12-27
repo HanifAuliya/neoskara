@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-button-style="{{ $siteTheme['button_style'] }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#0b0b0c">
+        <meta name="theme-color" content="{{ $siteTheme['colors']['surface'] }}">
         <meta name="description" content="{{ $description ?? __('store.meta_description') }}">
         @if ($siteRegions['header']['editing'])
             <meta name="robots" content="noindex, nofollow">
@@ -14,6 +14,8 @@
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- Tema dari CMS. Semua nilai sudah divalidasi (hex & preset) di App\Support\Theme. --}}
+        <style>{!! \App\Support\Theme::css($siteTheme) !!}</style>
         @livewireStyles
     </head>
     <body class="flex min-h-screen flex-col font-sans">

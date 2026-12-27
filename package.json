@@ -8,6 +8,10 @@
     },
     "devDependencies": {
         "@fontsource-variable/archivo": "^5.3.1",
+        "@fontsource-variable/inter": "^6.0.1",
+        "@fontsource-variable/oswald": "^6.0.1",
+        "@fontsource-variable/playfair-display": "^6.0.1",
+        "@fontsource-variable/space-grotesk": "^6.0.1",
         "@fontsource/cinzel": "^5.3.1",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",

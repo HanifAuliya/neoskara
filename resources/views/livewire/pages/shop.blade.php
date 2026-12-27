@@ -64,7 +64,7 @@
                     wire:model.live.debounce.400ms="search"
                     maxlength="{{ \App\Actions\Catalog\ProductFilter::MAX_SEARCH_LENGTH }}"
                     placeholder="{{ __('store.catalog.search_placeholder') }}"
-                    class="h-11 w-full rounded-[2px] border border-line bg-surface-raised pr-3 pl-10 text-sm placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+                    class="h-11 w-full rounded-(--radius-field) border border-line bg-surface-raised pr-3 pl-10 text-sm placeholder:text-ink-subtle focus:border-ink focus:outline-none"
                 >
             </label>
 
@@ -74,7 +74,7 @@
                 aria-controls="catalog-filters"
                 x-bind:aria-expanded="filtersOpen.toString()"
                 aria-expanded="false"
-                class="inline-flex h-11 items-center gap-2 rounded-[2px] border border-line px-4 text-xs font-bold tracking-[0.14em] uppercase hover:border-ink lg:hidden"
+                class="inline-flex h-11 items-center gap-2 rounded-(--radius-field) border border-line px-4 text-xs font-bold tracking-[0.14em] uppercase hover:border-ink lg:hidden"
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
                 {{ __('store.catalog.filters') }}
@@ -85,7 +85,7 @@
 
             <label class="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
                 <span class="max-sm:sr-only">{{ __('store.catalog.sort') }}</span>
-                <select wire:model.live="sort" class="h-11 rounded-[2px] border border-line bg-surface-raised px-3 text-sm tracking-normal text-ink normal-case focus:border-ink focus:outline-none">
+                <select wire:model.live="sort" class="h-11 rounded-(--radius-field) border border-line bg-surface-raised px-3 text-sm tracking-normal text-ink normal-case focus:border-ink focus:outline-none">
                     @foreach ($sortOptions as $option)
                         <option value="{{ $option->value }}">{{ $option->label() }}</option>
                     @endforeach
@@ -125,7 +125,7 @@
                                 @foreach ($options['sizes'] as $size)
                                     <label class="cursor-pointer">
                                         <input type="checkbox" wire:model.live="sizes" value="{{ $size->code }}" class="peer sr-only">
-                                        <span class="inline-grid h-10 min-w-12 place-items-center rounded-[2px] border border-line px-3 text-sm font-semibold transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-flame hover:border-ink">{{ $size->code }}</span>
+                                        <span class="inline-grid h-10 min-w-12 place-items-center rounded-(--radius-field) border border-line px-3 text-sm font-semibold transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-flame hover:border-ink">{{ $size->code }}</span>
                                     </label>
                                 @endforeach
                             </div>
@@ -159,7 +159,7 @@
                                         min="0"
                                         step="1000"
                                         wire:model.live.debounce.600ms="{{ $field }}"
-                                        class="h-10 w-full rounded-[2px] border border-line bg-surface-raised px-2.5 text-sm focus:border-ink focus:outline-none"
+                                        class="h-10 w-full rounded-(--radius-field) border border-line bg-surface-raised px-2.5 text-sm focus:border-ink focus:outline-none"
                                     >
                                 </label>
                             @endforeach

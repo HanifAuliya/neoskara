@@ -41,7 +41,11 @@ document.addEventListener('livewire:init', () => {
  * pesan dari iframe hanya diterima dari origin ini.
  */
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('pageEditor', () => ({
+    window.Alpine.data('pageEditor', (options = {}) => ({
+        selectable: options.selectable !== false,
+        // Editor tema bisa berpindah halaman pratinjau (beranda, shop, produk).
+        urls: options.urls || {},
+        page: Object.keys(options.urls || {})[0] || null,
         device: 'desktop',
         widths: { desktop: '100%', tablet: '768px', mobile: '390px' },
         other: null,
@@ -52,7 +56,7 @@ document.addEventListener('alpine:init', () => {
         init() {
             this.onMessage = (event) => {
                 if (event.origin !== window.location.origin || !event.data || !event.data.neoskara) return;
-                if (event.data.type === 'select') {
+                if (event.data.type === 'select' && this.selectable) {
                     this.other = null;
                     this.$wire.selectFromPreview(event.data.region || 'page', event.data.block, event.data.element || null);
                 }

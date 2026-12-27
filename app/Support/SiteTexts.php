@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+/**
+ * Teks toko yang boleh diganti dari CMS (Tampilan situs > Teks). Hanya kunci di daftar ini;
+ * teks lain tetap dari lang/id/store.php. Teks kosong = pakai teks bawaan.
+ */
+final class SiteTexts
+{
+    public const array KEYS = [
+        'store.meta_description' => 300,
+        'store.catalog.shop_title' => 60,
+        'store.catalog.shop_description' => 300,
+        'store.catalog.search_placeholder' => 60,
+        'store.catalog.empty_title' => 80,
+        'store.catalog.empty_text' => 200,
+        'store.catalog.see_all' => 40,
+        'store.home.see_all' => 40,
+        'store.product.add_to_cart' => 40,
+        'store.product.coming_soon' => 40,
+        'store.product.cart_soon' => 300,
+        'store.product.sold_out' => 20,
+        'store.product.related' => 60,
+        'store.product.size_guide_note' => 300,
+        'store.newsletter.placeholder' => 60,
+        'store.newsletter.submit' => 30,
+        'store.newsletter.soon' => 200,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    public static function normalize(mixed $texts): array
+    {
+        $texts = is_array($texts) ? $texts : [];
+        $normalized = [];
+
+        foreach (self::KEYS as $key => $max) {
+            $value = $texts[$key] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                $normalized[$key] = mb_substr(trim($value), 0, $max);
+            }
+        }
+
+        return $normalized;
+    }
+
+    /** Kunci dengan titik diganti "__" supaya aman dipakai sebagai nama properti Livewire. */
+    public static function field(string $key): string
+    {
+        return str_replace('.', '__', $key);
+    }
+}

@@ -7,7 +7,7 @@
 
 @php
     $variants = [
-        'primary' => 'border-transparent bg-accent text-on-accent hover:bg-accent-hover disabled:bg-ink-subtle',
+        'primary' => 'btn-primary border-transparent bg-accent text-on-accent hover:bg-accent-hover disabled:bg-ink-subtle',
         'outline' => 'border-ink text-ink hover:bg-ink hover:text-surface disabled:border-line disabled:text-ink-subtle',
         'light' => 'border-transparent bg-ink text-surface hover:bg-accent hover:text-on-accent disabled:bg-ink-subtle',
         'ghost' => 'border-transparent text-ink hover:bg-ink/10 disabled:text-ink-subtle',
@@ -20,7 +20,7 @@
     ];
 
     $classes = implode(' ', [
-        'inline-flex items-center justify-center gap-2 rounded-[2px] border font-bold tracking-[0.14em] uppercase transition-colors duration-300 ease-brand disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-(--radius-button) border font-bold tracking-[0.14em] uppercase transition-colors duration-300 ease-brand disabled:cursor-not-allowed',
         $variants[$variant] ?? $variants['primary'],
         $sizes[$size] ?? $sizes['md'],
     ]);

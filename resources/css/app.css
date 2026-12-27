@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource/cinzel/latin-700.css';
+/* Font pilihan tema di CMS (dibundel, tidak memanggil server font luar). */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/space-grotesk/wght.css';
+@import '@fontsource-variable/oswald/wght.css';
+@import '@fontsource-variable/playfair-display/wght.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -13,6 +18,7 @@
 @theme {
     --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-serif: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    --font-heading: var(--font-sans);
 
     --color-ink: #f1ece4;
     --color-ink-muted: #9b968e;
@@ -32,6 +38,10 @@
     --color-gold: #d8b04c;
 
     --tracking-brand: 0.24em;
+
+    /* Sudut kolom & tombol; diganti tema CMS lewat <style> di layouts/app. */
+    --radius-field: 2px;
+    --radius-button: 2px;
 
     --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -53,8 +63,10 @@
 
     h1,
     h2 {
-        @apply leading-[0.95] font-extrabold tracking-tight uppercase;
-        font-stretch: 72%;
+        @apply leading-[0.95] font-extrabold tracking-tight;
+        font-family: var(--font-heading);
+        font-stretch: var(--heading-stretch, 72%);
+        text-transform: var(--heading-case, uppercase);
     }
 
     :focus-visible {
@@ -85,8 +97,22 @@
     }
 }
 
+/* Teks tampilan besar (marquee, menu HP, judul kartu) ikut font judul dari tema. */
 @utility font-condensed {
-    font-stretch: 72%;
+    font-family: var(--font-heading);
+    font-stretch: var(--heading-stretch, 72%);
+}
+
+/* Gaya tombol utama "garis" dari tema CMS. Di luar layer supaya menang dari utilitas bg-accent. */
+[data-button-style='outline'] .btn-primary:not(:disabled) {
+    border-color: var(--color-accent);
+    background-color: transparent;
+    color: var(--color-ink);
+}
+
+[data-button-style='outline'] .btn-primary:not(:disabled):hover {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
 }
 
 /* Muncul perlahan saat masuk layar; kelas .js dipasang oleh resources/js/app.js. */
