@@ -181,4 +181,4 @@ Keputusan:
 9. Lazy loading Eloquent dimatikan di luar production (`Model::preventLazyLoading`) supaya N+1 ketahuan di test.
 10. Link #SaveBorneo di navbar/footer masih menunjuk slug `saveborneo`; nanti diambil dari koleksi unggulan lewat CMS.
 
-Menunggu keputusan Hanif: harga, harga coret Hoodie (Rp429.000), stok, bahan, dan ukuran di size chart masih **contoh**; nama kategori (Kaos/Outer/Celana) dan ukuran (S–XXL, celana S–XL); apakah ada warna lain selain hitam (belum ada fotonya).
+Keputusan Hanif (28 Des 2026): harga, harga coret, stok, bahan, dan size chart **diatur belakangan** lewat admin (Tahap 3); data seeder tetap contoh. **Warna lain akan ditambah** karena ada baju warna lain, juga lewat admin bersama fotonya (struktur `colors` + `product_images.color_id` sudah siap). Nama kategori dan ukuran mengikuti seeder sampai diubah.
