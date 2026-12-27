@@ -14,7 +14,7 @@
             </div>
 
             <div class="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none]" role="group" aria-label="{{ __('store.home.filter_label') }}">
-                @foreach ([['slug' => 'all', 'name' => __('store.home.filter_all')], ...$categories] as $category)
+                @foreach ([['slug' => 'all', 'name' => __('store.home.filter_all')], ...$categories->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->name])->all()] as $category)
                     <button
                         type="button"
                         x-on:click="active = @js($category['slug'])"
@@ -28,14 +28,17 @@
 
         <ul class="grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-5 md:gap-y-9 lg:grid-cols-4" aria-live="polite">
             @foreach ($products as $product)
-                <li x-show="active === 'all' || active === @js($product['category'])">
+                <li x-show="active === 'all' || active === @js($product->category->slug)">
                     <x-product-card :product="$product" />
                 </li>
             @endforeach
         </ul>
 
-        @if (filled($content['note'] ?? null))
-            <p class="mt-7 text-[13px] text-ink-muted">{{ $content['note'] }}</p>
-        @endif
+        <div class="mt-9 flex flex-wrap items-center justify-between gap-4 md:mt-12">
+            @if (filled($content['note'] ?? null))
+                <p class="text-[13px] text-ink-muted">{{ $content['note'] }}</p>
+            @endif
+            <x-button :href="route('shop')" variant="outline" wire:navigate class="ml-auto">{{ __('store.home.see_all') }} <span aria-hidden="true">→</span></x-button>
+        </div>
     </x-container>
 </section>

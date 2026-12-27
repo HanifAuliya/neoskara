@@ -3,8 +3,14 @@
 declare(strict_types=1);
 
 use App\Livewire\Pages\Home;
-use App\Support\DummyCatalog;
+use App\Models\Category;
+use App\Models\Product;
 use App\Support\HomeContent;
+use Database\Seeders\CatalogSeeder;
+
+beforeEach(function (): void {
+    $this->seed(CatalogSeeder::class);
+});
 
 it('renders the home page with the store layout', function (): void {
     $this->get('/')
@@ -28,18 +34,27 @@ it('renders every home block in order', function (): void {
     ], false);
 });
 
-it('lists the dummy products with formatted prices and filters', function (): void {
+it('lists products and categories from the database', function (): void {
     $response = $this->get('/');
 
-    foreach (DummyCatalog::latestDrop() as $product) {
-        $response->assertSee($product['name']);
+    foreach (Product::query()->active()->pluck('name') as $name) {
+        $response->assertSee($name);
     }
 
-    foreach (DummyCatalog::categories() as $category) {
-        $response->assertSee($category['name']);
+    foreach (Category::query()->pluck('name') as $name) {
+        $response->assertSee($name);
     }
 
-    $response->assertSee('Rp159.000')->assertSee('Pre-order');
+    $response->assertSee('Rp159.000')
+        ->assertSee('Pre-order')
+        ->assertSee(route('products.show', 'kaos-saveborneo'))
+        ->assertSee(route('shop'));
+});
+
+it('hides inactive products from the home page', function (): void {
+    Product::query()->where('slug', 'hoodie-zip-nskr')->update(['is_active' => false]);
+
+    $this->get('/')->assertOk()->assertDontSee(route('products.show', 'hoodie-zip-nskr'));
 });
 
 it('only keeps block types that have a view', function (): void {

@@ -1,6 +1,6 @@
 # Rancangan Database — Neoskara
 
-Status: draf v0.1 · 2026-10-23 · acuan untuk migration di Tahap 2–7 (lihat `PLAN.md`).
+Status: v0.2 · 2026-12-28 · tabel katalog sudah dibuat di Tahap 2 · acuan untuk migration di Tahap 2–7 (lihat `PLAN.md`).
 
 Asumsi: **MySQL 8.4** (sudah ada di Laragon). Semua tabel memakai `id` bigint auto increment dan `timestamps()` kecuali disebut lain.
 
@@ -29,6 +29,7 @@ Koleksi/drop, mis. "Momohana".
 | name, slug (unique) | string | |
 | description | text nullable | |
 | banner_path | string nullable | |
+| banner_alt, banner_focus | string nullable | teks alt & titik fokus banner (format `X% Y%`, lihat `ImageFocus`) |
 | is_featured | boolean | tampil di beranda |
 | released_at | timestamp nullable | untuk "Latest Drop" |
 
@@ -40,6 +41,7 @@ Koleksi/drop, mis. "Momohana".
 | description | text | |
 | material, care_instructions | text nullable | |
 | base_price | unsignedBigInteger | harga default varian |
+| badge | string(40) nullable | label kartu, mis. "Pre-order"; diatur dari CMS |
 | is_active | boolean | tampil di toko |
 | published_at | timestamp nullable | |
 | deleted_at | soft delete | |
@@ -48,10 +50,10 @@ Koleksi/drop, mis. "Momohana".
 `collection_id`, `product_id`, `sort_order`. Unique (`collection_id`, `product_id`).
 
 ### `colors`
-`name` (Hitam, Navy, …), `hex_code`. Dipisah supaya filter warna konsisten.
+`name` (Hitam, Navy, …), `slug` unique (dipakai di query string filter `?warna[]=hitam`), `hex_code`, `sort_order`. Dipisah supaya filter warna konsisten.
 
 ### `sizes`
-`code` (S, M, L, XL, XXL, ALL), `sort_order`. Dipisah supaya urutan ukuran benar di filter.
+`code` unique (S, M, L, XL, XXL, ALL), `sort_order`. Dipisah supaya urutan ukuran benar di filter.
 
 ### `product_variants`
 Satu baris = satu kombinasi warna × ukuran.
@@ -69,10 +71,10 @@ Satu baris = satu kombinasi warna × ukuran.
 Unique (`product_id`, `color_id`, `size_id`). `stock` unsigned, jadi database ikut menolak stok minus.
 
 ### `product_images`
-`product_id`, `color_id` nullable (foto per warna), `path`, `alt`, `sort_order`.
+`product_id` (cascade), `color_id` nullable (foto per warna; null = semua warna), `path`, `alt`, `focus` (titik fokus `X% Y%`), `sort_order`. Foto pertama = foto utama kartu, foto kedua = foto hover.
 
 ### `size_charts`
-`category_id`, `size_id`, `chest_cm`, `length_cm`, `sleeve_cm` (nullable sesuai jenis). Untuk panduan ukuran ala Uniqlo.
+`category_id`, `size_id`, `chest_cm`, `waist_cm`, `length_cm`, `sleeve_cm` (nullable sesuai jenis; `waist_cm` untuk celana). Unique (`category_id`, `size_id`). Kolom yang kosong untuk semua ukuran tidak ditampilkan di tabel panduan ukuran.
 
 ## Pengguna
 

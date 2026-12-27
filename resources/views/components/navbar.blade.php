@@ -1,8 +1,8 @@
 @php
     $home = route('home');
     $links = [
-        ['label' => __('store.nav.shop'), 'href' => $home.'#shop'],
-        ['label' => __('store.nav.campaign'), 'href' => $home.'#saveborneo'],
+        ['label' => __('store.nav.shop'), 'href' => route('shop')],
+        ['label' => __('store.nav.campaign'), 'href' => route('collections.show', 'saveborneo')],
         ['label' => __('store.nav.community'), 'href' => $home.'#neofc'],
         ['label' => __('store.nav.about'), 'href' => $home.'#tentang'],
     ];
@@ -61,8 +61,8 @@
         </nav>
 
         <div class="flex items-center gap-1">
-            {{-- Pencarian, akun, dan keranjang dibuat di tahap katalog dan keranjang. --}}
-            <a href="#" class="inline-grid size-11 place-items-center rounded-full hover:bg-ink/10" aria-label="{{ __('store.nav.search') }}">
+            {{-- Akun dan keranjang dibuat di Tahap 4. --}}
+            <a href="{{ route('shop') }}#catalog-search" class="inline-grid size-11 place-items-center rounded-full hover:bg-ink/10" aria-label="{{ __('store.nav.search') }}">
                 <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
                 </svg>

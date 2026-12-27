@@ -28,3 +28,10 @@ function setupReveal() {
 document.documentElement.classList.add('js');
 document.addEventListener('DOMContentLoaded', setupReveal);
 document.addEventListener('livewire:navigated', setupReveal);
+
+// Kartu produk baru dari filter/paginasi Livewire juga perlu dimunculkan.
+document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('commit', ({ succeed }) => {
+        succeed(() => queueMicrotask(setupReveal));
+    });
+});

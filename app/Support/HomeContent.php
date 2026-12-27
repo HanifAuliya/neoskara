@@ -96,7 +96,7 @@ final class HomeContent
                 'content' => [
                     'kicker' => 'Koleksi',
                     'title' => 'Shop',
-                    'note' => 'Harga di halaman ini masih contoh sampai katalog selesai dibuat.',
+                    'note' => 'Harga masih contoh sampai produk resmi dirilis.',
                 ],
             ],
             [
@@ -111,7 +111,7 @@ final class HomeContent
                     'ask_highlight' => 'lungs of the world',
                     'ask_end' => 'today?',
                     'body' => 'Tema kali ini lahir dari karhutla, kebakaran hutan dan lahan yang hampir setiap kemarau menghanguskan hutan Kalimantan dan menyelimuti kota-kota kami dengan asap. Lewat kaos #SaveBorneo, kami ingin lebih banyak orang ikut peduli dan bersuara.',
-                    'cta' => ['label' => 'Pre-order sekarang', 'href' => '#shop'],
+                    'cta' => ['label' => 'Pre-order sekarang', 'href' => '/koleksi/saveborneo'],
                     'photo' => [
                         'src' => 'images/lookbook/kaos-saveborneo-hutan.jpg',
                         'alt' => 'Kaos #SaveBorneo tergantung di antara pohon-pohon yang hangus terbakar',

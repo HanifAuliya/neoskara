@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.3 · 2026-10-23
+Status: draf v0.4 · 2026-12-28 · Tahap 0–2 selesai
 
 ---
 
@@ -142,7 +142,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 |---|---|---|
 | 0. Fondasi | Tinjau kode yang ada di D:\neoskara, pastikan PHP 8.5 + Laravel 13 + Livewire 4, pasang Pint, Larastan, Pest, `CLAUDE.md`, `README.md`, Git + GitHub | Proyek bersih & siap dikerjakan bersama |
 | 1. Desain dasar | Tema warna & font brand, layout, Navbar, Footer, komponen Blade dasar | Kerangka tampilan |
-| 2. Katalog | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk |
+| 2. Katalog ✅ | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk (selesai 28 Des 2026, lihat bagian 12) |
 | 3. Admin produk | CRUD produk, varian, stok, foto | Produk bisa dikelola |
 | 4. Keranjang & akun | Keranjang (tamu & login), autentikasi, alamat | Siap checkout |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
@@ -164,3 +164,21 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship?
 4. Hosting production (VPS, Laravel Cloud, Forge, dll.)?
 5. ~~Logo, warna, dan font brand Neoskara~~ → **Tema gelap dari desain [neoskara-ui](https://github.com/HanifAuliya/neoskara-ui)** (22 Des 2026): latar `#0b0b0c`, teks `#f1ece4`, aksen merah logo `#e0301e`, oranye `#f39a2b`; font Archivo (condensed) + Cinzel untuk kampanye, disimpan lokal lewat paket npm Fontsource (tanpa CDN). Logo asli di `public/images/brand/`. Token tetap di `@theme` `resources/css/app.css`.
+
+## 12. Catatan Tahap 2 (Katalog, 28 Des 2026)
+
+Route: `/shop`, `/kategori/{slug}`, `/koleksi/{slug}` (satu komponen `App\Livewire\Pages\Shop`), `/produk/{slug}` (`ProductShow`). Logika query di `app/Actions/Catalog/` (`SearchProducts` + `ProductFilter`, `GetFilterOptions`, `GetProductDetail`, `GetRelatedProducts`, `GetLatestProducts`). Data contoh di `database/seeders/CatalogSeeder.php` menggantikan `App\Support\DummyCatalog` (dihapus).
+
+Keputusan:
+1. **Produk tampil** jika `is_active` dan `published_at <= now()` (scope `Product::active()`); selain itu 404.
+2. **Filter di query string** dengan nama Indonesia: `q`, `ukuran[]`, `warna[]` (slug warna), `min`, `max`, `sort` (`terbaru`, `harga-naik`, `harga-turun`). Input dibersihkan di `ProductFilter::fromInput()`.
+3. Filter ukuran/warna/harga harus dipenuhi **satu varian yang sama**; saat menyaring ukuran, varian **stok 0 tidak dihitung**.
+4. Urutan harga memakai **harga varian termurah**; kartu produk menampilkan harga itu dan harga coret varian tersebut.
+5. Pilihan filter (warna/ukuran) hanya yang dipakai produk aktif di halaman itu.
+6. Kategori induk ikut menampilkan produk sub-kategorinya.
+7. Kolom tambahan di luar rancangan awal: `products.badge`, `collections.banner_alt/banner_focus`, `colors.slug/sort_order`, `product_images.focus`, `size_charts.waist_cm` (lihat `docs/database.md`).
+8. Pilihan warna & ukuran di halaman produk diurus Alpine; tombol keranjang nonaktif ("segera hadir") sampai Tahap 4.
+9. Lazy loading Eloquent dimatikan di luar production (`Model::preventLazyLoading`) supaya N+1 ketahuan di test.
+10. Link #SaveBorneo di navbar/footer masih menunjuk slug `saveborneo`; nanti diambil dari koleksi unggulan lewat CMS.
+
+Menunggu keputusan Hanif: harga, harga coret Hoodie (Rp429.000), stok, bahan, dan ukuran di size chart masih **contoh**; nama kategori (Kaos/Outer/Celana) dan ukuran (S–XXL, celana S–XL); apakah ada warna lain selain hitam (belum ada fotonya).

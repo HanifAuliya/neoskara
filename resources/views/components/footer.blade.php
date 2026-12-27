@@ -2,8 +2,9 @@
     $home = route('home');
     $groups = [
         __('store.footer.shop') => [
-            ['label' => __('store.footer.all_products'), 'href' => $home.'#shop'],
-            ['label' => __('store.nav.campaign'), 'href' => $home.'#saveborneo'],
+            ['label' => __('store.footer.all_products'), 'href' => route('shop')],
+            ...$footerCategories->map(fn ($category) => ['label' => $category->name, 'href' => route('categories.show', $category)])->all(),
+            ['label' => __('store.nav.campaign'), 'href' => route('collections.show', 'saveborneo')],
             ['label' => __('store.nav.community'), 'href' => $home.'#neofc'],
         ],
         // Halaman bantuan dibuat di tahap SEO dan halaman info.
