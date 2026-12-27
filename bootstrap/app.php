@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplySiteSettings;
+use App\Http\Middleware\TrackPageView;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [ApplySiteSettings::class]);
+        // TrackPageView mencatat kunjungan toko setelah respons terkirim (lihat PLAN.md bagian 15).
+        $middleware->web(append: [ApplySiteSettings::class, TrackPageView::class]);
 
         // Admin dan pembeli punya halaman masuk sendiri.
         $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('admin', 'admin/*')

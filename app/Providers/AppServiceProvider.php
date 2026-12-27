@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Actions\Site\GetSiteRegions;
 use App\Models\User;
+use App\Support\Analytics\VisitorHash;
 use App\Support\SitePreview;
 use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(SitePreview::class);
         $this->app->scoped(SiteSettings::class);
+        $this->app->singleton(VisitorHash::class, fn (): VisitorHash => new VisitorHash((string) config('app.key')));
     }
 
     public function boot(): void
