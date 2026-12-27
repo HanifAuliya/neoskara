@@ -146,7 +146,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 2. Katalog ✅ | Model produk/varian/koleksi, seeder, halaman katalog + filter, halaman produk | Bisa melihat produk (selesai 28 Des 2026, lihat bagian 12) |
 | 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk & beranda bisa dikelola (selesai 28 Des 2026, lihat bagian 13) |
 | 3b. Akun & email ✅ | Akun pembeli (daftar, masuk, verifikasi, reset, akun saya), daftar email double opt-in, kampanye email dari CMS | Pembeli punya akun, toko bisa kirim promo (selesai 28 Des 2026, lihat bagian 14) |
-| 3d. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
+| 3e. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
 | 4. Keranjang & alamat | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
@@ -272,7 +272,7 @@ Belum dikerjakan dari permintaan ini:
 
 ## 14. Catatan Tahap 3b (akun pembeli, daftar email, kampanye email, 28 Des 2026)
 
-Tahap ini mengambil bagian **akun** dari rencana Tahap 4. Keranjang, alamat, dan riwayat pesanan tetap di Tahap 4. Dasbor analitik dikerjakan di tahap terpisah (Tahap 3d, lihat bagian 15).
+Tahap ini mengambil bagian **akun** dari rencana Tahap 4. Keranjang, alamat, dan riwayat pesanan tetap di Tahap 4. Dasbor analitik dikerjakan di tahap terpisah (Tahap 3e, lihat bagian 15).
 
 ### Route toko
 
@@ -351,9 +351,9 @@ Supaya email promo tidak masuk spam: aktifkan SPF, DKIM, dan DMARC domain di hPa
 - Kebijakan privasi (halaman statis) perlu menyebut penggunaan email promo & hak hapus data; isinya dari Hanif (Tahap 8).
 - Batas kirim email harian paket Hostinger perlu dicek; kalau daftar email besar, pertimbangkan layanan email massal (mis. Brevo/Mailgun) di belakang `MAIL_MAILER` yang sama.
 
-## 15. Catatan Tahap 3d (dasbor analisis, 28 Des 2026)
+## 15. Catatan Tahap 3e (dasbor analisis, 28 Des 2026)
 
-> Disebut Tahap 3d supaya tidak bentrok dengan "Tahap 3c" (editor visual). Nama branch tetap `tahap-3c-analitik`.
+> Disebut Tahap 3e supaya tidak bentrok dengan "Tahap 3c" (editor visual) dan "Tahap 3d" (tema global). Nama branch tetap `tahap-3c-analitik`.
 
 Analitik kunjungan dibangun sendiri, mirip Plausible: **tanpa cookie, tanpa skrip pihak ketiga, tanpa menyimpan IP**. Karena tidak ada cookie atau penyimpanan di perangkat pengunjung, tidak perlu banner persetujuan cookie.
 
