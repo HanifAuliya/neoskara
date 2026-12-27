@@ -110,7 +110,7 @@ return [
             'base_price' => 'Harga dasar (Rp)',
             'base_price_help' => 'Harga awal untuk varian baru. Harga jual tiap varian diatur di tabel varian.',
             'is_active' => 'Aktif (tampil di toko)',
-            'published_at' => 'Tanggal terbit',
+            'published_at' => 'Tanggal terbit (WITA)',
             'published_at_help' => 'Kosongkan untuk terbit saat disimpan. Isi tanggal mendatang untuk menjadwalkan.',
         ],
         'variants' => [
@@ -198,7 +198,7 @@ return [
         'banner_help' => 'JPG, PNG, atau WebP, maks. :size MB. Foto lebar (landscape) paling cocok.',
         'remove_banner' => 'Hapus banner',
         'is_featured' => 'Unggulan (tampil di beranda)',
-        'released_at' => 'Tanggal rilis',
+        'released_at' => 'Tanggal rilis (WITA)',
         'released_at_help' => 'Untuk "Latest Drop". Kosongkan kalau tidak perlu.',
         'product_count' => '{0} Belum ada produk|{1} 1 produk|[2,*] :count produk',
         'products_note' => 'Produk dimasukkan ke koleksi dari form produk.',

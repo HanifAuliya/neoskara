@@ -212,19 +212,19 @@ Keputusan:
 10. **Size chart per produk**: kolom baru `size_charts.product_id`; kalau produk punya size chart sendiri, halaman produk memakainya, kalau tidak memakai size chart kategori. Size chart kategori belum punya halaman edit sendiri (masih dari seeder).
 11. **Kategori** dibatasi dua tingkat (induk → sub). Kategori yang masih dipakai produk (termasuk yang terhapus) atau masih punya sub tidak bisa dihapus.
 12. **Koleksi**: banner diunggah ke `uploads/collections/`, banner lama dihapus saat diganti/dihapus; alt wajib kalau ada banner. Produk dimasukkan ke koleksi dari form produk. Menghapus koleksi tidak menghapus produknya.
-13. Pesan validasi Bahasa Indonesia di `lang/id/validation.php`; teks CMS di `lang/id/admin.php`.
+13. **Zona waktu WITA** (keputusan Hanif, 28 Des 2026): `config('app.timezone')` = `Asia/Makassar` (bisa diubah lewat `APP_TIMEZONE`), karena toko di Barabai, Kalsel (UTC+8). Tanggal terbit/rilis yang diketik di CMS dibaca dan ditampilkan dalam WITA, dan disimpan di database dalam WITA juga. Data lama yang dibuat saat aplikasi masih UTC bergeser 8 jam saat dibaca; di lokal cukup jalankan ulang `php artisan db:seed`.
+14. Pesan validasi Bahasa Indonesia di `lang/id/validation.php`; teks CMS di `lang/id/admin.php`.
 
 Belum dikerjakan / perlu keputusan Hanif:
-- **Zona waktu**: `timezone` di `config/app.php` masih UTC, jadi tanggal terbit/rilis yang diketik di CMS dibaca sebagai UTC. Usul: ganti ke `Asia/Jakarta` (WIB) selama toko hanya untuk Indonesia.
 - 2FA admin (poin 3), halaman edit size chart kategori, dan kelola ukuran (S–XXL masih dari seeder).
 - Foto belum di-resize/konversi otomatis (mis. WebP beberapa ukuran); masuk Tahap 8 (performa gambar).
 
 ### Bagian kedua: editor beranda (`/admin/beranda`)
 
-14. **Blok beranda di tabel `home_blocks`** (`type`, `anchor` unik, `settings` JSON, `content` JSON, `is_visible`, `sort_order`) dengan bentuk data yang sama seperti `HomeContent` dulu. Migration mengisi tabel dengan isi beranda lama (`HomeContent::defaultBlocks()`), jadi tampilan tidak berubah setelah `migrate`.
-15. **Skema per jenis blok** di `App\Support\HomeBlockSchema`: daftar isian (teks, paragraf, daftar baris, tautan, foto, daftar foto, daftar kartu/poin). Skema dipakai untuk menyusun form editor, aturan validasi, dan merapikan data sebelum ditampilkan (`normalize`), jadi data yang tidak lengkap tidak membuat beranda error.
-16. Editor bisa: ubah teks, tautan, foto (unggah/ganti, alt, keterangan, titik fokus dengan klik), sisi foto kiri/kanan (hero, kampanye, komunitas), anchor; tambah/hapus/urutkan foto dan item kartu/poin; naik/turunkan blok, sembunyikan/tampilkan, tambah blok baru (berisi contoh isi dan tersembunyi dulu), hapus blok.
-17. **Keamanan isi**: semua teks di-escape di view. Tautan hanya boleh diawali `/`, `#`, atau `http(s)://` (`javascript:` dan `//host` ditolak). `src` foto hanya `uploads/...` atau `images/...` tanpa `..`. Titik fokus format `X% Y%`.
-18. Foto beranda diunggah ke `uploads/home/` saat dipilih, dan baru dipakai setelah klik Simpan. Saat disimpan atau bloknya dihapus, unggahan yang tidak dipakai lagi ikut dihapus. Unggahan yang ditinggal tanpa disimpan masih tersisa sebagai berkas yatim; nanti bisa dibersihkan dengan job terjadwal.
-19. Satu jenis blok boleh dipakai lebih dari sekali; id judul diberi akhiran (`products-title-2`) supaya tetap unik.
-20. Pengumuman di navbar dan tautan sosial di footer masih di `HomeContent::announcement()`/`socials()` (kode). Nanti dipindah ke pengaturan situs di CMS.
+15. **Blok beranda di tabel `home_blocks`** (`type`, `anchor` unik, `settings` JSON, `content` JSON, `is_visible`, `sort_order`) dengan bentuk data yang sama seperti `HomeContent` dulu. Migration mengisi tabel dengan isi beranda lama (`HomeContent::defaultBlocks()`), jadi tampilan tidak berubah setelah `migrate`.
+16. **Skema per jenis blok** di `App\Support\HomeBlockSchema`: daftar isian (teks, paragraf, daftar baris, tautan, foto, daftar foto, daftar kartu/poin). Skema dipakai untuk menyusun form editor, aturan validasi, dan merapikan data sebelum ditampilkan (`normalize`), jadi data yang tidak lengkap tidak membuat beranda error.
+17. Editor bisa: ubah teks, tautan, foto (unggah/ganti, alt, keterangan, titik fokus dengan klik), sisi foto kiri/kanan (hero, kampanye, komunitas), anchor; tambah/hapus/urutkan foto dan item kartu/poin; naik/turunkan blok, sembunyikan/tampilkan, tambah blok baru (berisi contoh isi dan tersembunyi dulu), hapus blok.
+18. **Keamanan isi**: semua teks di-escape di view. Tautan hanya boleh diawali `/`, `#`, atau `http(s)://` (`javascript:` dan `//host` ditolak). `src` foto hanya `uploads/...` atau `images/...` tanpa `..`. Titik fokus format `X% Y%`.
+19. Foto beranda diunggah ke `uploads/home/` saat dipilih, dan baru dipakai setelah klik Simpan. Saat disimpan atau bloknya dihapus, unggahan yang tidak dipakai lagi ikut dihapus. Unggahan yang ditinggal tanpa disimpan masih tersisa sebagai berkas yatim; nanti bisa dibersihkan dengan job terjadwal.
+20. Satu jenis blok boleh dipakai lebih dari sekali; id judul diberi akhiran (`products-title-2`) supaya tetap unik.
+21. Pengumuman di navbar dan tautan sosial di footer masih di `HomeContent::announcement()`/`socials()` (kode). Nanti dipindah ke pengaturan situs di CMS.
