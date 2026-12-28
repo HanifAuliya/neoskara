@@ -42,6 +42,12 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/masuk/google/callback'),
     ],
 
+    // Ongkir (PLAN.md bagian 18). Kunci hanya di .env: `biteship_test.` untuk uji, `biteship_live.` untuk production.
+    'biteship' => [
+        'api_key' => env('BITESHIP_API_KEY'),
+        'base_url' => env('BITESHIP_BASE_URL', 'https://api.biteship.com'),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

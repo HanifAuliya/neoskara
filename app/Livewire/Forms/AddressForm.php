@@ -27,6 +27,13 @@ class AddressForm extends Form
 
     public string $street = '';
 
+    /** Diisi server dari wilayah yang dipilih (PicksShippingArea), bukan diketik. */
+    public string $area_id = '';
+
+    public string $area_query = '';
+
+    public string $area_label = '';
+
     public bool $is_default = false;
 
     /**
@@ -44,6 +51,7 @@ class AddressForm extends Form
             'postal_code' => ['required', 'string', 'regex:/^[1-9]\d{4}$/'],
             'street' => ['required', 'string', 'min:10', 'max:500'],
             'is_default' => ['boolean'],
+            'area_id' => ['required', 'string', 'max:100'],
         ];
     }
 
@@ -52,7 +60,10 @@ class AddressForm extends Form
      */
     public function messages(): array
     {
-        return ['postal_code.regex' => __('store.address.postal_invalid')];
+        return [
+            'postal_code.regex' => __('store.address.postal_invalid'),
+            'area_id.required' => __('store.address.area_required'),
+        ];
     }
 
     /**
@@ -61,7 +72,7 @@ class AddressForm extends Form
     public function validationAttributes(): array
     {
         $attributes = [];
-        foreach (['label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street'] as $field) {
+        foreach (['label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street', 'area_id'] as $field) {
             $attributes[$field] = __('store.address.'.$field);
         }
 
@@ -79,12 +90,14 @@ class AddressForm extends Form
         $this->postal_code = $address->postal_code;
         $this->street = $address->street;
         $this->is_default = $address->is_default;
+        $this->area_id = (string) $address->area_id;
+        $this->area_label = $address->area_id === null ? '' : "{$address->district}, {$address->city}, {$address->province} {$address->postal_code}";
     }
 
     public function data(): AddressData
     {
         return AddressData::fromArray($this->only([
-            'label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street',
+            'label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street', 'area_id',
         ]));
     }
 }

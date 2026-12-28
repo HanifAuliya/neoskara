@@ -75,7 +75,7 @@ final readonly class PlaceOrder
         // Ongkir diambil sebelum transaksi supaya kunci stok tidak ditahan selama menunggu API.
         $destination = ShippingDestination::fromAddress($address);
         try {
-            $rate = $this->shippingRates->find($destination, $contents->weight(), $rateKey);
+            $rate = $this->shippingRates->find($destination, $contents->weight(), $contents->subtotal(), $rateKey);
         } catch (ShippingUnavailable) {
             throw $this->error('rate', __('store.checkout.shipping_unavailable'));
         }

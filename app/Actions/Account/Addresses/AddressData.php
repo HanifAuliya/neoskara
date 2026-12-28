@@ -18,6 +18,8 @@ final readonly class AddressData
         public string $district,
         public string $postalCode,
         public string $street,
+        // ID wilayah dari API ongkir; null = alamat lama/teks bebas (ongkir pakai kode pos).
+        public ?string $areaId = null,
     ) {}
 
     /**
@@ -36,6 +38,7 @@ final readonly class AddressData
             district: $text('district'),
             postalCode: $text('postal_code'),
             street: $text('street'),
+            areaId: $text('area_id') === '' ? null : $text('area_id'),
         );
     }
 

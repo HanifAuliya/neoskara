@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shipping\Fake;
 
+use App\Shipping\ShippingArea;
 use App\Shipping\ShippingDestination;
 use App\Shipping\ShippingProvider;
 use App\Shipping\ShippingRate;
@@ -25,6 +26,14 @@ final class FakeShippingProvider implements ShippingProvider
         'anteraja' => ['name' => 'AnterAja', 'services' => [['reg', 'Regular', 12000, '2-4 hari']]],
     ];
 
+    /** @var list<array{0: string, 1: string, 2: string, 3: string, 4: string}> id, provinsi, kota/kab., kecamatan, kode pos */
+    public const array AREAS = [
+        ['FAKE-71311', 'Kalimantan Selatan', 'Hulu Sungai Tengah', 'Barabai', '71311'],
+        ['FAKE-70111', 'Kalimantan Selatan', 'Banjarmasin', 'Banjarmasin Tengah', '70111'],
+        ['FAKE-12810', 'DKI Jakarta', 'Jakarta Selatan', 'Tebet', '12810'],
+        ['FAKE-12250', 'DKI Jakarta', 'Jakarta Selatan', 'Pesanggrahan', '12250'],
+    ];
+
     // Kode pos Kalimantan Selatan diawali 70–72.
     private const string LOCAL_POSTAL_PATTERN = '/^7[0-2]/';
 
@@ -41,7 +50,24 @@ final class FakeShippingProvider implements ShippingProvider
         $this->failing = $failing;
     }
 
-    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers): array
+    public function searchAreas(string $query): array
+    {
+        if ($this->failing) {
+            throw new ShippingUnavailable('Fake shipping provider set to fail.');
+        }
+
+        $needle = mb_strtolower(trim($query));
+        $areas = [];
+        foreach (self::AREAS as [$id, $province, $city, $district, $postal]) {
+            if (str_contains(mb_strtolower("{$district} {$city} {$province} {$postal}"), $needle)) {
+                $areas[] = new ShippingArea($id, $province, $city, $district, $postal);
+            }
+        }
+
+        return $areas;
+    }
+
+    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): array
     {
         if ($this->failing) {
             throw new ShippingUnavailable('Fake shipping provider set to fail.');

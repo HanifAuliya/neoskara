@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Actions\Site\GetSiteRegions;
 use App\Models\User;
+use App\Shipping\Biteship\BiteshipShippingProvider;
 use App\Shipping\Fake\FakeShippingProvider;
 use App\Shipping\ShippingProvider;
 use App\Shipping\UnavailableShippingProvider;
@@ -34,6 +35,13 @@ class AppServiceProvider extends ServiceProvider
                 // Ongkir tiruan di production berarti pembeli membayar ongkir yang salah: lebih baik checkout berhenti.
                 $driver === 'fake' && $this->app->isProduction() => new UnavailableShippingProvider('SHIPPING_DRIVER=fake tidak boleh dipakai di production.'),
                 $driver === 'fake' => new FakeShippingProvider,
+                $driver === 'biteship' && blank(config('services.biteship.api_key')) => new UnavailableShippingProvider('BITESHIP_API_KEY belum diisi.'),
+                $driver === 'biteship' => new BiteshipShippingProvider(
+                    apiKey: (string) config('services.biteship.api_key'),
+                    baseUrl: (string) config('services.biteship.base_url'),
+                    originAreaId: filled(config('shipping.origin.area_id')) ? (string) config('shipping.origin.area_id') : null,
+                    originPostalCode: (string) config('shipping.origin.postal_code'),
+                ),
                 default => new UnavailableShippingProvider("Penyedia ongkir [{$driver}] belum dibuat."),
             };
         });

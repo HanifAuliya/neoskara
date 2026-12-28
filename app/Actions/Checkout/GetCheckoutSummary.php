@@ -24,7 +24,7 @@ final readonly class GetCheckoutSummary
         }
 
         try {
-            $rates = $this->shippingRates->handle(ShippingDestination::fromAddress($address), $contents->weight());
+            $rates = $this->shippingRates->handle(ShippingDestination::fromAddress($address), $contents->weight(), $contents->subtotal());
         } catch (ShippingUnavailable) {
             return new CheckoutSummary($contents, [], null, __('store.checkout.shipping_unavailable'));
         }

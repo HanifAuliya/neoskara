@@ -8,6 +8,7 @@ use App\Actions\Account\Addresses\SaveAddress;
 use App\Actions\Cart\CapCartQuantities;
 use App\Actions\Checkout\GetCheckoutSummary;
 use App\Actions\Checkout\PlaceOrder;
+use App\Livewire\Concerns\PicksShippingArea;
 use App\Livewire\Forms\AddressForm;
 use App\Models\Address;
 use App\Models\User;
@@ -25,6 +26,8 @@ use Livewire\Component;
  */
 class CheckoutPage extends Component
 {
+    use PicksShippingArea;
+
     public ?int $addressId = null;
 
     public ?string $rateKey = null;
@@ -84,11 +87,13 @@ class CheckoutPage extends Component
     {
         $this->form->reset();
         $this->form->resetValidation();
+        $this->resetAreaPicker();
         $this->showAddressForm = false;
     }
 
     public function saveAddress(SaveAddress $save): void
     {
+        $this->resolveChosenArea(null);
         $this->form->validate();
         $address = $save->handle($this->user(), null, $this->form->data(), $this->form->is_default);
 

@@ -9,6 +9,7 @@ use App\Models\Address;
 use App\Models\PageView;
 use App\Models\User;
 use App\Rules\IndonesianPhone;
+use App\Shipping\ShippingProvider;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
@@ -35,13 +36,17 @@ function saveAddress(User $user, array $overrides = [], bool $default = false, ?
     return app(SaveAddress::class)->handle($user, $address, AddressData::fromArray(addressInput($overrides)), $default);
 }
 
+/** Isi form seperti pembeli: ketik isian, cari wilayah, pilih dari daftar (wilayah tiruan Barabai). */
 function fillAddressForm(Testable $component, array $overrides = []): Testable
 {
     foreach (addressInput($overrides) as $field => $value) {
+        if (in_array($field, ['province', 'city', 'district', 'postal_code'], true)) {
+            continue;
+        }
         $component->set('form.'.$field, $value);
     }
 
-    return $component;
+    return $component->set('form.area_query', 'Barabai')->call('chooseArea', 'FAKE-71311');
 }
 
 it('shows the address page only to signed-in, verified customers', function (): void {
@@ -66,10 +71,12 @@ it('adds an address, normalizing the phone number, and makes the first one the d
     expect($address->user_id)->toBe($user->id)
         ->and($address->phone)->toBe('081234567890')
         ->and($address->is_default)->toBeTrue()
-        ->and($address->area_id)->toBeNull();
+        ->and($address->area_id)->toBe('FAKE-71311')
+        ->and($address->district)->toBe('Barabai')
+        ->and($address->postal_code)->toBe('71311');
 });
 
-it('validates Indonesian phone numbers and postal codes', function (string $field, string $value): void {
+it('validates Indonesian phone numbers and the street', function (string $field, string $value): void {
     fillAddressForm(Livewire::actingAs(User::factory()->create())->test(Addresses::class)->call('create'), [$field => $value])
         ->call('save')
         ->assertHasErrors('form.'.$field);
@@ -80,8 +87,6 @@ it('validates Indonesian phone numbers and postal codes', function (string $fiel
     'too short' => ['phone', '08123'],
     'foreign' => ['phone', '+1 415 555 0100'],
     'letters' => ['phone', '0812abcd5678'],
-    'postal 4 digits' => ['postal_code', '7131'],
-    'postal letters' => ['postal_code', '7131A'],
     'missing street' => ['street', ''],
 ]);
 
@@ -116,14 +121,25 @@ it('edits an address', function (): void {
     $user = User::factory()->create();
     $address = saveAddress($user);
 
-    Livewire::actingAs($user)->test(Addresses::class)
+    // Alamat lama tanpa wilayah dari API: harus memilih wilayah dulu sebelum disimpan.
+    $component = Livewire::actingAs($user)->test(Addresses::class)
         ->call('edit', $address->id)
         ->assertSet('form.recipient_name', 'Siti Aminah')
         ->set('form.recipient_name', 'Budi')
         ->call('save')
+        ->assertHasErrors('form.area_id');
+
+    $component->set('form.area_query', 'Barabai')->call('chooseArea', 'FAKE-71311')->call('save')->assertHasNoErrors();
+    expect($address->fresh()->recipient_name)->toBe('Budi')->and($address->fresh()->area_id)->toBe('FAKE-71311');
+
+    // Sudah punya wilayah: ubah isian lain tanpa memilih ulang.
+    Livewire::actingAs($user)->test(Addresses::class)
+        ->call('edit', $address->id)
+        ->set('form.label', 'Rumah Ibu')
+        ->call('save')
         ->assertHasNoErrors();
 
-    expect($address->fresh()->recipient_name)->toBe('Budi')->and(Address::query()->count())->toBe(1);
+    expect($address->fresh()->label)->toBe('Rumah Ibu')->and(Address::query()->count())->toBe(1);
 });
 
 it('limits the number of addresses per customer', function (): void {
@@ -192,4 +208,35 @@ it('deletes addresses with the account', function (): void {
     $user->delete();
 
     expect(Address::query()->count())->toBe(0);
+});
+
+it('takes the region from the server, not from the browser', function (): void {
+    $user = User::factory()->create();
+
+    // Area ID karangan (tidak pernah muncul di hasil pencarian) ditolak.
+    fillAddressForm(Livewire::actingAs($user)->test(Addresses::class)->call('create'))
+        ->set('form.area_id', 'IDNP-KARANGAN')
+        ->call('save')
+        ->assertHasErrors('form.area_id');
+
+    // Nama wilayah yang diubah di browser ditimpa data wilayah yang dipilih.
+    fillAddressForm(Livewire::actingAs($user)->test(Addresses::class)->call('create'))
+        ->set('form.district', 'Kecamatan Palsu')
+        ->set('form.postal_code', '99999')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $address = Address::query()->sole();
+    expect($address->district)->toBe('Barabai')->and($address->postal_code)->toBe('71311');
+});
+
+it('searches regions and shows helpful messages', function (): void {
+    $component = Livewire::actingAs(User::factory()->create())->test(Addresses::class)->call('create');
+
+    $component->set('form.area_query', 'Te')->assertSet('areaResults', []);
+    $component->set('form.area_query', 'tebet')->assertSee('Tebet, Jakarta Selatan, DKI Jakarta 12810');
+    $component->set('form.area_query', 'Atlantis')->assertSee(__('store.address.area_none'));
+
+    app(ShippingProvider::class)->fail();
+    $component->set('form.area_query', 'Banjarmasin')->assertSee(__('store.address.area_unavailable'));
 });

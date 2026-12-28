@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Alamat tersimpan pembeli. Provinsi/kota/kecamatan masih teks bebas; `area_id` diisi dari
- * API ongkir di Tahap 5.
+ * Alamat tersimpan pembeli. Provinsi/kota/kecamatan/kode pos diisi dari wilayah yang dipilih
+ * lewat API ongkir (`area_id`); alamat lama tanpa `area_id` tetap bisa dipakai (ongkir pakai kode pos).
  *
  * @property int $id
  * @property int $user_id

@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v1.0 · 2026-12-28 · Tahap 0–4b selesai; Tahap 5 (checkout) dibuat dengan ongkir tiruan, menunggu pilihan penyedia ongkir
+Status: draf v1.1 · 2026-12-28 · Tahap 0–5 selesai (checkout + ongkir Biteship; tinggal isi API key Biteship)
 
 ---
 
@@ -36,7 +36,7 @@ Prinsip utama:
 | Queue & cache | Database (`QUEUE_CONNECTION=database`, `CACHE_STORE=database`) | Hosting bersama tidak punya Redis/daemon; antrean dijalankan cron `schedule:run` tiap menit (bagian 14). Redis bisa dipakai lagi kalau pindah ke VPS. |
 | Testing & kualitas | Pest, Larastan (PHPStan) level tinggi, Laravel Pint, `composer audit` | Wajib lolos di CI |
 | Payment gateway | **Midtrans (Snap)** | Hanya biaya per transaksi sukses (QRIS 0,7%, VA Rp4.000, kartu 2,9% + Rp2.000, + PPN 11% atas biaya). Lihat bagian 7 |
-| Ongkir | RajaOngkir/Komerce atau Biteship **[KEPUTUSAN]** | |
+| Ongkir | **Biteship** (diputuskan Hanif 28 Des 2026) | Cek ongkir + cari wilayah lewat API, bayar per pemakaian dari kuota/saldo. Lihat bagian 18 |
 
 Sumber versi: [Laravel 13 release notes](https://laravel.com/docs/13.x/releases.md), [PHP supported versions](https://www.php.net/supported-versions), [Livewire v4.2.0](https://laravel-news.com/livewire-v4-2-0).
 
@@ -149,7 +149,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 3e. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
 | 4. Keranjang & alamat ✅ | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout (28 Des 2026, lihat bagian 16) |
 | 4b. Masuk Google & kode email ✅ | Halaman masuk baru: Google atau kode 6 angka lewat email, akun dibuat otomatis; masuk dengan password tetap ada | Masuk lebih cepat tanpa password (28 Des 2026, lihat bagian 17) |
-| 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar (checkout & pesanan selesai 28 Des 2026 dengan ongkir tiruan; driver ongkir asli menunggu keputusan, lihat bagian 18) |
+| 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar (selesai 28 Des 2026, ongkir Biteship; lihat bagian 18) |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
 | 7. Admin pesanan & notifikasi | Kelola pesanan, resi, email status | Operasional toko |
 | 8. Polish & SEO | Halaman statis, Look Book, metadata, sitemap, performa gambar, cek mobile | Siap rilis |
@@ -165,7 +165,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 
 1. ~~Payment gateway~~ → **Midtrans** (diputuskan 23 Okt 2026)
 2. Database: MySQL atau PostgreSQL?
-3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship? (ditanyakan ke Hanif 28 Des 2026, saran: Biteship. Checkout sudah memakai interface `ShippingProvider`, tinggal driver-nya; bagian 18)
+3. ~~Penyedia ongkir~~ → **Biteship** (diputuskan Hanif 28 Des 2026; bagian 18)
 4. Hosting production → **Hostinger shared hosting** (arah dari Tahap 3b): tanpa daemon, antrean & jadwal lewat satu cron (bagian 14). Perlu dicek ulang sebelum go-live: versi PHP 8.5 tersedia, batas kirim email per hari, dan `proc_open`/`exec` untuk `schedule:run`.
 5. ~~Logo, warna, dan font brand Neoskara~~ → **Tema gelap dari desain [neoskara-ui](https://github.com/HanifAuliya/neoskara-ui)** (22 Des 2026): latar `#0b0b0c`, teks `#f1ece4`, aksen merah logo `#e0301e`, oranye `#f39a2b`; font Archivo (condensed) + Cinzel untuk kampanye, disimpan lokal lewat paket npm Fontsource (tanpa CDN). Logo asli di `public/images/brand/`. Token tetap di `@theme` `resources/css/app.css`.
 
@@ -539,9 +539,29 @@ Perintah baru: `php artisan neoskara:release-expired-orders` (tiap 5 menit lewat
 9. Isian alamat dipindah ke partial `livewire/account/partials/address-fields.blade.php` (dipakai `/akun/alamat` dan checkout).
 10. **Teks dari CMS**: judul checkout, tombol & catatan buat pesanan, catatan keranjang (perlu masuk / ada barang habis), catatan "pembayaran online segera hadir" di detail pesanan masuk `SiteTexts`. Teks lama `store.cart.checkout_soon*` dan `store.product.coming_soon` dihapus.
 
+### Biteship (keputusan Hanif 28 Des 2026)
+
+11. **Driver** `App\Shipping\Biteship\BiteshipShippingProvider` (`SHIPPING_DRIVER=biteship`). Cek ongkir `POST /v1/rates/couriers`: mode **area ID** kalau asal (`SHIPPING_ORIGIN_AREA_ID`) dan alamat sama-sama punya area ID, selain itu mode kode pos. Barang dikirim sebagai satu paket kategori `fashion` dengan berat total dan nilai = subtotal (tanpa asuransi/COD). Harga diambil dari `price` dan harus bilangan bulat. Kode 40001001/40001010 (kode pos tidak dikenal / tidak ada kurir) = "belum ada kurir", gangguan lain (kuota habis, 5xx, timeout 8 detik) = "ongkir sedang tidak bisa dihitung". API key hanya di `.env` (`BITESHIP_API_KEY`), dikirim di header `Authorization`, tidak pernah ke browser. Tanpa key, checkout menampilkan ongkir tidak tersedia.
+12. **Form alamat pakai pilihan wilayah** (akun & checkout): pembeli mengetik kecamatan/kota/kode pos, memilih dari daftar Maps API (`GET /v1/maps/areas`), lalu provinsi, kota, kecamatan, dan kode pos **diisi server** dari wilayah itu (`PicksShippingArea`, `SearchShippingAreas`). Setiap wilayah yang dikirim ke browser disimpan di cache server 7 hari; area ID yang tidak pernah muncul di hasil pencarian ditolak, dan nama wilayah yang diubah di browser ditimpa. Pencarian minimal 3 huruf, debounce 0,5 detik, hasil per kata kunci di-cache 7 hari, maks. 30 pencarian/menit per IP (`SHIPPING_AREA_SEARCH_PER_MINUTE`) supaya kuota Maps hemat.
+13. **Alamat lama tanpa area ID** tetap bisa dipakai checkout (ongkir mode kode pos). Saat diubah, pembeli diminta memilih wilayah dulu.
+14. Perintah `php artisan neoskara:shipping-areas Barabai` menampilkan area ID untuk diisi ke `SHIPPING_ORIGIN_AREA_ID`.
+
+### Cara menyalakan Biteship (sekali, oleh Hanif)
+
+1. Daftar di [biteship.com](https://biteship.com), aktifkan kurir yang dipakai (JNE, J&T, SiCepat, POS, AnterAja) di menu Courier Integration.
+2. Buat API key. Untuk uji aktifkan **Mode Testing** dulu (key `biteship_test.…`, tidak memakai kuota); untuk toko sungguhan pakai key `biteship_live.…`.
+3. Isi `.env` (lokal dan server, **jangan di-commit**):
+   ```
+   SHIPPING_DRIVER=biteship
+   BITESHIP_API_KEY=biteship_test.xxxx
+   ```
+4. `php artisan config:clear`, lalu `php artisan neoskara:shipping-areas Barabai`, salin area ID yang tepat ke `SHIPPING_ORIGIN_AREA_ID=`, `config:clear` lagi.
+5. Buka `/checkout` dan cek tarifnya masuk akal.
+
 ### Belum dikerjakan / menunggu
 
-- **Driver ongkir asli** setelah Hanif memilih RajaOngkir/Komerce atau Biteship: kelas baru di `app/Shipping/<Nama>/`, tambah `match` di `AppServiceProvider`, isi `.env` (API key, `SHIPPING_ORIGIN_AREA_ID`), lalu **isian provinsi/kota/kecamatan di form alamat diganti pencarian wilayah dari API** (isi `addresses.area_id`); alamat lama tanpa `area_id` diminta dipilih ulang saat checkout.
+- Belum diuji ke API Biteship sungguhan (belum ada API key); test memakai jawaban tiruan sesuai dokumentasi. Kode kurir `pos` dan `anteraja` dicek ulang dengan daftar kurir di dashboard Biteship saat key sudah ada.
+- Pesan pickup, resi otomatis, dan lacak paket lewat Biteship Order API (Tahap 7).
 - **Pembayaran** (Tahap 6): tombol Bayar di detail pesanan, `payments`/`payment_events`, webhook, cek API sebelum kedaluwarsa.
 - Voucher/diskon (`discount_amount` sudah ada, selalu 0).
 - Halaman kelola pesanan admin, resi, email status pesanan (Tahap 7). Saat ini admin hanya melihat daftar pesanan di detail pelanggan.

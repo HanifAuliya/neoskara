@@ -25,10 +25,11 @@ final readonly class GetShippingRates
      *
      * @throws ShippingUnavailable
      */
-    public function handle(ShippingDestination $destination, int $weightGrams): array
+    public function handle(ShippingDestination $destination, int $weightGrams, int $itemValue = 0): array
     {
         $couriers = $this->couriers();
         $weightGrams = max(1, $weightGrams);
+        // Nilai barang tidak masuk kunci cache: tanpa asuransi/COD tarifnya tidak bergantung pada nilai.
         $key = 'shipping-rates:'.hash('sha256', implode('|', [
             $this->provider->name(),
             (string) config('shipping.origin.area_id'),
@@ -45,7 +46,7 @@ final readonly class GetShippingRates
         }
 
         try {
-            $rates = $this->clean($this->provider->rates($destination, $weightGrams, $couriers), $couriers);
+            $rates = $this->clean($this->provider->rates($destination, $weightGrams, $couriers, $itemValue), $couriers);
         } catch (ShippingUnavailable $exception) {
             Log::warning('Ongkir tidak tersedia', ['provider' => $this->provider->name(), 'message' => $exception->getMessage()]);
 
@@ -61,9 +62,9 @@ final readonly class GetShippingRates
     }
 
     /** @throws ShippingUnavailable */
-    public function find(ShippingDestination $destination, int $weightGrams, string $key): ?ShippingRate
+    public function find(ShippingDestination $destination, int $weightGrams, int $itemValue, string $key): ?ShippingRate
     {
-        foreach ($this->handle($destination, $weightGrams) as $rate) {
+        foreach ($this->handle($destination, $weightGrams, $itemValue) as $rate) {
             if ($rate->key() === $key) {
                 return $rate;
             }
