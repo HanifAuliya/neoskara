@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
-/** Halaman "Akun saya": riwayat pesanan (kosong sampai Tahap 5), ringkasan alamat, profil, password, email promo, hapus akun. */
+/** Halaman "Akun saya": riwayat pesanan, ringkasan alamat, profil, password, email promo, hapus akun. */
 class Dashboard extends Component
 {
     public string $name = '';
@@ -110,6 +110,7 @@ class Dashboard extends Component
         return view('livewire.account.dashboard', [
             'user' => $user,
             'addressCount' => $user->addresses()->count(),
+            'orders' => $user->orders()->latest('id')->limit(20)->get(),
         ])->title(__('store.account.title'));
     }
 

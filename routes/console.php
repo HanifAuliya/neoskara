@@ -28,3 +28,6 @@ Schedule::command('neoskara:prune-page-views')->dailyAt('03:15')->withoutOverlap
 Schedule::command('neoskara:prune-carts')->dailyAt('03:30')->withoutOverlapping(30);
 
 Schedule::command('model:prune', ['--model' => [LoginCode::class]])->dailyAt('03:45')->withoutOverlapping(30);
+
+// Stok pesanan yang tidak dibayar sampai batas waktunya dikembalikan (Tahap 5, lihat PLAN.md bagian 18).
+Schedule::command('neoskara:release-expired-orders')->everyFiveMinutes()->withoutOverlapping(10);

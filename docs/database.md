@@ -1,6 +1,6 @@
 # Rancangan Database — Neoskara
 
-Status: v0.3 · 2026-12-28 · tabel katalog (Tahap 2), CMS (Tahap 3), akun & email (Tahap 3b) sudah dibuat · acuan untuk migration di Tahap 2–7 (lihat `PLAN.md`).
+Status: v0.4 · 2026-12-28 · tabel katalog (Tahap 2), CMS (Tahap 3), akun & email (Tahap 3b), keranjang (Tahap 4), pesanan (Tahap 5) sudah dibuat · acuan untuk migration di Tahap 2–7 (lihat `PLAN.md`).
 
 Asumsi: **MySQL 8.4** (sudah ada di Laragon). Semua tabel memakai `id` bigint auto increment dan `timestamps()` kecuali disebut lain.
 
@@ -134,7 +134,7 @@ Keranjang **tidak** menyimpan harga; harga selalu dibaca ulang dari varian. Stok
 | Kolom | Tipe | Catatan |
 |---|---|---|
 | number | string unique | mis. `NSK-20261023-7KQ2M`, dipakai sebagai `order_id` Midtrans |
-| user_id | FK nullable | null = tamu |
+| user_id | FK nullable, `nullOnDelete` | checkout butuh akun; null hanya kalau akunnya sudah dihapus |
 | email, phone | string | kontak pembeli |
 | status | string (OrderStatus) | lihat state machine di `PLAN.md` |
 | subtotal_amount | unsignedBigInteger | Σ order_items |
@@ -142,7 +142,9 @@ Keranjang **tidak** menyimpan harga; harga selalu dibaca ulang dari varian. Stok
 | discount_amount | unsignedBigInteger | default 0 |
 | total_amount | unsignedBigInteger | subtotal + ongkir − diskon |
 | shipping_address | json | snapshot alamat |
-| courier_code, courier_service | string | |
+| weight_grams | unsignedInteger | Σ berat varian × jumlah |
+| shipping_provider | string | `fake` sampai penyedia ongkir dipilih |
+| courier_code, courier_name, courier_service, courier_service_name, courier_etd | string | layanan yang dipilih, harga dari server |
 | stock_reserved_until | timestamp | batas reservasi stok |
 | paid_at, shipped_at, completed_at, cancelled_at | timestamp nullable | |
 | notes | text nullable | |
@@ -150,10 +152,10 @@ Keranjang **tidak** menyimpan harga; harga selalu dibaca ulang dari varian. Stok
 Index: `status`, `user_id`, (`status`, `stock_reserved_until`) untuk job pelepasan stok.
 
 ### `order_items`
-`order_id` (restrict), `product_variant_id` (restrict, nullable jika varian dihapus permanen), snapshot: `product_name`, `color_name`, `size_code`, `sku`, `unit_price`, `quantity`, `line_total`.
+`order_id` (restrict), `product_variant_id` & `product_id` (nullable, `nullOnDelete`; varian/produk di-soft delete jadi rujukan tetap ada), snapshot: `product_name`, `color_name`, `size_code`, `sku`, `unit_price`, `quantity`, `line_total`, `weight_grams`.
 
 ### `order_status_histories`
-`order_id`, `from_status`, `to_status`, `actor` (system/admin/user id), `reason` nullable. Riwayat setiap perubahan status untuk audit.
+`order_id`, `from_status` (null untuk pesanan baru), `to_status`, `actor` (`system`, `customer:<id>`, `admin:<id>`), `reason` nullable, `created_at`. Riwayat setiap perubahan status untuk audit, hanya ditambah.
 
 ## Pembayaran
 

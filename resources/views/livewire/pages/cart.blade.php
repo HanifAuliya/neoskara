@@ -126,10 +126,15 @@
                         <dd class="text-xl font-bold tabular-nums" data-cart-subtotal>{{ Rupiah::format($contents->subtotal()) }}</dd>
                     </dl>
                     <p class="mt-4 text-sm text-ink-muted">{{ __('store.cart.shipping_note') }}</p>
-                    {{-- Checkout dibuka di Tahap 5 (PlaceOrder + ongkir) dan Tahap 6 (Midtrans). --}}
-                    <x-button size="lg" class="mt-6 w-full" disabled>{{ __('store.cart.checkout') }}</x-button>
-                    <p class="mt-3 text-center text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">{{ __('store.cart.checkout_soon') }}</p>
-                    <p class="mt-2 text-sm text-ink-subtle">{{ __('store.cart.checkout_soon_note') }}</p>
+                    @if ($contents->hasUnavailable())
+                        <x-button size="lg" class="mt-6 w-full" disabled>{{ __('store.cart.checkout') }}</x-button>
+                        <p class="mt-3 text-sm text-ink-subtle">{{ __('store.cart.checkout_blocked') }}</p>
+                    @else
+                        <x-button :href="route('checkout')" wire:navigate size="lg" class="mt-6 w-full" data-checkout-link>{{ __('store.cart.checkout') }}</x-button>
+                        @guest
+                            <p class="mt-3 text-sm text-ink-subtle">{{ __('store.cart.checkout_login_note') }}</p>
+                        @endguest
+                    @endif
                 </div>
             </aside>
         </div>

@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Checkout;
+
+use App\Shipping\ShippingDestination;
+use App\Shipping\ShippingProvider;
+use App\Shipping\ShippingRate;
+use App\Shipping\ShippingUnavailable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Tarif ongkir dari penyedia, disaring (hanya kurir yang diizinkan, harga masuk akal) dan
+ * disimpan di cache sebentar. Dipakai halaman checkout dan PlaceOrder, jadi harga yang dibayar
+ * selalu berasal dari server, bukan dari pilihan yang dikirim browser.
+ */
+final readonly class GetShippingRates
+{
+    public function __construct(private ShippingProvider $provider) {}
+
+    /**
+     * @return list<ShippingRate> urut dari termurah
+     *
+     * @throws ShippingUnavailable
+     */
+    public function handle(ShippingDestination $destination, int $weightGrams): array
+    {
+        $couriers = $this->couriers();
+        $weightGrams = max(1, $weightGrams);
+        $key = 'shipping-rates:'.hash('sha256', implode('|', [
+            $this->provider->name(),
+            (string) config('shipping.origin.area_id'),
+            (string) config('shipping.origin.postal_code'),
+            $destination->fingerprint(),
+            $weightGrams,
+            implode(',', $couriers),
+        ]));
+
+        /** @var list<array{courier_code: string, courier_name: string, service_code: string, service_name: string, price: int, etd: string|null}>|null $cached */
+        $cached = Cache::get($key);
+        if (is_array($cached)) {
+            return array_map(ShippingRate::fromArray(...), $cached);
+        }
+
+        try {
+            $rates = $this->clean($this->provider->rates($destination, $weightGrams, $couriers), $couriers);
+        } catch (ShippingUnavailable $exception) {
+            Log::warning('Ongkir tidak tersedia', ['provider' => $this->provider->name(), 'message' => $exception->getMessage()]);
+
+            throw $exception;
+        }
+
+        // Jawaban kosong tidak disimpan: bisa jadi gangguan sesaat di penyedia.
+        if ($rates !== []) {
+            Cache::put($key, array_map(fn (ShippingRate $rate): array => $rate->toArray(), $rates), now()->addMinutes(max(1, (int) config('shipping.cache_minutes'))));
+        }
+
+        return $rates;
+    }
+
+    /** @throws ShippingUnavailable */
+    public function find(ShippingDestination $destination, int $weightGrams, string $key): ?ShippingRate
+    {
+        foreach ($this->handle($destination, $weightGrams) as $rate) {
+            if ($rate->key() === $key) {
+                return $rate;
+            }
+        }
+
+        return null;
+    }
+
+    public function providerName(): string
+    {
+        return $this->provider->name();
+    }
+
+    /**
+     * @param  list<ShippingRate>  $rates
+     * @param  list<string>  $couriers
+     * @return list<ShippingRate>
+     */
+    private function clean(array $rates, array $couriers): array
+    {
+        $maxPrice = (int) config('shipping.max_price');
+        $clean = [];
+        foreach ($rates as $rate) {
+            if (! in_array($rate->courierCode, $couriers, true) || $rate->price <= 0 || $rate->price > $maxPrice) {
+                continue;
+            }
+            $clean[$rate->key()] ??= $rate;
+        }
+
+        $clean = array_values($clean);
+        usort($clean, fn (ShippingRate $a, ShippingRate $b): int => [$a->price, $a->key()] <=> [$b->price, $b->key()]);
+
+        return $clean;
+    }
+
+    /** @return list<string> */
+    private function couriers(): array
+    {
+        /** @var list<string> $couriers */
+        $couriers = (array) config('shipping.couriers');
+
+        return array_values(array_unique(array_map(mb_strtolower(...), $couriers)));
+    }
+}

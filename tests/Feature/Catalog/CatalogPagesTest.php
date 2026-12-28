@@ -74,7 +74,7 @@ it('shows a product page with price, sizes and size guide', function (): void {
         ->assertSee('Rp429.000')
         ->assertSee(__('store.product.size_guide'))
         ->assertSee(__('store.product.measurements.chest_cm'))
-        ->assertSee(__('store.product.coming_soon'))
+        ->assertSee(route('checkout'))
         ->assertSee('Fleece cotton 280 gsm')
         ->assertSee(__('store.product.related'));
 });

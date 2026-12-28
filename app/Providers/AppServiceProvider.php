@@ -6,6 +6,9 @@ namespace App\Providers;
 
 use App\Actions\Site\GetSiteRegions;
 use App\Models\User;
+use App\Shipping\Fake\FakeShippingProvider;
+use App\Shipping\ShippingProvider;
+use App\Shipping\UnavailableShippingProvider;
 use App\Support\Analytics\VisitorHash;
 use App\Support\Cart\CartResolver;
 use App\Support\SitePreview;
@@ -24,6 +27,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SiteSettings::class);
         $this->app->scoped(CartResolver::class);
         $this->app->singleton(VisitorHash::class, fn (): VisitorHash => new VisitorHash((string) config('app.key')));
+        $this->app->singleton(ShippingProvider::class, function (): ShippingProvider {
+            $driver = (string) config('shipping.driver');
+
+            return match (true) {
+                // Ongkir tiruan di production berarti pembeli membayar ongkir yang salah: lebih baik checkout berhenti.
+                $driver === 'fake' && $this->app->isProduction() => new UnavailableShippingProvider('SHIPPING_DRIVER=fake tidak boleh dipakai di production.'),
+                $driver === 'fake' => new FakeShippingProvider,
+                default => new UnavailableShippingProvider("Penyedia ongkir [{$driver}] belum dibuat."),
+            };
+        });
     }
 
     public function boot(): void

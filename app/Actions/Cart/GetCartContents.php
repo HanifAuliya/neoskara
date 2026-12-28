@@ -61,6 +61,7 @@ final readonly class GetCartContents
                 quantity: $item->quantity,
                 maxQuantity: $this->limits->limitFor($variant),
                 status: $status,
+                weightGrams: $variant->weight_grams,
             );
         }
 

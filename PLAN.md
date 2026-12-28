@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.9 · 2026-12-28 · Tahap 0–4 (termasuk 3b akun & email, 3e analitik, 4 keranjang & alamat, 4b masuk dengan Google & kode email) selesai
+Status: draf v1.0 · 2026-12-28 · Tahap 0–4b selesai; Tahap 5 (checkout) dibuat dengan ongkir tiruan, menunggu pilihan penyedia ongkir
 
 ---
 
@@ -149,7 +149,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 3e. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
 | 4. Keranjang & alamat ✅ | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout (28 Des 2026, lihat bagian 16) |
 | 4b. Masuk Google & kode email ✅ | Halaman masuk baru: Google atau kode 6 angka lewat email, akun dibuat otomatis; masuk dengan password tetap ada | Masuk lebih cepat tanpa password (28 Des 2026, lihat bagian 17) |
-| 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
+| 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar (checkout & pesanan selesai 28 Des 2026 dengan ongkir tiruan; driver ongkir asli menunggu keputusan, lihat bagian 18) |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
 | 7. Admin pesanan & notifikasi | Kelola pesanan, resi, email status | Operasional toko |
 | 8. Polish & SEO | Halaman statis, Look Book, metadata, sitemap, performa gambar, cek mobile | Siap rilis |
@@ -165,7 +165,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 
 1. ~~Payment gateway~~ → **Midtrans** (diputuskan 23 Okt 2026)
 2. Database: MySQL atau PostgreSQL?
-3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship?
+3. Penyedia ongkir: RajaOngkir/Komerce atau Biteship? (ditanyakan ke Hanif 28 Des 2026, saran: Biteship. Checkout sudah memakai interface `ShippingProvider`, tinggal driver-nya; bagian 18)
 4. Hosting production → **Hostinger shared hosting** (arah dari Tahap 3b): tanpa daemon, antrean & jadwal lewat satu cron (bagian 14). Perlu dicek ulang sebelum go-live: versi PHP 8.5 tersedia, batas kirim email per hari, dan `proc_open`/`exec` untuk `schedule:run`.
 5. ~~Logo, warna, dan font brand Neoskara~~ → **Tema gelap dari desain [neoskara-ui](https://github.com/HanifAuliya/neoskara-ui)** (22 Des 2026): latar `#0b0b0c`, teks `#f1ece4`, aksen merah logo `#e0301e`, oranye `#f39a2b`; font Archivo (condensed) + Cinzel untuk kampanye, disimpan lokal lewat paket npm Fontsource (tanpa CDN). Logo asli di `public/images/brand/`. Token tetap di `@theme` `resources/css/app.css`.
 
@@ -508,3 +508,41 @@ Dengan `MAIL_MAILER=log`, kode masuk ada di `storage/logs/laravel.log` (baris `S
 - Isi halaman **Ketentuan Layanan** (dan Kebijakan Privasi) masih kerangka; harus ditulis sebelum go-live.
 - Mengubah email akun belum ada (sama seperti sebelumnya).
 - Melepas tautan akun Google dari Akun saya belum ada (tidak perlu selama akun tetap bisa masuk lewat kode email).
+
+## 18. Catatan Tahap 5 (checkout & pesanan, 28 Des 2026)
+
+Branch `tahap-5-checkout` (dari `tahap-4b-login-google`). Pembayaran (Midtrans) tetap Tahap 6.
+
+### Route
+
+| Route | Isi |
+|---|---|
+| `GET /checkout` (`checkout`) | Butuh masuk + email terverifikasi (tamu dibawa ke `/masuk` lalu kembali ke sini; keranjang tamu digabung saat masuk). Pilih alamat (atau tambah alamat langsung di halaman), pilih layanan kurir (termurah dipilih otomatis), daftar barang, ringkasan subtotal + ongkir + total, tombol **Buat pesanan**. Keranjang kosong = kembali ke `/keranjang` |
+| `GET /akun/pesanan/{nomor}` (`orders.show`) | Detail pesanan milik pembeli: status, batas waktu stok ditahan, barang (snapshot), ongkir & kurir, alamat. Tombol **Batalkan pesanan** selama belum dibayar. Pesanan akun lain = 403 |
+| `GET /akun` | Riwayat pesanan asli (20 terbaru: nomor, tanggal, total, status) |
+| `GET /keranjang` | Tombol "Lanjut ke checkout" aktif (nonaktif kalau ada barang Habis/Tidak tersedia) |
+| `GET /produk/{slug}` | Tombol Checkout di panel "Ditambahkan ke keranjang" aktif |
+| `GET /admin/pelanggan/{id}` | Daftar pesanan pelanggan (hanya dibaca) |
+
+Perintah baru: `php artisan neoskara:release-expired-orders` (tiap 5 menit lewat `schedule:run`, cron Hostinger yang sama di bagian 14).
+
+### Keputusan
+
+1. **Checkout hanya untuk akun.** Masuk cukup dengan kode email (bagian 17), jadi tidak ada checkout tamu. Pesanan selalu punya `user_id`, alamat tersimpan, dan riwayat di akun. `orders.user_id` tetap nullable (`nullOnDelete`): hapus akun tidak menghapus pesanan; snapshot email, HP, dan alamat tetap ada.
+2. **PlaceOrder** (`App\Actions\Checkout\PlaceOrder`): browser hanya mengirim id alamat, kunci layanan (`jne:reg`), dan total yang sedang tampil (`#[Locked]`). Ongkir diambil ulang dari server **sebelum** transaksi. Di dalam `DB::transaction()`: keranjang dikunci (klik ganda/dua tab menunggu lalu menemukan keranjang kosong), varian dikunci `lockForUpdate()` urut id, dicek bisa dibeli + stok cukup + batas per produk, subtotal & berat dihitung dari DB, total = subtotal + ongkir. **Kalau total itu beda dari total yang tampil** (harga/ongkir berubah, keranjang diubah di tab lain), pesanan ditolak dengan pesan "cek lagi totalnya"; angka dari browser tidak pernah dipakai menghitung. Lalu stok dikurangi (reservasi), `orders` + `order_items` (snapshot nama, warna, ukuran, SKU, harga, berat) + `order_status_histories` dibuat, keranjang dikosongkan. Satu barang bermasalah = seluruh pesanan batal, pesan per barang.
+3. **Nomor pesanan** `NSK-YYYYMMDD-XXXXX` (tanggal WITA + 5 karakter acak tanpa 0/O/1/I/L), unik, dipakai juga sebagai `order_id` Midtrans di Tahap 6. Acak supaya jumlah pesanan tidak bisa ditebak.
+4. **Reservasi stok** 24 jam (`CHECKOUT_RESERVATION_HOURS`, samakan dengan expiry Snap di Tahap 6). Stok kembali lewat `ReleaseOrderStock` saat pembeli membatalkan atau saat batas waktu lewat (job tiap 5 menit). Pesanan dikunci dan statusnya dibaca ulang, jadi batal + kedaluwarsa bersamaan tidak mengembalikan stok dua kali. **Tahap 6 wajib**: job kedaluwarsa cek status ke API Midtrans dulu (komentar di `ReleaseExpiredOrdersCommand`, docs/payment-flow.md bagian 5).
+5. **Batas**: maks. 3 pesanan menunggu pembayaran per akun (`CHECKOUT_MAX_PENDING_ORDERS`, supaya satu akun tidak menahan banyak stok) dan 6 percobaan buat pesanan per menit per akun (`CHECKOUT_PLACE_PER_MINUTE`).
+6. **State machine** di `App\Enums\OrderStatus::canTransitionTo()`; `Order::transitionTo()` menolak lompatan yang tidak sah dan selalu menulis riwayat (`actor`: `system`, `customer:<id>`, nanti `admin:<id>`).
+7. **Ongkir di balik interface** `App\Shipping\ShippingProvider` (`rates(tujuan, berat gram, kurir)` → daftar `ShippingRate`). `GetShippingRates` menyaring kurir yang diizinkan (`SHIPPING_COURIERS`, bawaan jne, jnt, sicepat, pos, anteraja), membuang harga 0 atau di atas `SHIPPING_MAX_PRICE`, mengurutkan dari termurah, dan menyimpan jawaban di cache 30 menit (`SHIPPING_CACHE_MINUTES`) supaya kuota API hemat. Asal: Barabai, kode pos 71311 (`SHIPPING_ORIGIN_POSTAL_CODE`, `SHIPPING_ORIGIN_AREA_ID`). Berat = jumlah `weight_grams` varian × jumlah.
+8. **Sementara pakai `FakeShippingProvider`** (`SHIPPING_DRIVER=fake`): tarif tetap per kg, setengah harga untuk kode pos Kalimantan Selatan. **Di production driver `fake` otomatis diganti "ongkir tidak tersedia"**, jadi toko tidak bisa menerima pesanan dengan ongkir palsu. Kalau API ongkir gagal, checkout menampilkan pesan ramah dan tidak membuat pesanan.
+9. Isian alamat dipindah ke partial `livewire/account/partials/address-fields.blade.php` (dipakai `/akun/alamat` dan checkout).
+10. **Teks dari CMS**: judul checkout, tombol & catatan buat pesanan, catatan keranjang (perlu masuk / ada barang habis), catatan "pembayaran online segera hadir" di detail pesanan masuk `SiteTexts`. Teks lama `store.cart.checkout_soon*` dan `store.product.coming_soon` dihapus.
+
+### Belum dikerjakan / menunggu
+
+- **Driver ongkir asli** setelah Hanif memilih RajaOngkir/Komerce atau Biteship: kelas baru di `app/Shipping/<Nama>/`, tambah `match` di `AppServiceProvider`, isi `.env` (API key, `SHIPPING_ORIGIN_AREA_ID`), lalu **isian provinsi/kota/kecamatan di form alamat diganti pencarian wilayah dari API** (isi `addresses.area_id`); alamat lama tanpa `area_id` diminta dipilih ulang saat checkout.
+- **Pembayaran** (Tahap 6): tombol Bayar di detail pesanan, `payments`/`payment_events`, webhook, cek API sebelum kedaluwarsa.
+- Voucher/diskon (`discount_amount` sudah ada, selalu 0).
+- Halaman kelola pesanan admin, resi, email status pesanan (Tahap 7). Saat ini admin hanya melihat daftar pesanan di detail pelanggan.
+- Belum dicek tampilan di browser sungguhan (test merender halaman, tapi belum dilihat di HP).

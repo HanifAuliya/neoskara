@@ -29,6 +29,7 @@ class Show extends Component
             'addresses' => $this->customer->addresses()->orderByDesc('is_default')->orderBy('id')->get(),
             'cart' => $cart,
             'cartContents' => $getCart->handle($cart),
+            'orders' => $this->customer->orders()->latest('id')->limit(20)->get(),
         ])->title($this->customer->name);
     }
 }

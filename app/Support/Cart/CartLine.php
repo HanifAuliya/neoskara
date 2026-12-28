@@ -31,6 +31,7 @@ final readonly class CartLine
         public int $quantity,
         public int $maxQuantity,
         public string $status,
+        public int $weightGrams = 0,
     ) {}
 
     public function isAvailable(): bool
@@ -42,6 +43,11 @@ final readonly class CartLine
     public function exceedsLimit(): bool
     {
         return $this->isAvailable() && $this->quantity > $this->maxQuantity;
+    }
+
+    public function lineWeight(): int
+    {
+        return $this->weightGrams * $this->quantity;
     }
 
     public function lineTotal(): int

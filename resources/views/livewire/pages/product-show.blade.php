@@ -342,7 +342,7 @@
             </template>
             <div class="mt-5 grid gap-2.5">
                 <x-button :href="route('cart')" wire:navigate size="lg" class="w-full">{{ __('store.cart.view_cart') }}</x-button>
-                <x-button size="lg" variant="outline" class="w-full" disabled>{{ __('store.cart.checkout_short') }} · {{ __('store.product.coming_soon') }}</x-button>
+                <x-button :href="route('checkout')" wire:navigate size="lg" variant="outline" class="w-full">{{ __('store.cart.checkout_short') }}</x-button>
                 <x-button size="lg" variant="ghost" class="w-full" x-on:click="added = null">{{ __('store.cart.continue') }}</x-button>
             </div>
         </section>

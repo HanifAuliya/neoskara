@@ -86,6 +86,9 @@ Kalau terjadi error tak terduga, balas 500 supaya Midtrans mengirim ulang; karen
 
 ## 5. Pelepasan stok otomatis
 
+Sudah dibuat di Tahap 5 sebagai `neoskara:release-expired-orders` (tiap 5 menit) + `App\Actions\Checkout\ReleaseOrderStock`, **tanpa** cek API karena belum ada pembayaran. Tahap 6 menambahkan cek API di bawah ini sebelum `ReleaseOrderStock`.
+
+
 Job terjadwal tiap 5 menit `ReleaseExpiredReservations`:
 - Cari order `pending_payment` dengan `stock_reserved_until < now()`.
 - Untuk tiap order: **cek status ke API Midtrans dulu** (bisa saja webhook terlambat dan sebenarnya sudah dibayar).

@@ -31,6 +31,15 @@ final readonly class CartContents
         ));
     }
 
+    /** Berat (gram) baris yang masih bisa dibeli, untuk ongkir. */
+    public function weight(): int
+    {
+        return array_sum(array_map(
+            fn (CartLine $line): int => $line->isAvailable() ? $line->lineWeight() : 0,
+            $this->lines,
+        ));
+    }
+
     public function hasUnavailable(): bool
     {
         foreach ($this->lines as $line) {
