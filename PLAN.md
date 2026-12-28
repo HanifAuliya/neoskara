@@ -574,3 +574,9 @@ Hasil pemeriksaan tampilan di desktop, tablet, dan HP. Branch `perbaikan-ui` (da
 3. **Bar beli menempel di bawah layar HP/tablet** (`data-sticky-buy`, di bawah `lg`): muncul saat tombol "Tambah ke keranjang" utama tidak terlihat, disembunyikan saat footer terlihat, saat panel "ditambahkan ke keranjang" terbuka, dan saat produk habis. Kalau ukuran belum dipilih, tombolnya menggulir ke pilihan ukuran dan menampilkan pesan.
 
 Belum dikerjakan, menunggu pilihan Hanif: urutan blok beranda (daftar produk sebelum banner, bisa jadi memang diatur di CMS), animasi muncul bagian "Dari Kota Apam" yang lambat, dan tanda geser pada pilihan kategori katalog di HP.
+
+**Lanjutan (permintaan Hanif, 28 Des 2026):**
+
+4. **Beranda dibuka dengan banner lebar.** Blok hero dengan posisi media "background" sekarang tampil sebagai banner setinggi layar: foto memenuhi lebar (foto kedua berdampingan mulai tablet), gradasi dari warna latar tema, teks di kiri bawah. Bawaan `HomeContent` memakai mode ini; urutan beranda di database lokal diubah jadi hero → marquee → products → dst. Titik fokus foto tetap diatur dari CMS.
+5. **Bagian "Dari Kota Apam"** tidak lagi memakai kartu kotak dengan ilustrasi CSS warna-warni; diganti daftar bernomor (01–04) dengan garis atas yang menyala warna aksen saat disorot. Kolom `icon` di CMS masih ada tapi tidak digambar.
+6. **Animasi halus**: teks banner naik bergantian dan foto pelan-pelan mendekat sekali saat halaman dibuka; animasi muncul `data-reveal` dipercepat (0,6 dtk) dan kartu dalam daftar muncul bergantian lewat `--reveal-delay`. Semua mati jika pengguna memilih kurangi gerakan (`prefers-reduced-motion`).

@@ -6,31 +6,63 @@
     $media = BlockLayout::media($s, 'md:grid-cols-2');
 @endphp
 
-<section {{ $attrs->merge(['class' => 'relative overflow-hidden '.BlockLayout::section($s, 'pt-8 pb-14 sm:pt-12 md:pt-18 md:pb-24'), 'aria-labelledby' => $headingId]) }}>
-    @if ($media['background'] && isset($content['photos'][0]))
-        <x-photo :photo="$content['photos'][0]" fill priority />
-        <div class="absolute inset-0 bg-surface/65" aria-hidden="true"></div>
-    @endif
+@if ($media['background'])
+    {{-- Banner lebar: foto memenuhi layar (foto kedua tampil berdampingan mulai tablet), teks di kiri bawah. --}}
+    <section {{ $attrs->merge(['class' => 'hero-banner relative isolate flex min-h-[92svh] items-end md:min-h-[min(88svh,56rem)] overflow-hidden '.BlockLayout::section($s, 'pt-28 pb-12 md:pt-36 md:pb-20'), 'aria-labelledby' => $headingId]) }}>
+        <div @class(['absolute inset-0 -z-10 grid', 'md:grid-cols-2' => count($content['photos']) > 1]) aria-hidden="true">
+            @foreach ($content['photos'] as $photo)
+                <div @class(['relative overflow-hidden', 'hidden md:block' => ! $loop->first])>
+                    <x-photo :photo="array_merge($photo, ['caption' => null])" fill :priority="$loop->first" class="hero-banner-photo" />
+                </div>
+            @endforeach
+        </div>
+        {{-- Gradasi dari warna latar tema supaya teks tetap terbaca di foto apa pun. --}}
+        <div class="absolute inset-0 -z-10 bg-linear-to-t from-surface via-surface/55 to-surface/15" aria-hidden="true"></div>
+        <div class="absolute inset-0 -z-10 hidden bg-linear-to-r from-surface/80 via-surface/30 to-transparent md:block" aria-hidden="true"></div>
 
-    <div class="{{ BlockLayout::inner($s, 'relative grid items-center gap-8 md:gap-12 lg:gap-18 '.$media['grid']) }}">
-        <div class="{{ $media['text'] }}">
-            <x-kicker :parts="$content['kicker']" />
-            <h1 id="{{ $headingId }}" class="mt-5 {{ BlockLayout::title($s, 'text-[clamp(4rem,10.5vw,10.5rem)]') }}">
-                <span class="block">{{ $content['title'] }}</span>
-                @if (filled($content['title_outline']))
-                    <span class="text-outline block">{{ $content['title_outline'] }}</span>
+        <div class="{{ BlockLayout::inner($s, 'relative w-full') }}">
+            <div class="block-measure max-w-3xl">
+                <div class="hero-intro" style="--intro-delay: 100ms"><x-kicker :parts="$content['kicker']" /></div>
+                <h1 id="{{ $headingId }}" class="mt-5 {{ BlockLayout::title($s, 'text-[clamp(3.5rem,10.5vw,10.5rem)]') }}">
+                    <span class="hero-intro block" style="--intro-delay: 200ms">{{ $content['title'] }}</span>
+                    @if (filled($content['title_outline']))
+                        <span class="hero-intro text-outline block" style="--intro-delay: 320ms">{{ $content['title_outline'] }}</span>
+                    @endif
+                </h1>
+                @if (filled($content['lead']))
+                    <p class="hero-intro block-measure mt-6 max-w-[30em] text-base text-ink-muted lg:text-lg" style="--intro-delay: 460ms">{{ $content['lead'] }}</p>
                 @endif
-            </h1>
-            @if (filled($content['lead']))
-                <p class="block-measure mt-7 max-w-[30em] text-base text-ink-muted lg:text-lg">{{ $content['lead'] }}</p>
-            @endif
-            <div class="block-actions mt-9 flex flex-wrap gap-3">
-                <x-button :href="$content['primary']['href']">{{ $content['primary']['label'] }}</x-button>
-                <x-button :href="$content['secondary']['href']" variant="outline">{{ $content['secondary']['label'] }}</x-button>
+                <div class="hero-intro block-actions mt-8 flex flex-wrap gap-3" style="--intro-delay: 580ms">
+                    <x-button :href="$content['primary']['href']">{{ $content['primary']['label'] }}</x-button>
+                    <x-button :href="$content['secondary']['href']" variant="outline">{{ $content['secondary']['label'] }}</x-button>
+                </div>
             </div>
         </div>
 
-        @unless ($media['background'])
+        @if (filled($content['tag'] ?? null))
+            <span class="absolute top-1/2 right-4 hidden -translate-y-1/2 text-[11px] tracking-[0.4em] text-ink-muted [writing-mode:vertical-rl] lg:right-8 lg:block" aria-hidden="true">{{ $content['tag'] }}</span>
+        @endif
+    </section>
+@else
+    <section {{ $attrs->merge(['class' => 'relative overflow-hidden '.BlockLayout::section($s, 'pt-8 pb-14 sm:pt-12 md:pt-18 md:pb-24'), 'aria-labelledby' => $headingId]) }}>
+        <div class="{{ BlockLayout::inner($s, 'relative grid items-center gap-8 md:gap-12 lg:gap-18 '.$media['grid']) }}">
+            <div class="{{ $media['text'] }}">
+                <x-kicker :parts="$content['kicker']" />
+                <h1 id="{{ $headingId }}" class="mt-5 {{ BlockLayout::title($s, 'text-[clamp(4rem,10.5vw,10.5rem)]') }}">
+                    <span class="block">{{ $content['title'] }}</span>
+                    @if (filled($content['title_outline']))
+                        <span class="text-outline block">{{ $content['title_outline'] }}</span>
+                    @endif
+                </h1>
+                @if (filled($content['lead']))
+                    <p class="block-measure mt-7 max-w-[30em] text-base text-ink-muted lg:text-lg">{{ $content['lead'] }}</p>
+                @endif
+                <div class="block-actions mt-9 flex flex-wrap gap-3">
+                    <x-button :href="$content['primary']['href']">{{ $content['primary']['label'] }}</x-button>
+                    <x-button :href="$content['secondary']['href']" variant="outline">{{ $content['secondary']['label'] }}</x-button>
+                </div>
+            </div>
+
             <div class="{{ $media['media'] }} relative grid grid-cols-[1.35fr_1fr] items-end gap-2.5 sm:gap-4">
                 @foreach ($content['photos'] as $photo)
                     <x-photo :photo="$photo" :priority="$loop->first" :class="$loop->first ? '' : 'mb-[18%]'" />
@@ -39,6 +71,6 @@
                     <span class="absolute top-0 -right-7 hidden text-[11px] tracking-[0.4em] text-ink-muted [writing-mode:vertical-rl] lg:block" aria-hidden="true">{{ $content['tag'] }}</span>
                 @endif
             </div>
-        @endunless
-    </div>
-</section>
+        </div>
+    </section>
+@endif

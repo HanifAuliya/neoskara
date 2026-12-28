@@ -31,7 +31,7 @@
         <ul class="grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-5 md:gap-y-9 lg:grid-cols-4" aria-live="polite">
             @foreach ($products as $product)
                 <li x-show="active === 'all' || active === @js($product->category->slug)">
-                    <x-product-card :product="$product" />
+                    <x-product-card :product="$product" style="--reveal-delay: {{ ($loop->index % 4) * 80 }}ms" />
                 </li>
             @endforeach
         </ul>

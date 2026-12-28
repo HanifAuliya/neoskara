@@ -25,6 +25,13 @@ it('renders the home page with the store layout', function (): void {
         ->assertDontSee('Laravel has an incredibly rich ecosystem');
 });
 
+it('opens the home page with the full-width hero banner', function (): void {
+    expect(HomeContent::defaultBlocks()[0]['type'])->toBe('hero')
+        ->and(HomeContent::defaultBlocks()[0]['settings']['media_position'])->toBe('background');
+
+    $this->get('/')->assertOk()->assertSeeInOrder(['hero-banner', 'images/lookbook/hoodie-zip-nskr.jpg', 'id="hero-title"'], false);
+});
+
 it('renders every home block in order', function (): void {
     $this->get('/')->assertSeeInOrder([
         'id="hero-title"',

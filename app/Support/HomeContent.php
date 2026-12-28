@@ -119,7 +119,8 @@ final class HomeContent
             [
                 'type' => 'hero',
                 'anchor' => null,
-                'settings' => ['media_side' => 'right'],
+                // Banner lebar dengan foto penuh sebagai pembuka beranda (permintaan Hanif, 28 Des 2026).
+                'settings' => ['media_position' => 'background'],
                 'content' => [
                     'kicker' => ['Barabai', 'Hulu Sungai Tengah', 'Borneo'],
                     'title' => 'Neoskara',
