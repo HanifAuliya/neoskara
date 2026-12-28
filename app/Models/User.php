@@ -27,7 +27,8 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string|null $password null = akun dari kode email/Google yang belum membuat password
+ * @property string|null $google_id
  * @property bool $is_admin
  * @property Carbon|null $marketing_consent_at
  * @property string|null $marketing_consent_ip
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
  * @property-read Cart|null $cart
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'marketing_consent_ip'])]
+#[Hidden(['password', 'remember_token', 'marketing_consent_ip', 'google_id'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -47,6 +48,11 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         // Akun yang baru dibuat belum membawa nilai bawaan kolom dari database (null = bukan admin).
         return $this->getAttribute('is_admin') === true;
+    }
+
+    public function hasPassword(): bool
+    {
+        return is_string($this->password) && $this->password !== '';
     }
 
     /** @return HasOne<Subscriber, $this> */

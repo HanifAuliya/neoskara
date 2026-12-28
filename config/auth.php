@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Kode masuk 6 angka lewat email untuk pembeli (lihat PLAN.md bagian 17).
+    */
+    'login_code' => [
+        'expire_minutes' => (int) env('LOGIN_CODE_EXPIRE_MINUTES', 10),
+        'max_attempts' => 5,
+        // Kirim kode: per email dan per IP, dalam 10 menit.
+        'send_per_email' => 3,
+        'send_per_ip' => 10,
+        // Cek kode: per IP per 10 menit (di luar batas 5 percobaan per kode).
+        'verify_per_ip' => 30,
+    ],
+
 ];

@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    // Masuk dengan Google untuk pembeli (Laravel Socialite). Kosong = tombol Google disembunyikan.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/masuk/google/callback'),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

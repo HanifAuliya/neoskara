@@ -11,6 +11,14 @@ return [
         'unsubscribe' => 'Berhenti langganan',
     ],
 
+    'login_code' => [
+        'subject' => ':code adalah kode masuk Neoskara kamu',
+        'preheader' => 'Kode berlaku :minutes menit.',
+        'heading' => 'Kode masukmu',
+        'line' => 'Ketik kode ini di halaman masuk Neoskara. Kode berlaku :minutes menit dan hanya bisa dipakai sekali.',
+        'footnote' => 'Tidak merasa meminta kode? Abaikan saja email ini; tidak ada yang bisa masuk tanpa kode ini. Jangan bagikan kode ke siapa pun, termasuk yang mengaku dari Neoskara.',
+    ],
+
     'verify' => [
         'subject' => 'Verifikasi email akun Neoskara',
         'preheader' => 'Satu klik lagi untuk mengaktifkan akunmu.',

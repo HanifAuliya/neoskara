@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.8 · 2026-12-28 · Tahap 0–4 (termasuk 3b akun & email, 3e analitik, 4 keranjang & alamat) selesai
+Status: draf v0.9 · 2026-12-28 · Tahap 0–4 (termasuk 3b akun & email, 3e analitik, 4 keranjang & alamat, 4b masuk dengan Google & kode email) selesai
 
 ---
 
@@ -148,6 +148,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 3b. Akun & email ✅ | Akun pembeli (daftar, masuk, verifikasi, reset, akun saya), daftar email double opt-in, kampanye email dari CMS | Pembeli punya akun, toko bisa kirim promo (selesai 28 Des 2026, lihat bagian 14) |
 | 3e. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
 | 4. Keranjang & alamat ✅ | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout (28 Des 2026, lihat bagian 16) |
+| 4b. Masuk Google & kode email ✅ | Halaman masuk baru: Google atau kode 6 angka lewat email, akun dibuat otomatis; masuk dengan password tetap ada | Masuk lebih cepat tanpa password (28 Des 2026, lihat bagian 17) |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
 | 7. Admin pesanan & notifikasi | Kelola pesanan, resi, email status | Operasional toko |
@@ -279,7 +280,7 @@ Tahap ini mengambil bagian **akun** dari rencana Tahap 4. Keranjang, alamat, dan
 | Route | Halaman |
 |---|---|
 | `GET /daftar` | Daftar akun (nama, email, password, centang persetujuan promo **tidak tercentang** dari awal) |
-| `GET /masuk`, `POST /keluar` | Masuk / keluar pembeli |
+| `GET /masuk`, `POST /keluar` | Masuk / keluar pembeli (sejak Tahap 4b `/masuk` = Google atau kode email, masuk dengan password pindah ke `/masuk/password`, lihat bagian 17) |
 | `GET /lupa-password`, `GET /reset-password/{token}` | Lupa & atur ulang password |
 | `GET /email/verifikasi`, `GET /email/verifikasi/{id}/{hash}` | Pemberitahuan & tautan verifikasi email |
 | `GET /akun` | Akun saya: ubah nama, ganti password, email promo on/off, hapus akun (butuh email terverifikasi) |
@@ -345,7 +346,7 @@ Supaya email promo tidak masuk spam: aktifkan SPF, DKIM, dan DMARC domain di hPa
 
 - **2FA admin tetap wajib sebelum go-live** (Tahap 3 poin 3); login admin masih password saja.
 - ~~Riwayat pesanan, alamat, dan keranjang di halaman akun~~ → Tahap 4 (bagian 16); daftar pesanan asli menunggu Tahap 5. Ganti email sendiri dari halaman akun belum ada (perlu verifikasi ulang).
-- Login sosial (Google) dan login tanpa password tidak dibuat.
+- ~~Login sosial (Google) dan login tanpa password tidak dibuat.~~ Arah berubah: dibuat di Tahap 4b atas permintaan Hanif (lihat bagian 17).
 - Pelacakan buka/klik email sengaja tidak dibuat (butuh piksel pelacak & persetujuan tambahan); hasil kampanye hanya terkirim/gagal. Kirim ulang ke yang gagal belum ada.
 - Bounce/complaint dari server email belum dibaca otomatis (Hostinger SMTP tidak punya webhook); alamat yang memantul berhentikan manual di Daftar email.
 - Kebijakan privasi (halaman statis) perlu menyebut penggunaan email promo & hak hapus data; isinya dari Hanif (Tahap 8).
@@ -451,3 +452,59 @@ Perintah baru: `php artisan neoskara:prune-carts` (jalan otomatis 03.30 WITA lew
 - Mini cart slide-over (opsional) tidak dibuat; panel "ditambahkan ke keranjang" + halaman keranjang penuh sudah ada.
 - Admin belum bisa mengubah keranjang/alamat pelanggan (sengaja hanya dibaca).
 - Nilai keranjang / konversi (keranjang → pesanan) di dasbor menunggu Tahap 5–6.
+
+## 17. Catatan Tahap 4b (masuk dengan Google & kode email, 28 Des 2026)
+
+Branch `tahap-4b-login-google` (dari `tahap-4-keranjang`). **Perubahan arah:** bagian 14 menyebut login Google dan login tanpa password tidak dibuat. Hanif minta halaman masuk seperti contoh toko Shopify (Masuk atau buat akun, tombol Google, satu kolom email), jadi keduanya dibuat sekarang. Masuk dengan password tetap ada.
+
+### Route
+
+| Route | Isi |
+|---|---|
+| `GET /masuk` (`login`) | Halaman masuk baru: "Masuk atau buat akun", tombol putih **Lanjutkan dengan Google** (hanya tampil kalau Google sudah diatur), pemisah "atau", satu kolom email + tombol panah, centang "Kirimi saya email berita dan penawaran" (**tidak tercentang**), catatan "Dengan melanjutkan, Anda menyetujui Ketentuan Layanan kami", tautan kecil "Masuk dengan password". Langkah kedua: kolom kode 6 angka, kirim ulang kode, ganti email |
+| `GET /masuk/password` (`login.password`) | Halaman masuk dengan password yang lama (tidak berubah, ditambah tautan kembali ke masuk dengan kode) |
+| `POST /masuk/google` (`login.google`) | Mengalihkan ke Google. POST + CSRF supaya centang promo ikut terkirim dan tidak bisa dipasang lewat tautan dari luar. 404 kalau Google belum diatur |
+| `GET /masuk/google/callback` (`login.google.callback`) | Balikan dari Google. 404 kalau Google belum diatur |
+| `GET /halaman/ketentuan-layanan` | Kerangka halaman **Ketentuan Layanan** (dibuat migrasi, sudah terbit). **Isi sebenarnya harus ditulis lewat CMS > Halaman sebelum toko dibuka** |
+
+`/daftar` tetap ada.
+
+### Keputusan
+
+1. **Kode masuk lewat email**: 6 angka acak (`random_int`), berlaku **10 menit** (`LOGIN_CODE_EXPIRE_MINUTES`), maks. **5 percobaan** per kode, lalu harus minta kode baru. Minta kode baru membatalkan kode lama. Database hanya menyimpan **HMAC-SHA256 (APP_KEY) dari email + kode** (`login_codes.code_hash`), dicek dengan `hash_equals`, sekali pakai (`consumed_at`). Percobaan salah tetap tercatat walau gagal (dihitung di dalam transaksi, error dilempar sesudahnya).
+2. **Batas kirim**: 3 kode per email dan 10 kode per IP per 10 menit; cek kode 30 kali per IP per 10 menit (`config/auth.php` > `login_code`).
+3. **Jawaban sama untuk semua email**: email terdaftar, belum terdaftar, atau akun admin sama-sama dibawa ke langkah kode dengan teks "Kalau alamatnya benar, kode 6 angka sudah kami kirim…". Akun admin **tidak dikirimi kode** dan tidak bisa masuk lewat kode.
+4. **Email kode dikirim langsung, tidak lewat antrean**, karena di Hostinger antrean baru jalan tiap menit lewat cron sedangkan pembeli menunggu di layar. Kodenya ada di subjek email supaya terlihat di notifikasi HP.
+5. **Kode benar = masuk; email baru = akun dibuat otomatis**: nama dari bagian depan email (`siti.rahma@…` → "Siti Rahma", bisa diganti di Akun saya), **email langsung terverifikasi** (kodenya membuktikan email itu miliknya, jadi email verifikasi tidak dikirim), **tanpa password**. Akun lama yang belum terverifikasi ikut ditandai terverifikasi. Pembeli tetap masuk ("remember me") di perangkat itu.
+6. **Akun tanpa password**: di Akun saya bisa **membuat password** tanpa password lama; hapus akun dikonfirmasi dengan mengetik alamat email akun (bukan password).
+7. **Google** (Laravel Socialite 5.x): **pemeriksaan `state` tetap aktif** (tidak `stateless()`), jadi balikan palsu ditolak. Akun dicocokkan lewat `google_id`, lalu lewat email **hanya kalau Google menyatakan emailnya terverifikasi** (`email_verified`). Akun yang sudah tertaut ke akun Google lain tidak diambil alih. Akun yang ditemukan lewat email ditautkan (`users.google_id`) dan emailnya ditandai terverifikasi. Akun baru memakai nama dari Google. Email akun di toko tidak diganti walau email di Google berubah. **Admin tidak pernah bisa masuk lewat Google** (admin tetap lewat `/admin/login`). Batal/gagal di Google kembali ke `/masuk` dengan pesan.
+8. **Persetujuan promo (UU PDP)**: centang di halaman masuk **tidak tercentang** dari awal. Kalau dicentang, persetujuan dicatat (waktu + IP) dan email masuk daftar lewat logika yang sama dengan Tahap 3b (`SubscribeCustomer`, email sudah terverifikasi). Kalau tidak dicentang, persetujuan lama **tidak dicabut** (berhenti langganan tetap dari Akun saya atau tautan di email).
+9. **Keranjang tamu** tetap digabung ke akun saat masuk lewat kode maupun Google (event `Login` yang sama, bagian 16).
+10. **Teks dari CMS**: judul & pengantar halaman masuk, tombol Google, teks centang promo, catatan ketentuan (`:link` = tautan), teks tautan ketentuan, tautan masuk dengan password, dan teks "kode terkirim" masuk `SiteTexts`; bawaannya di `lang/id/store.php`. Teks "Masuk dengan password" mengikuti istilah "password" di seluruh toko (bisa diganti jadi "kata sandi" di CMS).
+11. Kode yang sudah lewat lebih dari sehari dihapus otomatis (`model:prune` untuk `LoginCode`, 03.45 WITA lewat `schedule:run`).
+
+### Cara membuat OAuth client Google (sekali, oleh Hanif)
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/), buat project (mis. "Neoskara").
+2. **APIs & Services > OAuth consent screen** (Google Auth Platform > Branding): tipe **External**, nama aplikasi "Neoskara", email dukungan, logo (opsional), domain `neoskara.id`, tautan kebijakan privasi & **ketentuan layanan** (`https://neoskara.id/halaman/ketentuan-layanan`). Scope cukup bawaan: `openid`, `email`, `profile`. Setelah siap, **Publish app** (status "In production"); selama masih "Testing" hanya akun yang didaftarkan sebagai test user yang bisa masuk.
+3. **APIs & Services > Credentials > Create credentials > OAuth client ID**, tipe **Web application**.
+   - **Authorized JavaScript origins**: `http://127.0.0.1:8000` (lokal) dan `https://neoskara.id` (production).
+   - **Authorized redirect URIs**: `http://127.0.0.1:8000/masuk/google/callback` (lokal) dan `https://neoskara.id/masuk/google/callback` (production). Harus sama persis (http/https, www atau tidak, tanpa garis miring di akhir).
+4. Salin **Client ID** dan **Client secret** ke `.env` (lokal dan server), **jangan di-commit**:
+   ```
+   GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=xxxx
+   GOOGLE_REDIRECT_URI="${APP_URL}/masuk/google/callback"
+   ```
+   `APP_URL` harus sama dengan alamat yang dipakai di browser (lokal `http://127.0.0.1:8000`, production `https://neoskara.id`). Lalu `php artisan config:clear` (atau `config:cache` di server).
+5. Tombol "Lanjutkan dengan Google" muncul otomatis setelah Client ID & secret terisi.
+
+### Cara uji di lokal
+
+Dengan `MAIL_MAILER=log`, kode masuk ada di `storage/logs/laravel.log` (baris `Subject: 123456 adalah kode masuk…`).
+
+### Belum dikerjakan / perlu keputusan
+
+- Isi halaman **Ketentuan Layanan** (dan Kebijakan Privasi) masih kerangka; harus ditulis sebelum go-live.
+- Mengubah email akun belum ada (sama seperti sebelumnya).
+- Melepas tautan akun Google dari Akun saya belum ada (tidak perlu selama akun tetap bisa masuk lewat kode email).

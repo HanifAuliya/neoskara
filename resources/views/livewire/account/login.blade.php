@@ -22,6 +22,10 @@
 
         <x-button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="login">{{ __('store.auth.login_submit') }}</x-button>
 
+        <p class="text-center text-sm">
+            <a href="{{ route('login') }}" wire:navigate class="store-link text-ink-muted hover:text-ink">{{ __('store.auth.code_login_link') }}</a>
+        </p>
+
         <p class="text-center text-sm text-ink-muted">
             {{ __('store.auth.no_account') }} <a href="{{ route('register') }}" wire:navigate class="store-link text-ink">{{ __('store.auth.register_link') }}</a>
         </p>

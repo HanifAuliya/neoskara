@@ -11,6 +11,7 @@ use App\Actions\Newsletter\SubscribeCustomer;
 use App\Actions\Newsletter\UnsubscribeSubscriber;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
@@ -48,9 +49,11 @@ class Dashboard extends Component
 
     public function changePassword(ChangePassword $changePassword): void
     {
+        // Akun dari kode email/Google belum punya password: boleh membuat password tanpa password lama.
+        $hasPassword = $this->user()->hasPassword();
         $this->validate([
-            'current_password' => ['required', 'string', 'current_password:web'],
-            'password' => ['required', 'string', 'confirmed', 'different:current_password', Password::defaults()],
+            'current_password' => $hasPassword ? ['required', 'string', 'current_password:web'] : ['nullable'],
+            'password' => ['required', 'string', 'confirmed', Password::defaults(), ...($hasPassword ? ['different:current_password'] : [])],
         ], attributes: [
             'current_password' => __('store.account.current_password'),
             'password' => __('store.account.new_password'),
@@ -85,9 +88,13 @@ class Dashboard extends Component
             return;
         }
 
+        // Tanpa password, konfirmasi dengan mengetik alamat email akun.
         $this->validate(
-            ['delete_password' => ['required', 'string', 'current_password:web']],
-            attributes: ['delete_password' => __('store.auth.password')],
+            ['delete_password' => $user->hasPassword()
+                ? ['required', 'string', 'current_password:web']
+                : ['required', 'string', Rule::in([$user->email])]],
+            ['delete_password.in' => __('store.account.delete_email_mismatch')],
+            ['delete_password' => $user->hasPassword() ? __('store.auth.password') : __('store.auth.email')],
         );
 
         $deleteAccount->handle($user);

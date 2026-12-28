@@ -44,7 +44,8 @@ it('validates page slugs and keeps special pages', function (): void {
 
     Livewire::test(Index::class)->call('delete', Page::home()->id)->assertForbidden();
     Livewire::test(Index::class)->call('delete', Page::header()->id)->assertForbidden();
-    expect(Page::query()->count())->toBe(3);
+    // Beranda, header, ditambah halaman Ketentuan Layanan dari migrasi.
+    expect(Page::query()->where('slug', '!=', 'ketentuan-layanan')->count())->toBe(3);
 
     $this->get('/halaman/beranda')->assertNotFound();
     $this->get('/halaman/_header')->assertNotFound();

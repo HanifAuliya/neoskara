@@ -66,11 +66,15 @@
             <section class="border border-line bg-surface-raised p-5 sm:p-7" aria-labelledby="account-password">
                 <h2 id="account-password" class="text-2xl">{{ __('store.account.password_section') }}</h2>
                 <form wire:submit="changePassword" class="mt-5 space-y-5" novalidate>
+                    @if ($user->hasPassword())
                     <div>
                         <label for="account-current-password" class="store-label">{{ __('store.account.current_password') }}</label>
                         <input id="account-current-password" type="password" wire:model="current_password" autocomplete="current-password" required class="store-input" @error('current_password') aria-invalid="true" aria-describedby="account-current-password-error" @enderror>
                         @error('current_password') <p id="account-current-password-error" class="store-error">{{ $message }}</p> @enderror
                     </div>
+                    @else
+                    <p class="text-sm text-ink-muted">{{ __('store.account.no_password_yet') }}</p>
+                    @endif
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="account-new-password" class="store-label">{{ __('store.account.new_password') }}</label>
@@ -93,8 +97,8 @@
                     <p class="mt-3 text-ink-muted">{{ __('store.account.delete_text') }}</p>
                     <form wire:submit="deleteAccount" wire:confirm="{{ __('store.account.delete_confirm') }}" class="mt-5 space-y-5" novalidate>
                         <div>
-                            <label for="account-delete-password" class="store-label">{{ __('store.account.delete_confirm_label') }}</label>
-                            <input id="account-delete-password" type="password" wire:model="delete_password" autocomplete="current-password" required class="store-input" @error('delete_password') aria-invalid="true" aria-describedby="account-delete-error" @enderror>
+                            <label for="account-delete-password" class="store-label">{{ $user->hasPassword() ? __('store.account.delete_confirm_label') : __('store.account.delete_confirm_email_label') }}</label>
+                            <input id="account-delete-password" type="{{ $user->hasPassword() ? 'password' : 'email' }}" wire:model="delete_password" autocomplete="{{ $user->hasPassword() ? 'current-password' : 'off' }}" required class="store-input" @error('delete_password') aria-invalid="true" aria-describedby="account-delete-error" @enderror>
                             @error('delete_password') <p id="account-delete-error" class="store-error">{{ $message }}</p> @enderror
                         </div>
                         <x-button type="submit" size="sm" variant="outline" wire:loading.attr="disabled" wire:target="deleteAccount">{{ __('store.account.delete_submit') }}</x-button>

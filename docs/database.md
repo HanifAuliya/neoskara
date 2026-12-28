@@ -85,7 +85,10 @@ Pengaturan situs dari CMS: `key` string(40) unique (`theme`, `texts`, `store`), 
 ## Pengguna
 
 ### `users`
-Bawaan Laravel + `is_admin` boolean (Tahap 3, tidak fillable; diubah lewat `php artisan neoskara:make-admin`). Tahap 3b: `marketing_consent_at` timestamp nullable dan `marketing_consent_ip` string(45) nullable, bukti persetujuan email promo saat daftar/di halaman akun (dikosongkan lagi saat berhenti langganan). `email_verified_at` dipakai (`MustVerifyEmail`). `phone` nullable menyusul di Tahap 4. Tabel role menyusul jika admin lebih dari satu jenis.
+Bawaan Laravel + `is_admin` boolean (Tahap 3, tidak fillable; diubah lewat `php artisan neoskara:make-admin`). Tahap 3b: `marketing_consent_at` timestamp nullable dan `marketing_consent_ip` string(45) nullable, bukti persetujuan email promo saat daftar/di halaman akun (dikosongkan lagi saat berhenti langganan). `email_verified_at` dipakai (`MustVerifyEmail`). `phone` nullable menyusul di Tahap 4. Tabel role menyusul jika admin lebih dari satu jenis. Tahap 4b: `password` **nullable** (akun yang dibuat lewat kode email/Google belum punya password) dan `google_id` string(64) nullable unique (akun Google yang tertaut; disembunyikan dari serialisasi).
+
+### `login_codes` (Tahap 4b)
+Kode masuk 6 angka lewat email. `email` (index), `code_hash` char(64) = HMAC-SHA256 dengan APP_KEY dari `email|kode` (kode aslinya tidak disimpan), `attempts` tinyint (maks. 5), `marketing_consent` boolean + `consent_ip` string(45) nullable (centang promo saat kode diminta), `expires_at` (index, 10 menit), `consumed_at` nullable (sekali pakai), `created_at`. Satu baris aktif per email (minta kode baru menghapus yang lama); baris yang lewat sehari dihapus `model:prune`.
 
 ### `subscribers` (Tahap 3b)
 Daftar email promo. Hanya status `subscribed` yang dikirimi kampanye.

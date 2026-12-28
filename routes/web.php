@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Account\GoogleCallbackController;
+use App\Http\Controllers\Account\GoogleRedirectController;
 use App\Http\Controllers\Account\LogoutController;
 use App\Http\Controllers\Account\VerifyEmailController;
 use App\Http\Controllers\Newsletter\ConfirmSubscriptionController;
@@ -12,6 +14,7 @@ use App\Livewire\Account\ForgotPassword;
 use App\Livewire\Account\Login;
 use App\Livewire\Account\Register;
 use App\Livewire\Account\ResetPassword;
+use App\Livewire\Account\SignIn;
 use App\Livewire\Account\VerifyEmailNotice;
 use App\Livewire\Newsletter\Confirm as NewsletterConfirm;
 use App\Livewire\Newsletter\Unsubscribe;
@@ -32,10 +35,14 @@ Route::livewire('/produk/{product}', ProductShow::class)->name('products.show');
 Route::livewire('/keranjang', CartPage::class)->name('cart');
 Route::livewire('/halaman/{slug}', PageShow::class)->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('pages.show');
 
-// Akun pembeli. Admin tidak bisa masuk lewat sini (lihat LoginCustomer); rate limit di setiap Action.
+// Akun pembeli. Admin tidak bisa masuk lewat sini (lihat LoginCustomer dan LogInPasswordlessCustomer);
+// rate limit di setiap Action.
 Route::middleware('guest')->group(function (): void {
     Route::livewire('/daftar', Register::class)->name('register');
-    Route::livewire('/masuk', Login::class)->name('login');
+    Route::livewire('/masuk', SignIn::class)->name('login');
+    Route::livewire('/masuk/password', Login::class)->name('login.password');
+    Route::post('/masuk/google', GoogleRedirectController::class)->middleware('throttle:10,1')->name('login.google');
+    Route::get('/masuk/google/callback', GoogleCallbackController::class)->middleware('throttle:20,1')->name('login.google.callback');
     Route::livewire('/lupa-password', ForgotPassword::class)->name('password.request');
     Route::livewire('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });
