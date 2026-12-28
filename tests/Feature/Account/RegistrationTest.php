@@ -24,7 +24,7 @@ function verificationUrl(User $user): string
 
 function registerCustomer(array $overrides = []): Testable
 {
-    $data = [...['name' => 'Siti', 'email' => 'Siti@Contoh.test', 'password' => 'rahasia12345', 'password_confirmation' => 'rahasia12345', 'marketingConsent' => false], ...$overrides];
+    $data = [...['name' => 'Siti', 'email' => 'Siti@Contoh.test', 'password' => 'rahasia12345', 'password_confirmation' => 'rahasia12345'], ...$overrides];
 
     $component = Livewire::test(Register::class);
     foreach ($data as $key => $value) {
@@ -34,33 +34,30 @@ function registerCustomer(array $overrides = []): Testable
     return $component->call('register');
 }
 
-it('shows the register page with the marketing consent unchecked', function (): void {
+it('shows the register page with the promo email notice and no consent box', function (): void {
     $this->get(route('register'))
         ->assertOk()
-        ->assertSee(__('store.auth.marketing_consent'));
-
-    Livewire::test(Register::class)->assertSet('marketingConsent', false);
+        ->assertSee(__('store.auth.auto_subscribe_notice'))
+        ->assertDontSee('wire:model="marketingConsent"', false);
 });
 
-it('registers without marketing consent and sends a verification email', function (): void {
+it('registers and sends a verification email', function (): void {
     Notification::fake();
 
     registerCustomer()->assertHasNoErrors()->assertRedirect(route('verification.notice'));
 
     $user = User::query()->where('email', 'siti@contoh.test')->firstOrFail();
     expect($user->is_admin)->toBeFalse()
-        ->and($user->hasVerifiedEmail())->toBeFalse()
-        ->and($user->marketing_consent_at)->toBeNull()
-        ->and(Subscriber::query()->count())->toBe(0);
+        ->and($user->hasVerifiedEmail())->toBeFalse();
 
     $this->assertAuthenticatedAs($user);
     Notification::assertSentTo($user, VerifyEmailNotification::class);
 });
 
-it('stores consent at registration but only subscribes after the email is verified', function (): void {
+it('records consent at registration but only subscribes after the email is verified', function (): void {
     Notification::fake();
 
-    registerCustomer(['marketingConsent' => true])->assertHasNoErrors();
+    registerCustomer()->assertHasNoErrors();
 
     $user = User::query()->where('email', 'siti@contoh.test')->firstOrFail();
     expect($user->marketing_consent_at)->not->toBeNull()
@@ -76,6 +73,17 @@ it('stores consent at registration but only subscribes after the email is verifi
         ->and($subscriber->status)->toBe(SubscriberStatus::Subscribed)
         ->and($subscriber->source)->toBe(SubscriberSource::Register)
         ->and($subscriber->consent_ip)->toBe('127.0.0.1');
+});
+
+it('does not re-subscribe a new account whose email unsubscribed from the newsletter before', function (): void {
+    Notification::fake();
+    Subscriber::factory()->unsubscribed()->create(['email' => 'siti@contoh.test']);
+
+    registerCustomer()->assertHasNoErrors();
+    $user = User::query()->where('email', 'siti@contoh.test')->firstOrFail();
+    $this->actingAs($user)->get(verificationUrl($user));
+
+    expect(Subscriber::query()->sole()->status)->toBe(SubscriberStatus::Unsubscribed);
 });
 
 it('does not subscribe a verified customer who did not consent', function (): void {

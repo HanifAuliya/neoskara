@@ -20,9 +20,6 @@ class SignIn extends Component
 
     public string $code = '';
 
-    /** Persetujuan promo harus dicentang sendiri oleh pembeli (UU PDP), jadi awalnya tidak dicentang. */
-    public bool $marketingConsent = false;
-
     #[Locked]
     public ?string $sentTo = null;
 
@@ -30,10 +27,9 @@ class SignIn extends Component
     {
         $this->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
-            'marketingConsent' => ['boolean'],
         ], attributes: ['email' => __('store.auth.email')]);
 
-        $sendLoginCode->handle($this->email, $this->marketingConsent, (string) request()->ip());
+        $sendLoginCode->handle($this->email, (string) request()->ip());
 
         $this->sentTo = mb_strtolower(trim($this->email));
         $this->code = '';
@@ -47,7 +43,7 @@ class SignIn extends Component
         }
 
         $this->resetErrorBag();
-        $sendLoginCode->handle($this->sentTo, $this->marketingConsent, (string) request()->ip());
+        $sendLoginCode->handle($this->sentTo, (string) request()->ip());
         $this->code = '';
 
         session()->flash('code_status', __('store.auth.code_resent'));

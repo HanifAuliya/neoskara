@@ -23,7 +23,7 @@ final class SendLoginCode
 {
     public const int DECAY_SECONDS = 600;
 
-    public function handle(string $email, bool $marketingConsent, string $ip): void
+    public function handle(string $email, string $ip): void
     {
         $email = LoginCodeHasher::normalizeEmail($email);
 
@@ -51,7 +51,7 @@ final class SendLoginCode
         $code = str_pad((string) random_int(0, 999_999), 6, '0', STR_PAD_LEFT);
         $minutes = (int) config('auth.login_code.expire_minutes');
 
-        DB::transaction(function () use ($email, $code, $minutes, $marketingConsent, $ip): void {
+        DB::transaction(function () use ($email, $code, $minutes): void {
             // Kode lama tidak berlaku lagi begitu kode baru diminta.
             LoginCode::query()->where('email', $email)->delete();
 
@@ -59,8 +59,6 @@ final class SendLoginCode
                 'email' => $email,
                 'code_hash' => LoginCodeHasher::hash($email, $code),
                 'attempts' => 0,
-                'marketing_consent' => $marketingConsent,
-                'consent_ip' => $marketingConsent ? $ip : null,
                 'expires_at' => now()->addMinutes($minutes),
             ]);
         });

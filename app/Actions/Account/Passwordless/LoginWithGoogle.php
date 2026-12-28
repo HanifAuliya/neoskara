@@ -21,7 +21,7 @@ final class LoginWithGoogle
         return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
     }
 
-    public function handle(SocialiteUser $googleUser, bool $marketingConsent, string $ip): User
+    public function handle(SocialiteUser $googleUser, string $ip): User
     {
         $googleId = (string) $googleUser->getId();
         $raw = method_exists($googleUser, 'getRaw') ? (array) $googleUser->getRaw() : [];
@@ -46,7 +46,6 @@ final class LoginWithGoogle
         $user = $this->logIn->handle(
             email: $email,
             googleId: $googleId,
-            marketingConsent: $marketingConsent,
             ip: $ip,
             name: $googleUser->getName(),
         );

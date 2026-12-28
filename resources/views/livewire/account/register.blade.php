@@ -24,18 +24,12 @@
             <input id="register-password-confirmation" type="password" wire:model="password_confirmation" autocomplete="new-password" required class="store-input">
         </div>
 
-        {{-- Persetujuan promo terpisah dari pendaftaran dan tidak dicentang dari awal (UU PDP). --}}
-        <div class="border border-line bg-surface-raised p-4">
-            <label class="flex cursor-pointer items-start gap-3">
-                <input type="checkbox" wire:model="marketingConsent" class="mt-1 size-4 shrink-0 accent-accent" aria-describedby="register-consent-help">
-                <span>{{ __('store.auth.marketing_consent') }}</span>
-            </label>
-            <p id="register-consent-help" class="mt-2 pl-7 text-sm text-ink-subtle">{{ __('store.auth.marketing_consent_help') }}</p>
-        </div>
-
         <p class="text-sm text-ink-subtle">{{ __('store.auth.privacy_note') }}</p>
 
         <x-button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="register">{{ __('store.auth.register_submit') }}</x-button>
+
+        {{-- Akun baru otomatis masuk daftar email (keputusan 2026-12-28), jadi harus diberitahukan di sini. --}}
+        <p class="text-sm text-ink-muted" data-auto-subscribe-notice>{{ __('store.auth.auto_subscribe_notice') }}</p>
 
         <p class="text-center text-sm text-ink-muted">
             {{ __('store.auth.have_account') }} <a href="{{ route('login') }}" wire:navigate class="store-link text-ink">{{ __('store.auth.login_link') }}</a>

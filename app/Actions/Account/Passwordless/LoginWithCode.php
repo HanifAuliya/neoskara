@@ -60,8 +60,7 @@ final class LoginWithCode
         $user = $this->logIn->handle(
             email: $email,
             googleId: null,
-            marketingConsent: $accepted->marketing_consent,
-            ip: $accepted->consent_ip ?? $ip,
+            ip: $ip,
         );
 
         if ($user === null) {

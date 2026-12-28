@@ -8,7 +8,6 @@
             @if ($googleEnabled)
                 <form method="POST" action="{{ route('login.google') }}" data-google-login>
                     @csrf
-                    <input type="hidden" name="marketing_consent" x-data x-bind:value="$wire.marketingConsent ? '1' : '0'" value="0">
                     <x-button type="submit" variant="light" class="w-full normal-case tracking-normal">
                         <svg aria-hidden="true" viewBox="0 0 48 48" class="size-5 shrink-0">
                             <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -42,12 +41,10 @@
                     </div>
                     @error('email') <p id="signin-email-error" class="store-error">{{ $message }}</p> @enderror
                 </div>
-
-                <label class="flex cursor-pointer items-start gap-3 text-sm">
-                    <input type="checkbox" wire:model="marketingConsent" class="mt-0.5 size-4 shrink-0 accent-accent" data-marketing-consent>
-                    <span>{{ __('store.auth.signin_marketing_consent') }}</span>
-                </label>
             </form>
+
+            {{-- Akun baru otomatis masuk daftar email (keputusan 2026-12-28), jadi harus diberitahukan di sini. --}}
+            <p class="text-sm text-ink-muted" data-auto-subscribe-notice>{{ __('store.auth.auto_subscribe_notice') }}</p>
 
             <p class="text-sm text-ink-muted">
                 {!! str_replace(':link', '<a href="'.e($termsUrl).'" class="store-link text-ink">'.e(__('store.auth.terms_link')).'</a>', e(trans('store.auth.terms_notice'))) !!}

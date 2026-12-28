@@ -16,8 +16,6 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property string $code_hash
  * @property int $attempts
- * @property bool $marketing_consent
- * @property string|null $consent_ip
  * @property Carbon $expires_at
  * @property Carbon|null $consumed_at
  * @property Carbon $created_at
@@ -28,7 +26,7 @@ class LoginCode extends Model
 
     public const UPDATED_AT = null;
 
-    protected $fillable = ['email', 'code_hash', 'attempts', 'marketing_consent', 'consent_ip', 'expires_at', 'consumed_at'];
+    protected $fillable = ['email', 'code_hash', 'attempts', 'expires_at', 'consumed_at'];
 
     protected $hidden = ['code_hash'];
 
@@ -49,7 +47,6 @@ class LoginCode extends Model
     {
         return [
             'attempts' => 'integer',
-            'marketing_consent' => 'boolean',
             'expires_at' => 'datetime',
             'consumed_at' => 'datetime',
         ];

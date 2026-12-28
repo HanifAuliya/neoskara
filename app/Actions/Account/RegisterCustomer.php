@@ -19,13 +19,13 @@ final class RegisterCustomer
     public const int DECAY_SECONDS = 600;
 
     /**
-     * Persetujuan email promo hanya dicatat di akun (waktu + IP). Alamatnya baru masuk daftar email
-     * setelah email terverifikasi (lihat AddConsentingCustomerToList), jadi email orang lain yang
-     * didaftarkan tanpa izin tidak pernah dikirimi promo.
+     * Akun baru otomatis setuju email promo (waktu + IP dicatat; pemberitahuannya tampil di bawah
+     * tombol daftar). Alamatnya baru masuk daftar email setelah email terverifikasi (lihat
+     * AddConsentingCustomerToList), jadi email orang lain yang didaftarkan tanpa izin tidak dikirimi promo.
      *
      * @param  array{name: string, email: string, password: string}  $data
      */
-    public function handle(array $data, bool $marketingConsent, string $ip): User
+    public function handle(array $data, string $ip): User
     {
         $key = 'register:'.$ip;
         if (RateLimiter::tooManyAttempts($key, self::MAX_PER_IP)) {
@@ -35,17 +35,15 @@ final class RegisterCustomer
         }
         RateLimiter::hit($key, self::DECAY_SECONDS);
 
-        $user = DB::transaction(function () use ($data, $marketingConsent, $ip): User {
+        $user = DB::transaction(function () use ($data, $ip): User {
             $user = new User([
                 'name' => trim($data['name']),
                 'email' => Str::lower(trim($data['email'])),
                 'password' => $data['password'],
             ]);
 
-            if ($marketingConsent) {
-                $user->marketing_consent_at = now();
-                $user->marketing_consent_ip = $ip;
-            }
+            $user->marketing_consent_at = now();
+            $user->marketing_consent_ip = $ip;
 
             $user->save();
 

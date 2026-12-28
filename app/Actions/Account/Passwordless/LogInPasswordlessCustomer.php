@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Account\Passwordless;
 
-use App\Actions\Newsletter\SubscribeCustomer;
+use App\Actions\Newsletter\SubscribeNewCustomer;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
@@ -15,14 +15,15 @@ use Illuminate\Support\Str;
 /**
  * Langkah akhir masuk tanpa kata sandi (kode email atau Google): emailnya sudah terbukti milik
  * pembeli, jadi akun baru dibuat terverifikasi dan akun lama yang belum terverifikasi ikut ditandai.
- * Persetujuan promo hanya ditambahkan bila dicentang; tidak dicentang tidak mencabut persetujuan lama.
+ * Akun baru otomatis masuk daftar email (pemberitahuannya tampil di bawah tombol masuk); akun lama
+ * tidak diubah, jadi yang sudah berhenti berlangganan tidak pernah didaftarkan ulang.
  * Mengembalikan null untuk akun admin.
  */
 final class LogInPasswordlessCustomer
 {
-    public function __construct(private readonly SubscribeCustomer $subscribeCustomer) {}
+    public function __construct(private readonly SubscribeNewCustomer $subscribeNewCustomer) {}
 
-    public function handle(string $email, ?string $googleId, bool $marketingConsent, string $ip, ?string $name = null): ?User
+    public function handle(string $email, ?string $googleId, string $ip, ?string $name = null): ?User
     {
         $email = LoginCodeHasher::normalizeEmail($email);
 
@@ -33,7 +34,7 @@ final class LogInPasswordlessCustomer
 
         $isNew = $existing === null;
 
-        $user = DB::transaction(function () use ($existing, $email, $googleId, $name): User {
+        $user = DB::transaction(function () use ($existing, $email, $googleId, $ip, $name): User {
             $user = $existing ?? new User([
                 'name' => $this->nameFor($email, $name),
                 'email' => $email,
@@ -41,7 +42,11 @@ final class LogInPasswordlessCustomer
 
             if ($existing === null) {
                 // Ditandai sebelum event Registered, supaya email verifikasi tidak ikut terkirim.
-                $user->forceFill(['email_verified_at' => now()]);
+                $user->forceFill([
+                    'email_verified_at' => now(),
+                    'marketing_consent_at' => now(),
+                    'marketing_consent_ip' => $ip,
+                ]);
             }
 
             if ($googleId !== null && $user->google_id === null) {
@@ -55,17 +60,14 @@ final class LogInPasswordlessCustomer
 
         if ($isNew) {
             event(new Registered($user));
+            $this->subscribeNewCustomer->handle($user);
         }
 
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
 
-            // Listener persetujuan promo saat daftar (AddConsentingCustomerToList) ikut berjalan.
+            // Akun /daftar yang belum sempat verifikasi masuk daftar email lewat AddConsentingCustomerToList.
             event(new Verified($user));
-        }
-
-        if ($marketingConsent) {
-            $this->subscribeCustomer->handle($user->refresh(), $ip);
         }
 
         Auth::guard('web')->login($user, remember: true);

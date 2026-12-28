@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Actions\Account\Passwordless\LoginCodeHasher;
 use App\Actions\Account\Passwordless\LoginWithCode;
 use App\Actions\Account\Passwordless\SendLoginCode;
-use App\Http\Controllers\Account\GoogleRedirectController;
+use App\Enums\SubscriberStatus;
 use App\Livewire\Account\Dashboard;
 use App\Livewire\Account\SignIn;
 use App\Mail\LoginCodeMail;
@@ -27,11 +27,10 @@ beforeEach(function (): void {
 });
 
 /** Mengirim kode lewat halaman masuk dan mengembalikan kode dari email yang terkirim. */
-function requestLoginCode(string $email, bool $consent = false): string
+function requestLoginCode(string $email): string
 {
     Livewire::test(SignIn::class)
         ->set('email', $email)
-        ->set('marketingConsent', $consent)
         ->call('sendCode')
         ->assertHasNoErrors()
         ->assertSet('sentTo', mb_strtolower($email));
@@ -62,16 +61,17 @@ function enableGoogle(): void
     ]);
 }
 
-it('shows the sign-in page with the consent box unchecked and the terms link', function (): void {
+it('shows the sign-in page with the promo email notice and the terms link, without a consent box', function (): void {
     $this->get(route('login'))
         ->assertOk()
         ->assertSee(__('store.auth.signin_intro'))
-        ->assertSee(__('store.auth.signin_marketing_consent'))
+        ->assertSee(__('store.auth.auto_subscribe_notice'))
+        ->assertSee('data-auto-subscribe-notice', false)
+        ->assertDontSee('data-marketing-consent', false)
+        ->assertDontSee('name="marketing_consent"', false)
         ->assertSee(route('pages.show', 'ketentuan-layanan'), false)
         ->assertSee(route('login.password'), false)
         ->assertDontSee('data-google-login', false);
-
-    Livewire::test(SignIn::class)->assertSet('marketingConsent', false);
 
     $this->get(route('pages.show', 'ketentuan-layanan'))->assertOk()->assertSee(__('store.terms.heading'));
 });
@@ -120,7 +120,7 @@ it('logs an existing customer in with the right code and burns the code', functi
     $this->assertGuest();
 });
 
-it('creates a verified account without a password for a new email', function (): void {
+it('creates a verified account without a password for a new email and adds it to the email list', function (): void {
     Notification::fake();
 
     $component = Livewire::test(SignIn::class)->set('email', 'siti.rahma@contoh.test')->call('sendCode');
@@ -128,12 +128,17 @@ it('creates a verified account without a password for a new email', function ():
     $component->set('code', $code)->call('verifyCode')->assertHasNoErrors()->assertRedirect(route('account'));
 
     $user = User::query()->sole();
+    $subscriber = Subscriber::query()->sole();
     expect($user->email)->toBe('siti.rahma@contoh.test')
         ->and($user->name)->toBe('Siti Rahma')
         ->and($user->hasVerifiedEmail())->toBeTrue()
         ->and($user->hasPassword())->toBeFalse()
-        ->and($user->marketing_consent_at)->toBeNull()
-        ->and(Subscriber::query()->count())->toBe(0);
+        ->and($user->marketing_consent_at)->not->toBeNull()
+        ->and($user->marketing_consent_ip)->toBe('127.0.0.1')
+        ->and($subscriber->user_id)->toBe($user->id)
+        ->and($subscriber->status)->toBe(SubscriberStatus::Subscribed)
+        ->and($subscriber->source->value)->toBe('register')
+        ->and($subscriber->consent_ip)->toBe('127.0.0.1');
 
     $this->assertAuthenticatedAs($user);
     Notification::assertNotSentTo($user, VerifyEmail::class);
@@ -148,14 +153,40 @@ it('verifies an existing unverified account once the code proves the email', fun
     expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
 });
 
-it('records marketing consent only when the box is ticked', function (): void {
-    $component = Livewire::test(SignIn::class)->set('email', 'promo@contoh.test')->set('marketingConsent', true)->call('sendCode');
+it('never re-subscribes an existing customer who unsubscribed when they log in with a code', function (): void {
+    $user = User::factory()->create(['email' => 'berhenti@contoh.test']);
+    Subscriber::factory()->create([
+        'email' => 'berhenti@contoh.test',
+        'user_id' => $user->id,
+        'status' => SubscriberStatus::Unsubscribed,
+        'unsubscribed_at' => now(),
+    ]);
+
+    $component = Livewire::test(SignIn::class)->set('email', 'berhenti@contoh.test')->call('sendCode');
     $component->set('code', (string) Mail::sent(LoginCodeMail::class)->last()->code)->call('verifyCode')->assertHasNoErrors();
 
-    $user = User::query()->where('email', 'promo@contoh.test')->sole();
-    expect($user->marketing_consent_at)->not->toBeNull()
-        ->and($user->marketing_consent_ip)->not->toBeNull()
-        ->and(Subscriber::query()->where('user_id', $user->id)->sole()->status->value)->toBe('subscribed');
+    $this->assertAuthenticatedAs($user);
+    expect($user->refresh()->marketing_consent_at)->toBeNull()
+        ->and(Subscriber::query()->sole()->status)->toBe(SubscriberStatus::Unsubscribed);
+});
+
+it('leaves an existing customer without consent off the email list when they log in', function (): void {
+    $user = User::factory()->create(['email' => 'lama@contoh.test']);
+
+    $component = Livewire::test(SignIn::class)->set('email', 'lama@contoh.test')->call('sendCode');
+    $component->set('code', (string) Mail::sent(LoginCodeMail::class)->last()->code)->call('verifyCode')->assertHasNoErrors();
+
+    expect($user->refresh()->marketing_consent_at)->toBeNull()
+        ->and(Subscriber::query()->count())->toBe(0);
+});
+
+it('does not re-subscribe a new account whose email unsubscribed from the newsletter before', function (): void {
+    Subscriber::factory()->create(['email' => 'pernah@contoh.test', 'status' => SubscriberStatus::Unsubscribed, 'unsubscribed_at' => now()]);
+
+    $component = Livewire::test(SignIn::class)->set('email', 'pernah@contoh.test')->call('sendCode');
+    $component->set('code', (string) Mail::sent(LoginCodeMail::class)->last()->code)->call('verifyCode')->assertHasNoErrors();
+
+    expect(Subscriber::query()->sole()->status)->toBe(SubscriberStatus::Unsubscribed);
 });
 
 it('refuses a wrong code and locks the code after five wrong attempts', function (): void {
@@ -236,7 +267,6 @@ it('never logs an admin in with a code', function (): void {
         'email' => 'admin@contoh.test',
         'code_hash' => LoginCodeHasher::hash('admin@contoh.test', $code),
         'attempts' => 0,
-        'marketing_consent' => false,
         'expires_at' => now()->addMinutes(10),
     ]);
 
@@ -248,7 +278,9 @@ it('never logs an admin in with a code', function (): void {
         ->assertHasErrors('code');
 
     $this->assertGuest();
-    expect($admin->refresh()->is_admin)->toBeTrue();
+    expect($admin->refresh()->is_admin)->toBeTrue()
+        ->and($admin->marketing_consent_at)->toBeNull()
+        ->and(Subscriber::query()->count())->toBe(0);
 });
 
 it('merges the guest cart when logging in with a code', function (): void {
@@ -258,7 +290,7 @@ it('merges the guest cart when logging in with a code', function (): void {
     $guestCart = Cart::query()->create(['session_token' => CartResolver::hash($token), 'expires_at' => now()->addDays(30)]);
     $guestCart->items()->create(['product_variant_id' => $variant->id, 'quantity' => 2]);
 
-    app(SendLoginCode::class)->handle('pembeli@contoh.test', false, '198.51.100.7');
+    app(SendLoginCode::class)->handle('pembeli@contoh.test', '198.51.100.7');
     $code = (string) Mail::sent(LoginCodeMail::class)->last()->code;
 
     request()->cookies->set(config('cart.guest_cookie'), $token);
@@ -294,16 +326,15 @@ it('lets a passwordless customer set a password and delete the account by typing
     expect(User::query()->whereKey($other->id)->exists())->toBeFalse();
 });
 
-it('redirects to Google with a state and remembers the consent choice', function (): void {
+it('redirects to Google with a state', function (): void {
     enableGoogle();
 
-    $response = $this->post(route('login.google'), ['marketing_consent' => '1']);
+    $response = $this->post(route('login.google'));
 
     $response->assertRedirect();
     expect($response->headers->get('Location'))->toStartWith('https://accounts.google.com/')
         ->and($response->headers->get('Location'))->toContain('state=')
-        ->and(session('state'))->not->toBeEmpty()
-        ->and(session('login.google_consent'))->toBeTrue();
+        ->and(session('state'))->not->toBeEmpty();
 });
 
 it('hides the Google routes when Google is not configured', function (): void {
@@ -322,33 +353,38 @@ it('rejects a Google callback whose state does not match the session', function 
     $this->assertGuest();
 });
 
-it('creates a verified customer from a Google sign-in', function (): void {
+it('creates a verified customer from a Google sign-in and adds it to the email list', function (): void {
     enableGoogle();
     Socialite::shouldReceive('driver->user')->andReturn(googleUser('g-123', 'Siti@Gmail.com'));
 
-    $this->withSession([GoogleRedirectController::CONSENT_SESSION_KEY => false])
-        ->get(route('login.google.callback'))
-        ->assertRedirect(route('account'));
+    $this->get(route('login.google.callback'))->assertRedirect(route('account'));
 
     $user = User::query()->sole();
+    $subscriber = Subscriber::query()->sole();
     expect($user->email)->toBe('siti@gmail.com')
         ->and($user->google_id)->toBe('g-123')
         ->and($user->name)->toBe('Siti Rahma')
         ->and($user->hasVerifiedEmail())->toBeTrue()
-        ->and($user->marketing_consent_at)->toBeNull();
+        ->and($user->marketing_consent_at)->not->toBeNull()
+        ->and($user->marketing_consent_ip)->toBe('127.0.0.1')
+        ->and($subscriber->user_id)->toBe($user->id)
+        ->and($subscriber->email)->toBe('siti@gmail.com')
+        ->and($subscriber->status)->toBe(SubscriberStatus::Subscribed)
+        ->and($subscriber->source->value)->toBe('register');
     $this->assertAuthenticatedAs($user);
 });
 
-it('links Google to an existing account by verified email and applies consent', function (): void {
+it('links Google to an existing account by verified email without changing its promo choice', function (): void {
     enableGoogle();
     $user = User::factory()->create(['email' => 'siti@gmail.com', 'password' => 'rahasia12345']);
+    Subscriber::factory()->create(['email' => 'siti@gmail.com', 'user_id' => $user->id, 'status' => SubscriberStatus::Unsubscribed, 'unsubscribed_at' => now()]);
     Socialite::shouldReceive('driver->user')->andReturn(googleUser('g-123', 'siti@gmail.com'));
 
-    $this->withSession([GoogleRedirectController::CONSENT_SESSION_KEY => true])->get(route('login.google.callback'))->assertRedirect(route('account'));
+    $this->get(route('login.google.callback'))->assertRedirect(route('account'));
 
     expect($user->refresh()->google_id)->toBe('g-123')
-        ->and($user->marketing_consent_at)->not->toBeNull()
-        ->and(Subscriber::query()->where('user_id', $user->id)->exists())->toBeTrue();
+        ->and($user->marketing_consent_at)->toBeNull()
+        ->and(Subscriber::query()->sole()->status)->toBe(SubscriberStatus::Unsubscribed);
     $this->assertAuthenticatedAs($user);
 });
 
@@ -380,5 +416,7 @@ it('never logs an admin in via Google', function (): void {
     $this->get(route('login.google.callback'))->assertRedirect(route('login'))->assertSessionHas('login_error');
 
     $this->assertGuest();
-    expect($admin->refresh()->google_id)->toBeNull();
+    expect($admin->refresh()->google_id)->toBeNull()
+        ->and($admin->marketing_consent_at)->toBeNull()
+        ->and(Subscriber::query()->count())->toBe(0);
 });

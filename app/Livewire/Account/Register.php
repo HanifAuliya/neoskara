@@ -21,9 +21,6 @@ class Register extends Component
 
     public string $password_confirmation = '';
 
-    /** Persetujuan email promo: wajib tidak dicentang secara bawaan (UU PDP). */
-    public bool $marketingConsent = false;
-
     public function register(RegisterCustomer $registerCustomer): void
     {
         $this->email = Str::lower(trim($this->email));
@@ -32,7 +29,6 @@ class Register extends Component
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
-            'marketingConsent' => ['boolean'],
         ], attributes: [
             'name' => __('store.auth.name'),
             'email' => __('store.auth.email'),
@@ -41,7 +37,6 @@ class Register extends Component
 
         $registerCustomer->handle(
             ['name' => $this->name, 'email' => $this->email, 'password' => $this->password],
-            $this->marketingConsent,
             (string) request()->ip(),
         );
 

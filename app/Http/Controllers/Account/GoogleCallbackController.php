@@ -21,8 +21,6 @@ final class GoogleCallbackController extends Controller
     {
         abort_unless(LoginWithGoogle::isConfigured(), 404);
 
-        $consent = (bool) $request->session()->pull(GoogleRedirectController::CONSENT_SESSION_KEY, false);
-
         try {
             // Tanpa stateless(): Socialite mencocokkan parameter state dengan sesi (cegah CSRF login).
             $googleUser = Socialite::driver('google')->user();
@@ -33,7 +31,7 @@ final class GoogleCallbackController extends Controller
         }
 
         try {
-            $loginWithGoogle->handle($googleUser, $consent, (string) $request->ip());
+            $loginWithGoogle->handle($googleUser, (string) $request->ip());
         } catch (ValidationException $e) {
             return $this->failed((string) collect($e->errors())->flatten()->first());
         }

@@ -6,23 +6,15 @@ namespace App\Http\Controllers\Account;
 
 use App\Actions\Account\Passwordless\LoginWithGoogle;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
-/**
- * POST (bukan tautan biasa) supaya centang persetujuan promo ikut terkirim dan tidak bisa
- * dipasang lewat tautan dari luar.
- */
+/** POST dengan token CSRF (bukan tautan biasa) supaya alur masuk tidak bisa dipicu dari situs lain. */
 final class GoogleRedirectController extends Controller
 {
-    public const string CONSENT_SESSION_KEY = 'login.google_consent';
-
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(): RedirectResponse
     {
         abort_unless(LoginWithGoogle::isConfigured(), 404);
-
-        $request->session()->put(self::CONSENT_SESSION_KEY, $request->boolean('marketing_consent'));
 
         return Socialite::driver('google')->redirect();
     }
