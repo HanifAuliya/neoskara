@@ -38,7 +38,6 @@ final class SaveAddress
             $address ??= new Address;
             $address->fill($data->toAttributes());
             $address->user_id = $user->id;
-            $address->area_id = $data->areaId;
 
             $others = $existing->reject(fn (Address $other): bool => $other->id === $address->id);
             $hasOtherDefault = $others->contains(fn (Address $other): bool => $other->is_default);

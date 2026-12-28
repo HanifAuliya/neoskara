@@ -7,7 +7,6 @@ namespace App\Livewire\Account;
 use App\Actions\Account\Addresses\DeleteAddress;
 use App\Actions\Account\Addresses\SaveAddress;
 use App\Actions\Account\Addresses\SetDefaultAddress;
-use App\Livewire\Concerns\PicksShippingArea;
 use App\Livewire\Forms\AddressForm;
 use App\Models\Address;
 use App\Models\User;
@@ -18,8 +17,6 @@ use Livewire\Component;
 /** Halaman "Alamat tersimpan" (/akun/alamat). Setiap id dari browser dicari di alamat milik akun ini + Policy. */
 class Addresses extends Component
 {
-    use PicksShippingArea;
-
     public AddressForm $form;
 
     #[Locked]
@@ -66,7 +63,6 @@ class Addresses extends Component
             $this->authorize('update', $address);
         }
 
-        $this->resolveChosenArea($address);
         $this->form->validate();
         $save->handle($this->user(), $address, $this->form->data(), $this->form->is_default);
 
@@ -118,7 +114,6 @@ class Addresses extends Component
         $this->form->reset();
         $this->form->resetValidation();
         $this->resetValidation();
-        $this->resetAreaPicker();
         $this->editingId = null;
         $this->showForm = false;
         $this->notice = null;

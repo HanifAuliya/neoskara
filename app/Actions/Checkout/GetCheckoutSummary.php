@@ -24,11 +24,12 @@ final readonly class GetCheckoutSummary
         }
 
         try {
-            $rates = $this->shippingRates->handle(ShippingDestination::fromAddress($address), $contents->weight(), $contents->subtotal());
+            $quote = $this->shippingRates->handle(ShippingDestination::fromAddress($address), $contents->weight(), $contents->subtotal());
         } catch (ShippingUnavailable) {
             return new CheckoutSummary($contents, [], null, __('store.checkout.shipping_unavailable'));
         }
 
+        $rates = $quote->rates;
         if ($rates === []) {
             return new CheckoutSummary($contents, [], null, __('store.checkout.no_rates'));
         }
@@ -40,6 +41,6 @@ final readonly class GetCheckoutSummary
             }
         }
 
-        return new CheckoutSummary($contents, $rates, $selected, null);
+        return new CheckoutSummary($contents, $rates, $selected, null, $quote->destinationLabel);
     }
 }

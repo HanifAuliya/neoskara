@@ -97,7 +97,10 @@
                             @endforeach
                         </div>
                     </fieldset>
-                    <p class="mt-4 text-sm text-ink-subtle">{{ __('store.checkout.weight_note', ['weight' => number_format(max(1, $contents->weight()) / 1000, 2, ',', '.')]) }}</p>
+                    @if ($summary->destinationLabel)
+                        <p class="mt-4 text-sm" data-shipping-destination>{{ __('store.checkout.destination', ['destination' => $summary->destinationLabel]) }}</p>
+                    @endif
+                    <p class="mt-2 text-sm text-ink-subtle">{{ __('store.checkout.weight_note', ['weight' => number_format(max(1, $contents->weight()) / 1000, 2, ',', '.')]) }}</p>
                 @endif
             </section>
 

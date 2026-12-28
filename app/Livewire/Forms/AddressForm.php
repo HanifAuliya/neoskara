@@ -7,6 +7,8 @@ namespace App\Livewire\Forms;
 use App\Actions\Account\Addresses\AddressData;
 use App\Models\Address;
 use App\Rules\IndonesianPhone;
+use App\Support\Provinces;
+use Illuminate\Validation\Rule;
 use Livewire\Form;
 
 class AddressForm extends Form
@@ -27,13 +29,6 @@ class AddressForm extends Form
 
     public string $street = '';
 
-    /** Diisi server dari wilayah yang dipilih (PicksShippingArea), bukan diketik. */
-    public string $area_id = '';
-
-    public string $area_query = '';
-
-    public string $area_label = '';
-
     public bool $is_default = false;
 
     /**
@@ -45,13 +40,13 @@ class AddressForm extends Form
             'label' => ['required', 'string', 'max:40'],
             'recipient_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:20', new IndonesianPhone],
-            'province' => ['required', 'string', 'max:80'],
+            'province' => ['required', 'string', Rule::in(Provinces::ALL)],
             'city' => ['required', 'string', 'max:80'],
-            'district' => ['required', 'string', 'max:80'],
+            // Opsional: ongkir dihitung dari kode pos. Tetap berguna untuk kurir kalau diisi.
+            'district' => ['nullable', 'string', 'max:80'],
             'postal_code' => ['required', 'string', 'regex:/^[1-9]\d{4}$/'],
             'street' => ['required', 'string', 'min:10', 'max:500'],
             'is_default' => ['boolean'],
-            'area_id' => ['required', 'string', 'max:100'],
         ];
     }
 
@@ -62,7 +57,7 @@ class AddressForm extends Form
     {
         return [
             'postal_code.regex' => __('store.address.postal_invalid'),
-            'area_id.required' => __('store.address.area_required'),
+            'province.in' => __('store.address.province_invalid'),
         ];
     }
 
@@ -72,7 +67,7 @@ class AddressForm extends Form
     public function validationAttributes(): array
     {
         $attributes = [];
-        foreach (['label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street', 'area_id'] as $field) {
+        foreach (['label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street'] as $field) {
             $attributes[$field] = __('store.address.'.$field);
         }
 
@@ -90,14 +85,12 @@ class AddressForm extends Form
         $this->postal_code = $address->postal_code;
         $this->street = $address->street;
         $this->is_default = $address->is_default;
-        $this->area_id = (string) $address->area_id;
-        $this->area_label = $address->area_id === null ? '' : "{$address->district}, {$address->city}, {$address->province} {$address->postal_code}";
     }
 
     public function data(): AddressData
     {
         return AddressData::fromArray($this->only([
-            'label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street', 'area_id',
+            'label', 'recipient_name', 'phone', 'province', 'city', 'district', 'postal_code', 'street',
         ]));
     }
 }

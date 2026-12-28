@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shipping\Fake;
 
-use App\Shipping\ShippingArea;
 use App\Shipping\ShippingDestination;
 use App\Shipping\ShippingProvider;
+use App\Shipping\ShippingQuote;
 use App\Shipping\ShippingRate;
 use App\Shipping\ShippingUnavailable;
 
 /**
- * Tarif tiruan untuk lokal dan test, dipakai sampai penyedia ongkir dipilih. Angkanya tetap
+ * Tarif tiruan untuk lokal dan test (sebelum BITESHIP_API_KEY diisi). Angkanya tetap
  * (per kg dibulatkan ke atas, lebih murah di Kalimantan Selatan) supaya test bisa menghitung hasil.
  * Tidak pernah dipakai di production (lihat AppServiceProvider).
  */
@@ -26,12 +26,12 @@ final class FakeShippingProvider implements ShippingProvider
         'anteraja' => ['name' => 'AnterAja', 'services' => [['reg', 'Regular', 12000, '2-4 hari']]],
     ];
 
-    /** @var list<array{0: string, 1: string, 2: string, 3: string, 4: string}> id, provinsi, kota/kab., kecamatan, kode pos */
-    public const array AREAS = [
-        ['FAKE-71311', 'Kalimantan Selatan', 'Hulu Sungai Tengah', 'Barabai', '71311'],
-        ['FAKE-70111', 'Kalimantan Selatan', 'Banjarmasin', 'Banjarmasin Tengah', '70111'],
-        ['FAKE-12810', 'DKI Jakarta', 'Jakarta Selatan', 'Tebet', '12810'],
-        ['FAKE-12250', 'DKI Jakarta', 'Jakarta Selatan', 'Pesanggrahan', '12250'],
+    /** @var array<int, string> kode pos → nama tujuan, meniru `destination` di jawaban Biteship (PHP menyimpan kunci angka sebagai int) */
+    public const array DESTINATIONS = [
+        '71311' => 'Barabai, Hulu Sungai Tengah, Kalimantan Selatan 71311',
+        '71352' => 'Pandawan, Hulu Sungai Tengah, Kalimantan Selatan 71352',
+        '70111' => 'Banjarmasin Tengah, Banjarmasin, Kalimantan Selatan 70111',
+        '12810' => 'Tebet, Jakarta Selatan, DKI Jakarta 12810',
     ];
 
     // Kode pos Kalimantan Selatan diawali 70–72.
@@ -50,24 +50,7 @@ final class FakeShippingProvider implements ShippingProvider
         $this->failing = $failing;
     }
 
-    public function searchAreas(string $query): array
-    {
-        if ($this->failing) {
-            throw new ShippingUnavailable('Fake shipping provider set to fail.');
-        }
-
-        $needle = mb_strtolower(trim($query));
-        $areas = [];
-        foreach (self::AREAS as [$id, $province, $city, $district, $postal]) {
-            if (str_contains(mb_strtolower("{$district} {$city} {$province} {$postal}"), $needle)) {
-                $areas[] = new ShippingArea($id, $province, $city, $district, $postal);
-            }
-        }
-
-        return $areas;
-    }
-
-    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): array
+    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): ShippingQuote
     {
         if ($this->failing) {
             throw new ShippingUnavailable('Fake shipping provider set to fail.');
@@ -87,7 +70,7 @@ final class FakeShippingProvider implements ShippingProvider
             }
         }
 
-        return $rates;
+        return new ShippingQuote($rates, self::DESTINATIONS[(int) $destination->postalCode] ?? null);
     }
 
     public static function price(int $perKg, int $kilograms, bool $local): int

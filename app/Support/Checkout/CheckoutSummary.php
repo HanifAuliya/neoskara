@@ -18,6 +18,8 @@ final readonly class CheckoutSummary
         public array $rates,
         public ?ShippingRate $selectedRate,
         public ?string $shippingError,
+        // Tujuan menurut penyedia ongkir, supaya pembeli bisa melihat kalau kode posnya salah.
+        public ?string $destinationLabel = null,
     ) {}
 
     public function subtotal(): int

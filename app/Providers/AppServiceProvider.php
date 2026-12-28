@@ -39,7 +39,6 @@ class AppServiceProvider extends ServiceProvider
                 $driver === 'biteship' => new BiteshipShippingProvider(
                     apiKey: (string) config('services.biteship.api_key'),
                     baseUrl: (string) config('services.biteship.base_url'),
-                    originAreaId: filled(config('shipping.origin.area_id')) ? (string) config('shipping.origin.area_id') : null,
                     originPostalCode: (string) config('shipping.origin.postal_code'),
                 ),
                 default => new UnavailableShippingProvider("Penyedia ongkir [{$driver}] belum dibuat."),

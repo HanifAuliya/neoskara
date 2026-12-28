@@ -10,11 +10,9 @@ return [
      */
     'driver' => env('SHIPPING_DRIVER', 'fake'),
 
-    // Asal pengiriman: Barabai, Hulu Sungai Tengah, Kalimantan Selatan. Area ID dicari dengan
-    // `php artisan neoskara:shipping-areas Barabai`.
+    // Asal pengiriman: Barabai, Hulu Sungai Tengah, Kalimantan Selatan.
     'origin' => [
         'postal_code' => env('SHIPPING_ORIGIN_POSTAL_CODE', '71311'),
-        'area_id' => env('SHIPPING_ORIGIN_AREA_ID'),
     ],
 
     // Kurir yang ditawarkan di checkout, dipisah koma.
@@ -25,9 +23,6 @@ return [
 
     // Tarif disimpan sebentar supaya membuka ulang checkout tidak menghabiskan kuota API.
     'cache_minutes' => (int) env('SHIPPING_CACHE_MINUTES', 30),
-
-    // Pencarian wilayah di form alamat per IP per menit (memakai kuota Maps API).
-    'area_search_per_minute' => (int) env('SHIPPING_AREA_SEARCH_PER_MINUTE', 30),
 
     // Batas wajar ongkir satu pesanan; angka di luar ini dianggap jawaban API yang salah.
     'max_price' => (int) env('SHIPPING_MAX_PRICE', 2_000_000),

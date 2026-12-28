@@ -169,7 +169,6 @@ final readonly class PlaceOrder
             'district' => $address->district,
             'postal_code' => $address->postal_code,
             'street' => $address->street,
-            'area_id' => $address->area_id,
         ];
         $order->shipping_provider = $this->shippingRates->providerName();
         $order->courier_code = $rate->courierCode;

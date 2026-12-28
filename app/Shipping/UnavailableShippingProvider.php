@@ -14,12 +14,7 @@ final readonly class UnavailableShippingProvider implements ShippingProvider
         return 'unavailable';
     }
 
-    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): array
-    {
-        throw new ShippingUnavailable($this->reason);
-    }
-
-    public function searchAreas(string $query): array
+    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): ShippingQuote
     {
         throw new ShippingUnavailable($this->reason);
     }

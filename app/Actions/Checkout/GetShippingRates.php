@@ -6,6 +6,7 @@ namespace App\Actions\Checkout;
 
 use App\Shipping\ShippingDestination;
 use App\Shipping\ShippingProvider;
+use App\Shipping\ShippingQuote;
 use App\Shipping\ShippingRate;
 use App\Shipping\ShippingUnavailable;
 use Illuminate\Support\Facades\Cache;
@@ -21,32 +22,32 @@ final readonly class GetShippingRates
     public function __construct(private ShippingProvider $provider) {}
 
     /**
-     * @return list<ShippingRate> urut dari termurah
+     * @return ShippingQuote layanan urut dari termurah
      *
      * @throws ShippingUnavailable
      */
-    public function handle(ShippingDestination $destination, int $weightGrams, int $itemValue = 0): array
+    public function handle(ShippingDestination $destination, int $weightGrams, int $itemValue = 0): ShippingQuote
     {
         $couriers = $this->couriers();
         $weightGrams = max(1, $weightGrams);
         // Nilai barang tidak masuk kunci cache: tanpa asuransi/COD tarifnya tidak bergantung pada nilai.
         $key = 'shipping-rates:'.hash('sha256', implode('|', [
             $this->provider->name(),
-            (string) config('shipping.origin.area_id'),
             (string) config('shipping.origin.postal_code'),
             $destination->fingerprint(),
             $weightGrams,
             implode(',', $couriers),
         ]));
 
-        /** @var list<array{courier_code: string, courier_name: string, service_code: string, service_name: string, price: int, etd: string|null}>|null $cached */
+        /** @var array{rates: list<array{courier_code: string, courier_name: string, service_code: string, service_name: string, price: int, etd: string|null}>, destination: string|null}|null $cached */
         $cached = Cache::get($key);
         if (is_array($cached)) {
-            return array_map(ShippingRate::fromArray(...), $cached);
+            return new ShippingQuote(array_map(ShippingRate::fromArray(...), $cached['rates']), $cached['destination']);
         }
 
         try {
-            $rates = $this->clean($this->provider->rates($destination, $weightGrams, $couriers, $itemValue), $couriers);
+            $answer = $this->provider->rates($destination, $weightGrams, $couriers, $itemValue);
+            $quote = new ShippingQuote($this->clean($answer->rates, $couriers), $answer->destinationLabel);
         } catch (ShippingUnavailable $exception) {
             Log::warning('Ongkir tidak tersedia', ['provider' => $this->provider->name(), 'message' => $exception->getMessage()]);
 
@@ -54,17 +55,20 @@ final readonly class GetShippingRates
         }
 
         // Jawaban kosong tidak disimpan: bisa jadi gangguan sesaat di penyedia.
-        if ($rates !== []) {
-            Cache::put($key, array_map(fn (ShippingRate $rate): array => $rate->toArray(), $rates), now()->addMinutes(max(1, (int) config('shipping.cache_minutes'))));
+        if ($quote->rates !== []) {
+            Cache::put($key, [
+                'rates' => array_map(fn (ShippingRate $rate): array => $rate->toArray(), $quote->rates),
+                'destination' => $quote->destinationLabel,
+            ], now()->addMinutes(max(1, (int) config('shipping.cache_minutes'))));
         }
 
-        return $rates;
+        return $quote;
     }
 
     /** @throws ShippingUnavailable */
     public function find(ShippingDestination $destination, int $weightGrams, int $itemValue, string $key): ?ShippingRate
     {
-        foreach ($this->handle($destination, $weightGrams, $itemValue) as $rate) {
+        foreach ($this->handle($destination, $weightGrams, $itemValue)->rates as $rate) {
             if ($rate->key() === $key) {
                 return $rate;
             }

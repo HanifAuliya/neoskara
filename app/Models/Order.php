@@ -27,7 +27,7 @@ use LogicException;
  * @property int $discount_amount
  * @property int $total_amount
  * @property int $weight_grams
- * @property array{label: string, recipient_name: string, phone: string, province: string, city: string, district: string, postal_code: string, street: string, area_id: string|null} $shipping_address
+ * @property array{label: string, recipient_name: string, phone: string, province: string, city: string, district: string, postal_code: string, street: string} $shipping_address
  * @property string $shipping_provider
  * @property string $courier_code
  * @property string $courier_name

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shipping\Biteship;
 
-use App\Shipping\ShippingArea;
 use App\Shipping\ShippingDestination;
 use App\Shipping\ShippingProvider;
+use App\Shipping\ShippingQuote;
 use App\Shipping\ShippingRate;
 use App\Shipping\ShippingUnavailable;
 use Illuminate\Http\Client\ConnectionException;
@@ -15,9 +15,9 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Ongkir lewat Biteship (https://biteship.com/en/docs/api/rates/retrieve).
- * Mode area ID (akurasi tinggi) kalau asal dan tujuan sama-sama punya area ID dari Maps API,
- * selain itu mode kode pos. API key hanya dari .env (`BITESHIP_API_KEY`), tidak pernah ke browser.
+ * Ongkir lewat Biteship (https://biteship.com/en/docs/api/rates/retrieve), mode kode pos: pembeli
+ * hanya mengetik kode pos, dan nama tujuan menurut Biteship ditampilkan supaya kode pos yang salah
+ * ketahuan. API key hanya dari .env (`BITESHIP_API_KEY`), tidak pernah ke browser.
  */
 final readonly class BiteshipShippingProvider implements ShippingProvider
 {
@@ -27,7 +27,6 @@ final readonly class BiteshipShippingProvider implements ShippingProvider
     public function __construct(
         private string $apiKey,
         private string $baseUrl,
-        private ?string $originAreaId,
         private string $originPostalCode,
         private int $timeoutSeconds = 8,
     ) {}
@@ -37,9 +36,11 @@ final readonly class BiteshipShippingProvider implements ShippingProvider
         return 'biteship';
     }
 
-    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): array
+    public function rates(ShippingDestination $destination, int $weightGrams, array $couriers, int $itemValue): ShippingQuote
     {
         $body = [
+            'origin_postal_code' => (int) $this->originPostalCode,
+            'destination_postal_code' => (int) $destination->postalCode,
             'couriers' => implode(',', $couriers),
             'items' => [[
                 'name' => 'Pakaian Neoskara',
@@ -50,21 +51,13 @@ final readonly class BiteshipShippingProvider implements ShippingProvider
             ]],
         ];
 
-        if ($this->originAreaId !== null && $this->originAreaId !== '' && $destination->areaId !== null && $destination->areaId !== '') {
-            $body['origin_area_id'] = $this->originAreaId;
-            $body['destination_area_id'] = $destination->areaId;
-        } else {
-            $body['origin_postal_code'] = (int) $this->originPostalCode;
-            $body['destination_postal_code'] = (int) $destination->postalCode;
-        }
-
         $response = $this->send(fn (PendingRequest $request): Response => $request->post('/v1/rates/couriers', $body));
         $json = $response->json();
 
         if (! $response->successful() || ! is_array($json) || ($json['success'] ?? false) !== true) {
             $code = is_array($json) ? (int) ($json['code'] ?? 0) : 0;
             if (in_array($code, self::NO_RATE_CODES, true)) {
-                return [];
+                return new ShippingQuote([]);
             }
 
             throw new ShippingUnavailable("Biteship rates gagal (HTTP {$response->status()}, kode {$code}).");
@@ -78,38 +71,24 @@ final readonly class BiteshipShippingProvider implements ShippingProvider
             }
         }
 
-        return $rates;
+        return new ShippingQuote($rates, $this->destinationLabel($json['destination'] ?? null));
     }
 
-    public function searchAreas(string $query): array
+    private function destinationLabel(mixed $destination): ?string
     {
-        $response = $this->send(fn (PendingRequest $request): Response => $request->get('/v1/maps/areas', [
-            'countries' => 'ID',
-            'input' => $query,
-            'type' => 'single',
-        ]));
-        $json = $response->json();
-
-        if (! $response->successful() || ! is_array($json) || ($json['success'] ?? false) !== true) {
-            throw new ShippingUnavailable("Biteship maps gagal (HTTP {$response->status()}).");
+        if (! is_array($destination)) {
+            return null;
         }
 
-        $areas = [];
-        foreach ((array) ($json['areas'] ?? []) as $entry) {
-            if (! is_array($entry) || ! is_string($entry['id'] ?? null) || $entry['id'] === '') {
-                continue;
-            }
-            $postal = (string) ($entry['postal_code'] ?? '');
-            $areas[] = new ShippingArea(
-                id: $entry['id'],
-                province: (string) ($entry['administrative_division_level_1_name'] ?? ''),
-                city: (string) ($entry['administrative_division_level_2_name'] ?? ''),
-                district: (string) ($entry['administrative_division_level_3_name'] ?? ''),
-                postalCode: preg_match('/^\d{5}$/', $postal) === 1 ? $postal : '',
-            );
+        $parts = array_values(array_filter(array_map(
+            fn (string $key): string => trim((string) ($destination[$key] ?? '')),
+            ['administrative_division_level_3_name', 'administrative_division_level_2_name', 'administrative_division_level_1_name'],
+        )));
+        if ($parts === []) {
+            return null;
         }
 
-        return $areas;
+        return trim(implode(', ', $parts).' '.trim((string) ($destination['postal_code'] ?? '')));
     }
 
     /** @param  array<mixed>  $entry */

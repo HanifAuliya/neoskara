@@ -100,6 +100,7 @@ it('shows server-side rates, picks the cheapest, and totals subtotal plus shippi
         ->assertOk()
         ->assertSet('rateKey', 'pos:kilat')
         ->assertSee('JNE')
+        ->assertSee('Tujuan: Barabai, Hulu Sungai Tengah, Kalimantan Selatan 71311', false)
         ->assertSee('Rp300.000')
         ->assertSee(Rupiah::format(300000 + $cheapest))
         ->assertSet('shownTotal', 300000 + $cheapest)
@@ -275,11 +276,13 @@ it('drops rates from couriers that are not offered and caches the answer', funct
     config(['shipping.couriers' => ['jne']]);
     $destination = new ShippingDestination('71311', 'Barabai', 'HST', 'Kalsel');
 
-    $rates = app(GetShippingRates::class)->handle($destination, 500);
-    expect(array_map(fn ($rate) => $rate->courierCode, $rates))->each->toBe('jne');
+    $quote = app(GetShippingRates::class)->handle($destination, 500);
+    expect(array_map(fn ($rate) => $rate->courierCode, $quote->rates))->each->toBe('jne');
 
     app(ShippingProvider::class)->fail();
-    expect(app(GetShippingRates::class)->handle($destination, 500))->toHaveCount(count($rates));
+    $cached = app(GetShippingRates::class)->handle($destination, 500);
+    expect($cached->rates)->toHaveCount(count($quote->rates))
+        ->and($cached->destinationLabel)->toBe($quote->destinationLabel);
 });
 
 it('limits how many unpaid orders one account can hold', function (): void {
@@ -371,9 +374,10 @@ it('saves a new address from checkout and uses it', function (): void {
         ->set('form.label', 'Kantor')
         ->set('form.recipient_name', 'Budi')
         ->set('form.phone', '081298765432')
-        ->set('form.area_query', 'Tebet')
-        ->call('chooseArea', 'FAKE-12810')
         ->set('form.street', 'Jl. Tebet Raya No. 5')
+        ->set('form.city', 'Jakarta Selatan')
+        ->set('form.province', 'DKI Jakarta')
+        ->set('form.postal_code', '12810')
         ->call('saveAddress')
         ->assertHasNoErrors()
         ->assertSet('showAddressForm', false)
