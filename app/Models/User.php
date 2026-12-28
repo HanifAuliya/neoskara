@@ -11,7 +11,9 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -31,6 +33,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $marketing_consent_ip
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Collection<int, Address> $addresses
+ * @property-read Cart|null $cart
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token', 'marketing_consent_ip'])]
@@ -41,13 +45,26 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isAdmin(): bool
     {
-        return $this->is_admin;
+        // Akun yang baru dibuat belum membawa nilai bawaan kolom dari database (null = bukan admin).
+        return $this->getAttribute('is_admin') === true;
     }
 
     /** @return HasOne<Subscriber, $this> */
     public function subscriber(): HasOne
     {
         return $this->hasOne(Subscriber::class);
+    }
+
+    /** @return HasMany<Address, $this> */
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class);
+    }
+
+    /** @return HasOne<Cart, $this> */
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
     }
 
     /** @param  Builder<User>  $query */

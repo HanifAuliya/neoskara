@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Pengaturan situs (tema, teks) dengan draf & versi terbit, seperti halaman.
+ * Pengaturan situs (tema, teks, aturan toko) dengan draf & versi terbit, seperti halaman.
  *
  * @property int $id
  * @property string $key
@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  */
 class SiteSetting extends Model
 {
-    public const array KEYS = ['theme', 'texts'];
+    public const array KEYS = ['theme', 'texts', 'store'];
 
     protected $fillable = ['key', 'draft', 'published', 'published_at'];
 

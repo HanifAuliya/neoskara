@@ -6,11 +6,12 @@ namespace App\Actions\Admin\Site;
 
 use App\Models\SiteSetting;
 use App\Support\SiteTexts;
+use App\Support\StoreSettings;
 use App\Support\Theme;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/** Simpan draf tema atau teks situs. Nilai dirapikan lagi di sini, jadi isi asing tidak ikut tersimpan. */
+/** Simpan draf tema, teks, atau aturan toko. Nilai dirapikan lagi di sini, jadi isi asing tidak ikut tersimpan. */
 final class UpdateSiteSettingDraft
 {
     /**
@@ -21,6 +22,7 @@ final class UpdateSiteSettingDraft
         $normalized = match ($key) {
             'theme' => Theme::normalize($value),
             'texts' => SiteTexts::normalize($value),
+            'store' => StoreSettings::normalize($value),
             default => throw new InvalidArgumentException("Pengaturan tidak dikenal: {$key}"),
         };
 

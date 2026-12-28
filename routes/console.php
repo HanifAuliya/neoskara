@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Schedule;
  * `* * * * * php artisan schedule:run` menjalankan semua di bawah ini tiap menit:
  * 1. memulai kampanye email yang jadwalnya sudah tiba,
  * 2. menjalankan worker antrean sampai antrean kosong (maks. 50 detik, supaya selesai sebelum menit berikutnya).
- * Sekali sehari: membersihkan antrean gagal lama dan data kunjungan analitik yang melewati masa simpan.
+ * Sekali sehari: membersihkan antrean gagal lama, data kunjungan analitik yang melewati masa simpan,
+ * dan keranjang tamu yang kedaluwarsa.
  */
 Schedule::command('neoskara:send-scheduled-campaigns')
     ->everyMinute()
@@ -22,3 +23,5 @@ Schedule::command('queue:work database --stop-when-empty --max-time=50 --tries=3
 Schedule::command('queue:prune-failed --hours=720')->daily();
 
 Schedule::command('neoskara:prune-page-views')->dailyAt('03:15')->withoutOverlapping(30);
+
+Schedule::command('neoskara:prune-carts')->dailyAt('03:30')->withoutOverlapping(30);

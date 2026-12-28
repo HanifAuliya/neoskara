@@ -22,6 +22,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $compare_at_price
  * @property int $stock
  * @property int $weight_grams
+ * @property-read Product|null $product
+ * @property-read Color $color
+ * @property-read Size $size
  */
 class ProductVariant extends Model
 {
@@ -59,6 +62,15 @@ class ProductVariant extends Model
     public function isInStock(): bool
     {
         return $this->stock > 0;
+    }
+
+    /**
+     * Varian boleh masuk keranjang: tidak terhapus dan produknya tampil di toko.
+     * Stok dicek terpisah (lihat CartLimits). Butuh relasi `product` dimuat.
+     */
+    public function isPurchasable(): bool
+    {
+        return ! $this->trashed() && $this->product !== null && $this->product->isAvailable();
     }
 
     protected function casts(): array

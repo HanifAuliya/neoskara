@@ -42,6 +42,14 @@ final class SiteSettings
     }
 
     /**
+     * @return array{max_per_item?: int}
+     */
+    public function store(): array
+    {
+        return StoreSettings::normalize($this->value('store'));
+    }
+
+    /**
      * @return array<array-key, mixed>
      */
     private function value(string $key): array

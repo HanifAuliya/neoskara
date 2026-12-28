@@ -103,6 +103,15 @@ class Product extends Model
             ->where('published_at', '<=', now());
     }
 
+    /** Sama dengan scope active(), untuk model yang sudah dimuat. */
+    public function isAvailable(): bool
+    {
+        return $this->is_active
+            && ! $this->trashed()
+            && $this->published_at !== null
+            && $this->published_at->lessThanOrEqualTo(now());
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
