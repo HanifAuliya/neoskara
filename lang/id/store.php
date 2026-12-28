@@ -342,7 +342,7 @@ return [
     'address' => [
         'area' => 'Kecamatan / kota',
         'area_placeholder' => 'Ketik kecamatan, kota, atau kode pos',
-        'area_help' => 'Contoh: Barabai, Tebet, atau 71311. Pilih dari daftar supaya ongkirnya tepat.',
+        'area_help' => 'Ketik minimal 3 huruf, lalu pilih dari daftar. Contoh: Barabai, Tebet, atau 71311.',
         'area_searching' => 'Mencari…',
         'area_none' => 'Wilayah tidak ditemukan. Coba ketik nama kecamatan atau kode pos.',
         'area_unavailable' => 'Pencarian wilayah sedang tidak bisa dipakai. Coba lagi sebentar lagi.',
