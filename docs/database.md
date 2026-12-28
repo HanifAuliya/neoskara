@@ -80,7 +80,7 @@ Unique (`product_id`, `color_id`, `size_id`). `stock` unsigned, jadi database ik
 Halaman yang disusun dari blok (editor visual CMS): `kind` string(20) (`page`, `header`, `footer`), `slug` string(80) unique (`beranda`, `_header`, `_footer`, atau slug halaman tambahan), `title` string(120), `meta_description` string(300) nullable, `draft` JSON (daftar blok yang sedang diedit), `published` JSON nullable (versi yang dilihat pengunjung; null = belum pernah terbit), `published_at`. Bentuk blok: `{id, type, anchor, visible, settings, content}`; isian per jenis di `App\Support\BlockSchema`, preset tata letak di `App\Support\BlockLayout`. Menggantikan `home_blocks` (dipindah oleh migration `create_pages_table`).
 
 ### `site_settings`
-Pengaturan situs dari CMS: `key` string(40) unique (`theme`, `texts`), `draft` JSON, `published` JSON nullable, `published_at`. `theme` = warna hex, font, sudut, gaya tombol (`App\Support\Theme`); `texts` = teks toko yang diganti (`App\Support\SiteTexts`). Diisi tema bawaan Neoskara oleh migration.
+Pengaturan situs dari CMS: `key` string(40) unique (`theme`, `texts`, `store`), `draft` JSON, `published` JSON nullable, `published_at`. `theme` = warna hex, font, sudut, gaya tombol (`App\Support\Theme`); `texts` = teks toko yang diganti (`App\Support\SiteTexts`); `store` = aturan toko, saat ini `max_per_item` (batas jumlah per varian di keranjang, `App\Support\StoreSettings`; baris dibuat otomatis saat pertama dipakai). Diisi tema bawaan Neoskara oleh migration.
 
 ## Pengguna
 
@@ -110,17 +110,20 @@ Menghapus akun ikut menghapus baris subscriber-nya (dan `campaign_recipients`-ny
 ### `campaign_recipients` (Tahap 3b)
 `email_campaign_id` (cascade), `subscriber_id` (cascade), `status` (`RecipientStatus`: `pending`, `sending`, `sent`, `failed`, `skipped`), `sent_at`, `error` string(255) nullable. **Unique (`email_campaign_id`, `subscriber_id`)**: satu orang satu baris per kampanye walau job diulang; baris diklaim `pending → sending` dengan UPDATE bersyarat sebelum email dikirim, jadi tidak pernah dikirim dua kali.
 
-### `addresses`
-`user_id`, `label`, `recipient_name`, `phone`, `province`, `city`, `district`, `postal_code`, `street`, `area_id` (ID wilayah dari API ongkir), `is_default`.
+### `addresses` (Tahap 4)
+`user_id` (cascade), `label` string(40), `recipient_name` string(120), `phone` string(20) (disimpan `08…`), `province`/`city`/`district` string(80) **teks bebas** dulu, `postal_code` string(5), `street` string(500), `area_id` string(64) nullable (ID wilayah dari API ongkir, diisi Tahap 5), `is_default` boolean. Index (`user_id`, `is_default`). `user_id`, `area_id`, `is_default` tidak fillable (diatur Action). Maks. 10 alamat per akun, selalu tepat satu alamat utama.
 
 ## Keranjang
 
-### `carts`
-`user_id` nullable, `session_token` string unique nullable (untuk tamu), `expires_at`. Saat tamu login, keranjang tamu digabung ke keranjang user.
+### `carts` (Tahap 4)
+`user_id` nullable **unique** (satu keranjang per akun, cascade), `session_token` char(64) unique nullable (untuk tamu: **sha256** dari token acak 40 karakter di cookie `neoskara_cart`; token mentah tidak disimpan), `expires_at` nullable berindeks (keranjang tamu: 30 hari, diperpanjang setiap diubah; keranjang akun: null). Saat tamu login, keranjang tamu digabung ke keranjang user lalu dihapus. Keranjang tamu kedaluwarsa dihapus `neoskara:prune-carts`.
 
-### `cart_items`
-`cart_id` (cascade), `product_variant_id`, `quantity` unsignedSmallInteger. Unique (`cart_id`, `product_variant_id`).
-Keranjang **tidak** menyimpan harga; harga selalu dibaca ulang dari varian.
+### `cart_items` (Tahap 4)
+`cart_id` (cascade), `product_variant_id` (cascade), `quantity` unsignedSmallInteger. Unique (`cart_id`, `product_variant_id`).
+Keranjang **tidak** menyimpan harga; harga selalu dibaca ulang dari varian. Stok tidak direservasi di keranjang (baru saat pesanan dibuat, Tahap 5).
+
+### `cart_additions` (Tahap 4, analitik)
+`product_id` (cascade), `product_variant_id` nullable (null on delete), `quantity` unsignedSmallInteger, `added_on` date (WITA), `created_at`. Index (`added_on`, `product_id`). Satu baris per "tambah ke keranjang" yang berhasil, **tanpa data pengunjung**; ikut masa simpan analitik (`neoskara:prune-page-views`).
 
 ## Pesanan
 
@@ -196,7 +199,7 @@ Unique (`order_number`, `transaction_status`, `status_code`) mencegah notifikasi
 categories 1─n products n─n collections
 products 1─n product_variants n─1 colors / sizes
 products 1─n product_images
-users 1─n addresses, carts, orders
+users 1─n addresses, orders; users 1─1 carts
 users 1─1 subscribers 1─n campaign_recipients n─1 email_campaigns
 carts 1─n cart_items n─1 product_variants
 orders 1─n order_items, order_status_histories

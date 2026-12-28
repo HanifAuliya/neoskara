@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v0.7 · 2026-12-28 · Tahap 0–3 dan 3b (akun & email) selesai
+Status: draf v0.8 · 2026-12-28 · Tahap 0–4 (termasuk 3b akun & email, 3e analitik, 4 keranjang & alamat) selesai
 
 ---
 
@@ -147,7 +147,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 3. Admin produk | CRUD produk, varian, stok, foto; editor beranda | Produk & beranda bisa dikelola (selesai 28 Des 2026, lihat bagian 13) |
 | 3b. Akun & email ✅ | Akun pembeli (daftar, masuk, verifikasi, reset, akun saya), daftar email double opt-in, kampanye email dari CMS | Pembeli punya akun, toko bisa kirim promo (selesai 28 Des 2026, lihat bagian 14) |
 | 3e. Dasbor analisis ✅ | Analitik kunjungan buatan sendiri tanpa cookie, dasbor `/admin/analisis`, UTM di email kampanye | Toko tahu halaman/produk/sumber yang ramai (28 Des 2026, lihat bagian 15) |
-| 4. Keranjang & alamat | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout |
+| 4. Keranjang & alamat ✅ | Keranjang (tamu & login), alamat tersimpan, riwayat pesanan di akun (autentikasi sudah di Tahap 3b) | Siap checkout (28 Des 2026, lihat bagian 16) |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
 | 7. Admin pesanan & notifikasi | Kelola pesanan, resi, email status | Operasional toko |
@@ -180,7 +180,7 @@ Keputusan:
 5. Pilihan filter (warna/ukuran) hanya yang dipakai produk aktif di halaman itu.
 6. Kategori induk ikut menampilkan produk sub-kategorinya.
 7. Kolom tambahan di luar rancangan awal: `products.badge`, `collections.banner_alt/banner_focus`, `colors.slug/sort_order`, `product_images.focus`, `size_charts.waist_cm` (lihat `docs/database.md`).
-8. Pilihan warna & ukuran di halaman produk diurus Alpine; tombol keranjang nonaktif ("segera hadir") sampai Tahap 4.
+8. Pilihan warna & ukuran di halaman produk diurus Alpine; tombol keranjang nonaktif ("segera hadir") sampai Tahap 4 (sekarang aktif, lihat bagian 16).
 9. Lazy loading Eloquent dimatikan di luar production (`Model::preventLazyLoading`) supaya N+1 ketahuan di test.
 10. Link #SaveBorneo di navbar/footer masih menunjuk slug `saveborneo`; nanti diambil dari koleksi unggulan lewat CMS.
 
@@ -344,7 +344,7 @@ Supaya email promo tidak masuk spam: aktifkan SPF, DKIM, dan DMARC domain di hPa
 ### Belum dikerjakan / perlu keputusan
 
 - **2FA admin tetap wajib sebelum go-live** (Tahap 3 poin 3); login admin masih password saja.
-- Riwayat pesanan, alamat, dan keranjang di halaman akun (Tahap 4). Ganti email sendiri dari halaman akun belum ada (perlu verifikasi ulang).
+- ~~Riwayat pesanan, alamat, dan keranjang di halaman akun~~ → Tahap 4 (bagian 16); daftar pesanan asli menunggu Tahap 5. Ganti email sendiri dari halaman akun belum ada (perlu verifikasi ulang).
 - Login sosial (Google) dan login tanpa password tidak dibuat.
 - Pelacakan buka/klik email sengaja tidak dibuat (butuh piksel pelacak & persetujuan tambahan); hasil kampanye hanya terkirim/gagal. Kirim ulang ke yang gagal belum ada.
 - Bounce/complaint dari server email belum dibaca otomatis (Hostinger SMTP tidak punya webhook); alamat yang memantul berhentikan manual di Daftar email.
@@ -406,3 +406,48 @@ Buka `/admin/analisis`. Untuk mencoba pencatatan asli: buka toko di jendela priv
 - Halaman yang di-prerender browser (Speculation Rules) lalu benar-benar dibuka tidak tercatat; jumlahnya kecil.
 - Kalimat untuk kebijakan privasi (analitik tanpa cookie & tanpa IP, masa simpan 13 bulan) ditulis di halaman kebijakan privasi Tahap 8; belum dimasukkan ke `SiteTexts` karena belum ada tempat tampil yang pas.
 - Kalau trafik besar (puluhan ribu tampilan/hari), pertimbangkan tabel ringkasan harian yang diisi job terjadwal, supaya dasbor tidak memindai baris mentah.
+
+## 16. Catatan Tahap 4 (keranjang, alamat, riwayat pesanan, 28 Des 2026)
+
+Branch `tahap-4-keranjang`. Livewire dicek: sudah versi 4.x terbaru (4.4.13), tidak ada pembaruan.
+
+### Route
+
+| Route | Halaman |
+|---|---|
+| `GET /keranjang` (`cart`) | Keranjang (tamu boleh): foto, nama, warna, ukuran, harga satuan, stepper jumlah, hapus, subtotal; kosong = ajakan belanja; tombol "Lanjut ke checkout" nonaktif + "Checkout segera hadir" |
+| `GET /akun/alamat` (`account.addresses`) | Alamat tersimpan: tambah, ubah, hapus, jadikan utama (butuh masuk + email terverifikasi) |
+| `GET /akun` | Ditambah: menu Profil/Alamat/Keranjang, **Riwayat pesanan** (kosong: "Belum ada pesanan"), ringkasan jumlah alamat |
+| `GET /produk/{slug}` | Tombol "Tambah ke keranjang" aktif + stepper jumlah + panel "Ditambahkan ke keranjang" (Lihat keranjang / Checkout · Segera hadir / Lanjut belanja) |
+| `GET /admin/pelanggan/{id}` | Ditambah: alamat pelanggan & isi keranjang saat ini (hanya dibaca) |
+| `GET /admin/tampilan/tema` | Tab baru **Toko**: batas jumlah per produk |
+| `GET /admin/analisis` | Tabel baru **Paling sering masuk keranjang** |
+
+Perintah baru: `php artisan neoskara:prune-carts` (jalan otomatis 03.30 WITA lewat `schedule:run`, cron Hostinger yang sama di bagian 14).
+
+### Keputusan
+
+1. **Keranjang tidak menyimpan harga.** Browser hanya mengirim id varian + jumlah (`ProductShow::addToCart`, `CartPage::updateQuantity`); harga, harga coret, stok, dan status produk selalu dibaca ulang dari varian di `App\Actions\Cart\*` dan `GetCartContents`. Subtotal hanya dari baris yang masih bisa dibeli.
+2. **Keranjang tamu = cookie `neoskara_cart`** berisi token acak 40 karakter, dienkripsi `EncryptCookies`, `httponly`, `SameSite=Lax`, `secure` di HTTPS (ikut `SESSION_SECURE_COOKIE`), umur 30 hari (`CART_GUEST_DAYS`) dan diperpanjang setiap keranjang diubah. Database hanya menyimpan **sha256 token**, jadi isi tabel `carts` tidak bisa dipakai membuka keranjang orang lain. Keranjang dibuat baru saat barang pertama masuk (bukan saat halaman dibuka).
+3. **Satu keranjang per akun** (`carts.user_id` unique). Saat masuk atau daftar, listener `MergeGuestCartOnLogin` (event `Login`) menggabung keranjang tamu ke keranjang akun: jumlah varian yang sama dijumlah lalu dibatasi stok & batas per produk, varian yang tidak bisa dibeli lagi dibuang, keranjang tamu dihapus, cookie dihapus. Akun admin tidak ikut digabung. Gagal menggabung tidak menggagalkan login (dilaporkan ke log).
+4. **Validasi di server** (`CartQuantityRules`): varian ada & tidak terhapus, produk aktif + sudah terbit + tidak terhapus, stok > 0 (varian habis ditolak), jumlah 1 sampai `min(stok, batas per produk)` **termasuk yang sudah di keranjang**, maks. 30 produk berbeda per keranjang (`CART_MAX_LINES`). Tambah ke keranjang dikunci per keranjang (`lockForUpdate`) supaya klik ganda tidak melewati batas. Rate limit 30 kali/menit per IP (`CART_ADD_PER_MINUTE`).
+5. **Batas per produk** bawaan 10 (`CART_MAX_PER_ITEM`), bisa diganti admin di CMS > Tema & teks > **Toko** (1–99, draf & terbit seperti tema; disimpan di `site_settings` kunci `store`). Pesan batasnya bisa diubah di tab Teks.
+6. **Stok tidak direservasi di keranjang.** Kalau stok turun di bawah jumlah di keranjang, halaman keranjang langsung menurunkan jumlahnya (`CapCartQuantities`) dan menampilkan pesan; varian yang habis/produk yang dinonaktifkan tetap tampil dengan label Habis/Tidak tersedia supaya pembeli tahu, tapi tidak dihitung di subtotal. Reservasi stok baru di Tahap 5 (PlaceOrder).
+7. **Id dari browser selalu dicari di keranjang/alamat milik pengunjung ini** (anti-IDOR): `UpdateCartItem`/`RemoveCartItem` memfilter `cart_id`, alamat dicari lewat `$user->addresses()` lalu dicek `AddressPolicy`. `editingId` alamat dikunci (`#[Locked]`).
+8. **Badge keranjang di navbar** (ikon tetap diatur dari editor header, centang "Tampilkan ikon keranjang") menampilkan total jumlah barang; Alpine memperbaruinya langsung lewat event Livewire `cart-updated`, tanpa komponen Livewire tambahan di setiap halaman. Di pratinjau CMS tautan & jumlahnya tiruan.
+9. **Panel "Ditambahkan ke keranjang"**: bottom sheet di HP, panel kanan di layar lebar, `role=dialog` dengan fokus terkunci (`x-trap`), tutup dengan Esc/klik latar. `addToCart` memakai `#[Renderless]` dan mengembalikan data panel ke Alpine, jadi halaman produk tidak dirender ulang.
+10. **Alamat**: label, nama penerima, **nomor HP Indonesia** (`App\Rules\IndonesianPhone`: 08xx/628xx/+628xx, 10–13 digit, disimpan `08…`; telepon rumah ditolak karena kurir butuh HP), provinsi, kota/kabupaten, kecamatan, kode pos 5 angka, alamat lengkap (10–500 karakter). Maks. **10 alamat** per akun. **Selalu tepat satu alamat utama**: alamat pertama otomatis utama, menjadikan alamat lain utama melepas yang lama (satu transaksi, baris dikunci), menghapus alamat utama memindahkan status utama ke alamat terbaru. **Provinsi/kota/kecamatan masih teks bebas**; `area_id` disiapkan untuk ID wilayah dari API ongkir di Tahap 5 (saat itu isian diganti pilihan wilayah dari API).
+11. **Riwayat pesanan** di `/akun` (partial `livewire/account/partials/orders.blade.php`) selalu kosong sampai tabel pesanan dibuat di Tahap 5; tempat menyambungkannya ditandai komentar di partial itu. CMS pelanggan juga masih "Riwayat pesanan tampil setelah Tahap 5".
+12. **Hapus akun** ikut menghapus keranjang dan alamat (foreign key cascade).
+13. **Teks toko dari CMS**: judul & teks keranjang (kosong, subtotal, catatan ongkir, tombol checkout & label segera hadir, lanjut belanja, hapus, catatan habis/tidak tersedia), panel "ditambahkan ke keranjang" (judul, tombol), pesan batas per produk / stok kurang / jumlah disesuaikan, tombol "Pilih ukuran dulu", teks riwayat pesanan, dan teks halaman alamat (judul, pengantar, tombol tambah, kosong, batas jumlah, keterangan HP & alamat, label Utama) masuk `SiteTexts`; bawaannya di `lang/id/store.php`. Teks lama `store.product.cart_soon` dan `store.account.orders_soon` dihapus karena sudah tidak dipakai.
+14. **Analitik**: `/keranjang` dicatat seperti halaman lain (path saja). **Semua halaman akun (`account`, `account.*`) tidak dicatat sama sekali**, karena pribadi. Setiap "tambah ke keranjang" yang berhasil dicatat di `cart_additions` (produk, varian, jumlah, tanggal WITA; **tanpa user, hash, atau IP**; admin dan DNT/GPC tidak dihitung) dan tampil di dasbor sebagai "Paling sering masuk keranjang". Ikut masa simpan analitik (dihapus `neoskara:prune-page-views`).
+15. `User::isAdmin()` sekarang aman untuk akun yang baru dibuat (kolom `is_admin` belum terbaca dari database = bukan admin); sebelumnya bisa error di listener login setelah daftar.
+
+### Belum dikerjakan / untuk Tahap 5
+
+- **Checkout** (tombol masih nonaktif): `PlaceOrder` membaca `GetCartContents`, mengunci stok varian (`lockForUpdate`), membuat `orders` + `order_items` (snapshot), mereservasi stok, lalu mengosongkan keranjang. Baris Habis/Tidak tersedia harus memblokir checkout sampai dihapus.
+- **Alamat dari API ongkir**: ganti isian provinsi/kota/kecamatan dengan pilihan wilayah (isi `area_id`), lalu alamat lama tanpa `area_id` diminta dipilih ulang saat checkout.
+- **Riwayat pesanan asli** di `/akun` dan detail pelanggan CMS.
+- Mini cart slide-over (opsional) tidak dibuat; panel "ditambahkan ke keranjang" + halaman keranjang penuh sudah ada.
+- Admin belum bisa mengubah keranjang/alamat pelanggan (sengaja hanya dibaca).
+- Nilai keranjang / konversi (keranjang → pesanan) di dasbor menunggu Tahap 5–6.
