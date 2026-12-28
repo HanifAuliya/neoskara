@@ -447,7 +447,7 @@ Perintah baru: `php artisan neoskara:prune-carts` (jalan otomatis 03.30 WITA lew
 ### Belum dikerjakan / untuk Tahap 5
 
 - **Checkout** (tombol masih nonaktif): `PlaceOrder` membaca `GetCartContents`, mengunci stok varian (`lockForUpdate`), membuat `orders` + `order_items` (snapshot), mereservasi stok, lalu mengosongkan keranjang. Baris Habis/Tidak tersedia harus memblokir checkout sampai dihapus.
-- **Alamat dari API ongkir**: ganti isian provinsi/kota/kecamatan dengan pilihan wilayah (isi `area_id`), lalu alamat lama tanpa `area_id` diminta dipilih ulang saat checkout.
+- ~~Alamat dari API ongkir~~ → tidak jadi: Tahap 5 memakai kode pos sebagai kunci ongkir dan provinsi dari dropdown (bagian 18).
 - **Riwayat pesanan asli** di `/akun` dan detail pelanggan CMS.
 - Mini cart slide-over (opsional) tidak dibuat; panel "ditambahkan ke keranjang" + halaman keranjang penuh sudah ada.
 - Admin belum bisa mengubah keranjang/alamat pelanggan (sengaja hanya dibaca).
