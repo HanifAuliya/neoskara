@@ -20,9 +20,23 @@
             @endif
         </div>
 
-        <p class="mt-6 text-ink-muted">{{ __('store.account.orders_soon') }}</p>
+        <nav class="mt-8 flex flex-wrap gap-2" aria-label="{{ __('store.account.menu') }}">
+            <a href="{{ route('account') }}" aria-current="page" class="border border-ink bg-ink px-4 py-2 text-xs font-bold tracking-[0.12em] text-surface uppercase">{{ __('store.account.menu_profile') }}</a>
+            <a href="{{ route('account.addresses') }}" wire:navigate class="border border-line px-4 py-2 text-xs font-bold tracking-[0.12em] uppercase hover:border-ink">{{ __('store.account.menu_addresses') }}</a>
+            <a href="{{ route('cart') }}" wire:navigate class="border border-line px-4 py-2 text-xs font-bold tracking-[0.12em] uppercase hover:border-ink">{{ __('store.account.menu_cart') }}</a>
+        </nav>
 
-        <div class="mt-10 space-y-6">
+        <div class="mt-8 space-y-6">
+            @include('livewire.account.partials.orders')
+
+            <section class="flex flex-wrap items-center justify-between gap-4 border border-line bg-surface-raised p-5 sm:p-7" aria-labelledby="account-addresses">
+                <div>
+                    <h2 id="account-addresses" class="text-2xl">{{ __('store.account.addresses_title') }}</h2>
+                    <p class="mt-2 text-sm text-ink-muted">{{ trans_choice('store.account.addresses_summary', $addressCount, ['count' => $addressCount]) }}</p>
+                </div>
+                <x-button :href="route('account.addresses')" wire:navigate size="sm" variant="outline">{{ __('store.account.addresses_manage') }}</x-button>
+            </section>
+
             <section class="border border-line bg-surface-raised p-5 sm:p-7" aria-labelledby="account-profile">
                 <h2 id="account-profile" class="text-2xl">{{ __('store.account.profile') }}</h2>
                 <form wire:submit="saveProfile" class="mt-5 space-y-5" novalidate>

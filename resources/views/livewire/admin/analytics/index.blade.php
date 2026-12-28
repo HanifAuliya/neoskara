@@ -143,6 +143,34 @@
                     @endif
                 </section>
 
+                {{-- Tambah ke keranjang per produk (tabel cart_additions) --}}
+                <section class="admin-card" aria-labelledby="analytics-cart-adds">
+                    <h2 id="analytics-cart-adds" class="admin-heading mb-4">{{ __('admin.analytics.cart_adds') }}</h2>
+                    @if ($report->cartAdds === [])
+                        <p class="text-sm text-ink-muted">{{ __('admin.analytics.table_empty') }}</p>
+                    @else
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-[11px] tracking-[0.14em] text-ink-muted uppercase">
+                                <tr class="border-b border-line">
+                                    <th scope="col" class="py-2 pr-4 font-semibold">{{ __('admin.analytics.product') }}</th>
+                                    <th scope="col" class="py-2 pr-4 text-right font-semibold">{{ __('admin.analytics.cart_adds_count') }}</th>
+                                    <th scope="col" class="py-2 text-right font-semibold">{{ __('admin.analytics.cart_adds_quantity') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($report->cartAdds as $row)
+                                    <tr class="border-b border-line/60 last:border-0">
+                                        <td class="max-w-0 truncate py-2 pr-4"><a href="{{ route('admin.products.edit', $row['id']) }}" class="font-semibold hover:text-flame">{{ $row['name'] }}</a></td>
+                                        <td class="py-2 pr-4 text-right tabular-nums">{{ $fmt($row['adds']) }}</td>
+                                        <td class="py-2 text-right tabular-nums">{{ $fmt($row['quantity']) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                    <p class="form-help">{{ __('admin.analytics.cart_adds_note') }}</p>
+                </section>
+
                 {{-- Sumber kunjungan --}}
                 <section class="admin-card" aria-labelledby="analytics-sources">
                     <h2 id="analytics-sources" class="admin-heading mb-4">{{ __('admin.analytics.sources') }}</h2>

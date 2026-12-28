@@ -12,10 +12,11 @@ namespace App\Support\Analytics;
  * @phpstan-type TrendPoint array{label: string, title: string, visitors: int, views: int}
  * @phpstan-type PageRow array{path: string, views: int, visitors: int}
  * @phpstan-type ProductRow array{id: int, name: string, views: int, visitors: int}
+ * @phpstan-type CartAddRow array{id: int, name: string, adds: int, quantity: int}
  * @phpstan-type SourceRow array{host: string|null, views: int, visitors: int}
  * @phpstan-type CampaignRow array{source: string|null, medium: string|null, campaign: string|null, views: int, visitors: int}
  * @phpstan-type DeviceRow array{device: string, views: int, visitors: int, share: float}
- * @phpstan-type ReportArray array{granularity: string, kpis: list<Kpi>, trend: list<TrendPoint>, pages: list<PageRow>, products: list<ProductRow>, sources: list<SourceRow>, campaigns: list<CampaignRow>, devices: list<DeviceRow>}
+ * @phpstan-type ReportArray array{granularity: string, kpis: list<Kpi>, trend: list<TrendPoint>, pages: list<PageRow>, products: list<ProductRow>, cart_adds?: list<CartAddRow>, sources: list<SourceRow>, campaigns: list<CampaignRow>, devices: list<DeviceRow>}
  */
 final readonly class AnalyticsReport
 {
@@ -25,6 +26,7 @@ final readonly class AnalyticsReport
      * @param  list<TrendPoint>  $trend
      * @param  list<PageRow>  $pages
      * @param  list<ProductRow>  $products
+     * @param  list<CartAddRow>  $cartAdds
      * @param  list<SourceRow>  $sources
      * @param  list<CampaignRow>  $campaigns
      * @param  list<DeviceRow>  $devices
@@ -35,6 +37,7 @@ final readonly class AnalyticsReport
         public array $trend,
         public array $pages,
         public array $products,
+        public array $cartAdds,
         public array $sources,
         public array $campaigns,
         public array $devices,
@@ -66,6 +69,7 @@ final readonly class AnalyticsReport
             'trend' => $this->trend,
             'pages' => $this->pages,
             'products' => $this->products,
+            'cart_adds' => $this->cartAdds,
             'sources' => $this->sources,
             'campaigns' => $this->campaigns,
             'devices' => $this->devices,
@@ -83,6 +87,8 @@ final readonly class AnalyticsReport
             $data['trend'],
             $data['pages'],
             $data['products'],
+            // Cache lama (sebelum Tahap 4) belum punya kunci ini.
+            $data['cart_adds'] ?? [],
             $data['sources'],
             $data['campaigns'],
             $data['devices'],

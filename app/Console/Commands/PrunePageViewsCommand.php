@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Models\CartAddition;
 use App\Models\PageView;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -26,7 +27,14 @@ final class PrunePageViewsCommand extends Command
             $deleted += $ids->isEmpty() ? 0 : PageView::query()->whereIn('id', $ids)->delete();
         } while ($ids->isNotEmpty());
 
-        $this->info("{$deleted} data kunjungan sebelum {$cutoff} dihapus.");
+        // Hitungan tambah ke keranjang ikut masa simpan yang sama.
+        $additions = 0;
+        do {
+            $ids = CartAddition::query()->where('added_on', '<', $cutoff)->limit(5000)->pluck('id');
+            $additions += $ids->isEmpty() ? 0 : CartAddition::query()->whereIn('id', $ids)->delete();
+        } while ($ids->isNotEmpty());
+
+        $this->info("{$deleted} data kunjungan dan {$additions} data tambah ke keranjang sebelum {$cutoff} dihapus.");
 
         return self::SUCCESS;
     }

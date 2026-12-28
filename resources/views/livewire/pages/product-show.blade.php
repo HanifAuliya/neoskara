@@ -21,7 +21,38 @@
         showImage(colorId) {
             return colorId === null || colorId === this.color
         },
+        qty: 1,
+        maxPerItem: @js($maxPerItem),
+        busy: false,
+        error: null,
+        added: null,
+        get maxQty() {
+            return this.variant ? Math.max(1, Math.min(this.variant.stock, this.maxPerItem)) : this.maxPerItem
+        },
+        setQty(value) {
+            this.qty = Math.min(Math.max(1, parseInt(value, 10) || 1), this.maxQty)
+        },
+        async addToCart() {
+            this.error = null
+            if (this.variant === null) {
+                this.error = @js(__('store.product.choose_size_first'));
+                return
+            }
+            this.busy = true
+            try {
+                const result = await this.$wire.addToCart(this.variant.id, this.qty)
+                if (result && result.ok) {
+                    this.added = result.item
+                    this.qty = 1
+                } else {
+                    this.error = result?.message ?? @js(__('store.cart.unavailable'));
+                }
+            } finally {
+                this.busy = false
+            }
+        },
     }"
+    x-effect="if (qty > maxQty) qty = maxQty"
 >
     <x-container class="pt-6 pb-16 md:pt-10 md:pb-24">
         <nav aria-label="{{ __('store.catalog.breadcrumb') }}" class="mb-5 text-xs tracking-[0.12em] text-ink-muted uppercase md:mb-8">
@@ -166,12 +197,25 @@
                     </p>
                 </fieldset>
 
-                {{-- Keranjang dibuat di Tahap 4. --}}
+                {{-- Tambah ke keranjang: hanya id varian & jumlah yang dikirim; harga dan stok dicek ulang di server. --}}
                 <div class="mt-6">
-                    <x-button size="lg" class="w-full" disabled>
-                        {{ __('store.product.add_to_cart') }} · {{ __('store.product.coming_soon') }}
-                    </x-button>
-                    <p class="mt-3 text-[13px] text-ink-muted">{{ __('store.product.cart_soon') }}</p>
+                    @if ($soldOut)
+                        <x-button size="lg" class="w-full" disabled>{{ __('store.product.sold_out') }}</x-button>
+                    @else
+                        <div class="flex gap-2">
+                            <div class="flex h-14 shrink-0 items-center rounded-(--radius-field) border border-line" role="group" aria-label="{{ __('store.product.quantity') }}">
+                                <button type="button" x-on:click="setQty(qty - 1)" x-bind:disabled="qty <= 1" class="grid h-full w-11 place-items-center text-lg disabled:text-ink-subtle" aria-label="{{ __('store.product.decrease') }}">&minus;</button>
+                                <label for="product-qty" class="sr-only">{{ __('store.product.quantity') }}</label>
+                                <input id="product-qty" type="number" inputmode="numeric" min="1" x-bind:max="maxQty" x-bind:value="qty" x-on:change="setQty($event.target.value); $event.target.value = qty" class="h-full w-10 [appearance:textfield] bg-transparent text-center text-sm font-bold tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" value="1">
+                                <button type="button" x-on:click="setQty(qty + 1)" x-bind:disabled="qty >= maxQty" class="grid h-full w-11 place-items-center text-lg disabled:text-ink-subtle" aria-label="{{ __('store.product.increase') }}">+</button>
+                            </div>
+                            <x-button size="lg" class="min-w-0 flex-1" x-on:click="addToCart()" x-bind:disabled="busy" data-add-to-cart>
+                                <span x-show="!busy">{{ __('store.product.add_to_cart') }}</span>
+                                <span x-show="busy" x-cloak>{{ __('store.product.adding') }}</span>
+                            </x-button>
+                        </div>
+                        <p class="mt-3 min-h-5 text-[13px] text-flame" role="alert" x-text="error" x-show="error" x-cloak></p>
+                    @endif
                 </div>
 
                 <div class="mt-9 border-t border-line">
@@ -255,4 +299,52 @@
             </x-container>
         </section>
     @endif
+    {{-- Panel "ditambahkan ke keranjang" (bottom sheet di HP, panel kanan di layar lebar). --}}
+    <div
+        x-show="added !== null"
+        x-cloak
+        x-on:keydown.escape.window="added = null"
+        class="fixed inset-0 z-[95]"
+    >
+        <div class="absolute inset-0 bg-black/60" x-on:click="added = null" x-show="added !== null" x-transition.opacity aria-hidden="true"></div>
+        <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-added-title"
+            x-trap.noscroll="added !== null"
+            x-show="added !== null"
+            x-transition:enter="transition duration-300 ease-brand"
+            x-transition:enter-start="translate-y-full sm:translate-y-0 sm:translate-x-full"
+            x-transition:leave="transition duration-200"
+            x-transition:leave-end="translate-y-full sm:translate-y-0 sm:translate-x-full"
+            class="absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto border-t border-line bg-surface p-5 sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[26rem] sm:max-h-none sm:border-t-0 sm:border-l sm:p-7"
+        >
+            <div class="flex items-center justify-between gap-4">
+                <h2 id="cart-added-title" class="text-2xl">{{ __('store.cart.added_title') }}</h2>
+                <button type="button" x-on:click="added = null" class="-mr-2 inline-grid size-10 place-items-center rounded-full hover:bg-ink/10" aria-label="{{ __('store.cart.close') }}">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+            </div>
+            <template x-if="added !== null">
+                <div class="mt-5 flex gap-4 border-y border-line py-4">
+                    <div class="w-20 shrink-0 bg-surface-raised">
+                        <template x-if="added.image">
+                            <img x-bind:src="added.image" x-bind:alt="added.alt" class="aspect-[4/5] w-full object-cover">
+                        </template>
+                    </div>
+                    <div class="min-w-0 text-sm">
+                        <p class="font-bold" x-text="added.name"></p>
+                        <p class="mt-1 text-ink-muted" x-text="added.variant"></p>
+                        <p class="mt-1 text-ink-muted">{{ __('store.product.quantity') }}: <span x-text="added.quantity"></span></p>
+                        <p class="mt-2 font-bold" x-text="added.price"></p>
+                    </div>
+                </div>
+            </template>
+            <div class="mt-5 grid gap-2.5">
+                <x-button :href="route('cart')" wire:navigate size="lg" class="w-full">{{ __('store.cart.view_cart') }}</x-button>
+                <x-button size="lg" variant="outline" class="w-full" disabled>{{ __('store.cart.checkout_short') }} · {{ __('store.product.coming_soon') }}</x-button>
+                <x-button size="lg" variant="ghost" class="w-full" x-on:click="added = null">{{ __('store.cart.continue') }}</x-button>
+            </div>
+        </section>
+    </div>
 </div>

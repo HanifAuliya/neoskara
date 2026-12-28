@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Analytics;
 
 use App\Enums\CampaignStatus;
+use App\Models\CartAddition;
 use App\Models\EmailCampaign;
 use App\Models\PageView;
 use App\Models\Subscriber;
@@ -63,6 +64,7 @@ final class GetAnalyticsReport
             },
             pages: $this->topPages($range),
             products: $this->topProducts($range),
+            cartAdds: $this->topCartAdds($range),
             sources: $this->sources($range),
             campaigns: $this->campaigns($range),
             devices: $this->devices($range),
@@ -269,6 +271,24 @@ final class GetAnalyticsReport
             ->limit(self::TOP_LIMIT)
             ->get()
             ->map(fn (object $row): array => ['id' => (int) $row->id, 'name' => (string) $row->name, 'views' => (int) $row->views, 'visitors' => (int) $row->visitors])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array{id: int, name: string, adds: int, quantity: int}> */
+    private function topCartAdds(DateRange $range): array
+    {
+        return CartAddition::query()
+            ->toBase()
+            ->whereBetween('cart_additions.added_on', [$range->startDate(), $range->endDate()])
+            ->join('products', 'products.id', '=', 'cart_additions.product_id')
+            ->selectRaw('products.id as id, products.name as name, COUNT(*) as adds, SUM(cart_additions.quantity) as quantity')
+            ->groupBy('products.id', 'products.name')
+            ->orderByDesc('adds')
+            ->orderBy('products.name')
+            ->limit(self::TOP_LIMIT)
+            ->get()
+            ->map(fn (object $row): array => ['id' => (int) $row->id, 'name' => (string) $row->name, 'adds' => (int) $row->adds, 'quantity' => (int) $row->quantity])
             ->values()
             ->all();
     }

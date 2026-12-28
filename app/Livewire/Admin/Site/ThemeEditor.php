@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Support\BlockLayout;
 use App\Support\SiteTexts;
+use App\Support\StoreSettings;
 use App\Support\Theme;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -21,7 +22,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Tema global (warna, font, sudut, tombol) dan teks toko, dengan draf & pratinjau seperti editor halaman.
+ * Tema global (warna, font, sudut, tombol), teks toko, dan aturan toko (batas per produk), dengan draf & pratinjau seperti editor halaman.
  * Setiap perubahan yang lolos validasi langsung masuk draf; pengunjung baru melihatnya setelah terbit.
  */
 #[Layout('layouts.admin')]
@@ -33,6 +34,9 @@ class ThemeEditor extends Component
 
     /** @var array<string, string> kunci = SiteTexts::field($key) */
     public array $texts = [];
+
+    /** @var array{max_per_item?: int|string|null} aturan toko; kosong = bawaan config/cart.php */
+    public array $store = [];
 
     public string $tab = 'colors';
 
@@ -52,6 +56,14 @@ class ThemeEditor extends Component
             }
             $this->validate($this->themeRules());
             app(UpdateSiteSettingDraft::class)->handle('theme', $this->theme);
+            $this->dispatch('preview-refresh');
+        }
+
+        if (str_starts_with($property, 'store')) {
+            $this->validate([
+                'store.max_per_item' => ['nullable', 'integer', 'min:1', 'max:'.StoreSettings::maxPerItemLimit()],
+            ], attributes: ['store.max_per_item' => __('admin.theme.store.max_per_item')]);
+            app(UpdateSiteSettingDraft::class)->handle('store', $this->store);
             $this->dispatch('preview-refresh');
         }
 
@@ -110,6 +122,8 @@ class ThemeEditor extends Component
             'unpublished' => $unpublished,
             'issues' => Theme::contrastIssues($draftTheme),
             'defaultTexts' => $this->defaultTexts(),
+            'defaultMaxPerItem' => (int) config('cart.max_per_item'),
+            'maxPerItemLimit' => StoreSettings::maxPerItemLimit(),
             'previews' => array_filter([
                 'home' => route('admin.preview', Page::home()),
                 'shop' => route('shop', ['pratinjau' => 1]),
@@ -121,6 +135,8 @@ class ThemeEditor extends Component
     private function load(): void
     {
         $this->theme = Theme::normalize(SiteSetting::for('theme')->draft);
+
+        $this->store = ['max_per_item' => StoreSettings::normalize(SiteSetting::for('store')->draft)['max_per_item'] ?? null];
 
         $texts = SiteTexts::normalize(SiteSetting::for('texts')->draft);
         $this->texts = [];

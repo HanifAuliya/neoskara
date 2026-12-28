@@ -2,7 +2,7 @@
     use App\Support\SiteTexts;
     use App\Support\Theme;
 
-    $tabs = ['colors', 'fonts', 'shapes', 'texts'];
+    $tabs = ['colors', 'fonts', 'shapes', 'texts', 'store'];
     $colorLabel = fn (string $key): string => __('admin.theme.colors.'.$key);
 @endphp
 
@@ -46,7 +46,7 @@
 
     <div class="grid min-h-0 flex-1 gap-4 lg:grid-cols-[25rem_minmax(0,1fr)]">
         <aside class="admin-card min-h-0 overflow-y-auto p-0" aria-label="{{ __('admin.pages.panel') }}">
-            <div class="sticky top-0 z-10 grid grid-cols-4 border-b border-line bg-surface-raised" role="tablist">
+            <div class="sticky top-0 z-10 grid grid-cols-5 border-b border-line bg-surface-raised" role="tablist">
                 @foreach ($tabs as $name)
                     <button type="button" role="tab" wire:click="$set('tab', @js($name))" aria-selected="{{ $tab === $name ? 'true' : 'false' }}" class="px-2 py-3 text-[11px] font-bold tracking-[0.12em] text-ink-muted uppercase aria-selected:bg-ink aria-selected:text-surface">{{ __('admin.theme.tabs.'.$name) }}</button>
                 @endforeach
@@ -115,6 +115,14 @@
                             </div>
                         </fieldset>
                     @endforeach
+                @elseif ($tab === 'store')
+                    <p class="form-help mt-0">{{ __('admin.theme.store_help') }}</p>
+                    <div>
+                        <label class="form-label" for="store-max-per-item">{{ __('admin.theme.store.max_per_item') }}</label>
+                        <input type="number" id="store-max-per-item" min="1" max="{{ $maxPerItemLimit }}" step="1" inputmode="numeric" wire:model.live.debounce.600ms="store.max_per_item" placeholder="{{ $defaultMaxPerItem }}" class="form-input" @error('store.max_per_item') aria-invalid="true" @enderror>
+                        <p class="form-help">{{ __('admin.theme.store.max_per_item_help', ['default' => $defaultMaxPerItem, 'limit' => $maxPerItemLimit]) }}</p>
+                        @error('store.max_per_item') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
                 @else
                     <p class="form-help mt-0">{{ __('admin.theme.texts_help') }}</p>
 
@@ -132,7 +140,7 @@
                     @endforeach
                 @endif
 
-                @if ($tab !== 'texts')
+                @if (! in_array($tab, ['texts', 'store'], true))
                     <div class="border-t border-line pt-5">
                         <x-button size="sm" variant="outline" wire:click="resetTheme" wire:confirm="{{ __('admin.theme.reset_confirm') }}">{{ __('admin.theme.reset') }}</x-button>
                         <p class="form-help">{{ __('admin.theme.reset_help') }}</p>

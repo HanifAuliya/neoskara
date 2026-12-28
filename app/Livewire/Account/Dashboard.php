@@ -14,7 +14,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
-/** Halaman "Akun saya": profil, password, email promo, hapus akun. Pesanan & alamat menyusul di Tahap 4. */
+/** Halaman "Akun saya": riwayat pesanan (kosong sampai Tahap 5), ringkasan alamat, profil, password, email promo, hapus akun. */
 class Dashboard extends Component
 {
     public string $name = '';
@@ -100,7 +100,10 @@ class Dashboard extends Component
     {
         $user = $this->user();
 
-        return view('livewire.account.dashboard', ['user' => $user])->title(__('store.account.title'));
+        return view('livewire.account.dashboard', [
+            'user' => $user,
+            'addressCount' => $user->addresses()->count(),
+        ])->title(__('store.account.title'));
     }
 
     private function isSubscribed(User $user): bool

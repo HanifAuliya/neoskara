@@ -20,6 +20,8 @@
     $signedIn = auth()->check();
     $accountHref = $editing ? '#' : ($signedIn ? route('account') : route('login'));
     $accountLabel = $signedIn ? __('store.nav.account') : __('store.nav.login');
+    // Jumlah barang di keranjang; diperbarui langsung lewat event Livewire `cart-updated`.
+    $cartCount = $editing || ! $content['show_cart'] ? 0 : app(\App\Support\Cart\CartResolver::class)->count();
 @endphp
 
 <header
@@ -83,7 +85,6 @@
                 @include('blocks.partials.navbar-menu')
             @endif
             <div class="flex items-center gap-1">
-                {{-- Keranjang dibuat di Tahap 4. --}}
                 @if ($content['show_search'])
                     <a href="{{ route('shop') }}#catalog-search" class="{{ $iconClass }}" aria-label="{{ __('store.nav.search') }}">
                         <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -99,10 +100,23 @@
                     </a>
                 @endif
                 @if ($content['show_cart'])
-                    <a href="#" class="-mr-2.5 {{ $iconClass }}" aria-label="{{ __('store.nav.cart') }}">
+                    <a
+                        href="{{ $editing ? '#' : route('cart') }}"
+                        class="relative -mr-2.5 {{ $iconClass }}"
+                        x-data="{ count: @js($cartCount) }"
+                        x-on:cart-updated.window="count = $event.detail.count ?? count"
+                        title="{{ __('store.nav.cart') }}"
+                        data-cart-link
+                    >
                         <svg class="size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
                         </svg>
+                        <span class="sr-only">{{ __('store.nav.cart') }}</span>
+                        <span
+                            x-show="count > 0"
+                            @if ($cartCount === 0) x-cloak @endif
+                            class="absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[10px] leading-none font-bold text-on-accent tabular-nums"
+                        ><span x-text="count > 99 ? '99+' : count" data-cart-count>{{ $cartCount > 99 ? '99+' : $cartCount }}</span><span class="sr-only"> {{ __('store.nav.cart_items') }}</span></span>
                     </a>
                 @endif
             </div>

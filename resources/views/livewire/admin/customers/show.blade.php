@@ -26,6 +26,60 @@
             <p class="form-help mt-5">{{ __('admin.customers.orders_soon') }}</p>
         </section>
 
+        {{-- Alamat & keranjang hanya dibaca; admin tidak mengubah data pelanggan dari CMS. --}}
+        <section class="admin-card xl:col-start-1" aria-labelledby="customer-addresses">
+            <h2 id="customer-addresses" class="admin-heading mb-4">{{ __('admin.customers.addresses') }}</h2>
+            @if ($addresses->isEmpty())
+                <p class="text-sm text-ink-muted">{{ __('admin.customers.no_addresses') }}</p>
+            @else
+                <ul class="grid gap-3 md:grid-cols-2">
+                    @foreach ($addresses as $address)
+                        <li class="border border-line p-4 text-sm" wire:key="address-{{ $address->id }}">
+                            <p class="flex items-center gap-2 font-semibold">
+                                {{ $address->label }}
+                                @if ($address->is_default) <x-badge>{{ __('admin.customers.default_address') }}</x-badge> @endif
+                            </p>
+                            <p class="mt-2">{{ $address->recipient_name }} · {{ $address->phone }}</p>
+                            <p class="mt-1 text-ink-muted">{{ $address->summary() }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="admin-card xl:col-start-1" aria-labelledby="customer-cart">
+            <h2 id="customer-cart" class="admin-heading mb-4">{{ __('admin.customers.cart') }}</h2>
+            @if ($cartContents->isEmpty())
+                <p class="text-sm text-ink-muted">{{ __('admin.customers.cart_empty') }}</p>
+            @else
+                <table class="w-full text-left text-sm">
+                    <tbody>
+                        @foreach ($cartContents->lines as $line)
+                            <tr class="border-b border-line/60 last:border-0" wire:key="cart-line-{{ $line->itemId }}">
+                                <td class="py-2 pr-4">
+                                    <span class="font-semibold">{{ $line->productName }}</span>
+                                    <span class="text-ink-muted">· {{ $line->colorName }} / {{ $line->sizeCode }}</span>
+                                    @if ($line->status === \App\Support\Cart\CartLine::UNAVAILABLE)
+                                        <span class="text-flame">({{ __('admin.customers.cart_unavailable') }})</span>
+                                    @elseif ($line->status === \App\Support\Cart\CartLine::SOLD_OUT)
+                                        <span class="text-flame">({{ __('admin.customers.cart_sold_out') }})</span>
+                                    @elseif ($line->exceedsLimit())
+                                        <span class="text-flame">({{ __('admin.customers.cart_exceeds') }})</span>
+                                    @endif
+                                </td>
+                                <td class="py-2 pr-4 text-right tabular-nums">× {{ $line->quantity }}</td>
+                                <td class="py-2 text-right tabular-nums">{{ \App\Support\Rupiah::format($line->lineTotal()) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                <p class="mt-4 flex justify-between text-sm"><span class="text-ink-muted">{{ __('admin.customers.cart_subtotal') }}</span><span class="font-bold tabular-nums">{{ \App\Support\Rupiah::format($cartContents->subtotal()) }}</span></p>
+                @if ($cart)
+                    <p class="form-help">{{ __('admin.customers.cart_updated', ['time' => $cart->updated_at->translatedFormat('j M Y, H:i')]) }}</p>
+                @endif
+            @endif
+        </section>
+
         <section class="admin-card space-y-4" aria-labelledby="customer-subscriber">
             <h2 id="customer-subscriber" class="admin-heading">{{ __('admin.customers.subscriber_status') }}</h2>
             @if ($subscriber)

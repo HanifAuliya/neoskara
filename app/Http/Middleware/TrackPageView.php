@@ -68,6 +68,11 @@ final class TrackPageView
             return false;
         }
 
+        // Halaman akun (profil, alamat, pesanan nanti) bersifat pribadi: tidak dicatat sama sekali.
+        if ($request->routeIs('account', 'account.*')) {
+            return false;
+        }
+
         // Pratinjau CMS (iframe editor / ?pratinjau=1) bukan kunjungan.
         if ($this->preview->active() || $request->query('pratinjau') !== null) {
             return false;

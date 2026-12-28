@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin\Customers;
 
+use App\Actions\Cart\GetCartContents;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -20,8 +21,14 @@ class Show extends Component
         $this->customer = $customer->load('subscriber');
     }
 
-    public function render(): View
+    public function render(GetCartContents $getCart): View
     {
-        return view('livewire.admin.customers.show')->title($this->customer->name);
+        $cart = $this->customer->cart()->first();
+
+        return view('livewire.admin.customers.show', [
+            'addresses' => $this->customer->addresses()->orderByDesc('is_default')->orderBy('id')->get(),
+            'cart' => $cart,
+            'cartContents' => $getCart->handle($cart),
+        ])->title($this->customer->name);
     }
 }
