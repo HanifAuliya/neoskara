@@ -87,6 +87,14 @@ it('labels sold out variants as Habis and disables them', function (): void {
         ->and($html)->not->toMatch('/<button[^>]*\sdisabled[^>]*data-variant="NSK-HZN-HITAM-M"/');
 });
 
+it('shows the sticky mobile buy bar only while the product can be bought', function (): void {
+    $this->get(route('products.show', 'hoodie-zip-nskr'))->assertOk()->assertSee('data-sticky-buy', false);
+
+    Product::query()->where('slug', 'hoodie-zip-nskr')->firstOrFail()->variants()->update(['stock' => 0]);
+
+    $this->get(route('products.show', 'hoodie-zip-nskr'))->assertOk()->assertDontSee('data-sticky-buy', false);
+});
+
 it('returns 404 for inactive, unpublished, deleted or unknown products', function (): void {
     Product::query()->where('slug', 'hoodie-zip-nskr')->update(['is_active' => false]);
     Product::query()->where('slug', 'celana-pendek-stripe')->update(['published_at' => now()->addWeek()]);

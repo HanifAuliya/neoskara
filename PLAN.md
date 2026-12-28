@@ -564,3 +564,13 @@ Perintah baru: `php artisan neoskara:release-expired-orders` (tiap 5 menit lewat
 - Voucher/diskon (`discount_amount` sudah ada, selalu 0).
 - Halaman kelola pesanan admin, resi, email status pesanan (Tahap 7). Saat ini admin hanya melihat daftar pesanan di detail pelanggan.
 - Belum dicek tampilan di browser sungguhan (test merender halaman, tapi belum dilihat di HP).
+
+## 19. Catatan perbaikan UI (28 Des 2026)
+
+Hasil pemeriksaan tampilan di desktop, tablet, dan HP. Branch `perbaikan-ui` (dari `tahap-5-checkout`).
+
+1. **Menu navbar tidak lagi patah dua baris** (mis. "KOTA APAM"): label menu `whitespace-nowrap`, dan menu lengkap baru tampil mulai lebar `lg` (1024px). Di bawah itu (HP dan tablet) pakai tombol menu, karena jumlah dan panjang menu diatur dari CMS sehingga tidak bisa dijamin muat di 768px.
+2. **Bulatan warna di halaman produk** punya bingkai lebih tegas dan celah warna latar di dalamnya, supaya warna yang sama dengan latar (hitam di tema gelap) tetap terlihat.
+3. **Bar beli menempel di bawah layar HP/tablet** (`data-sticky-buy`, di bawah `lg`): muncul saat tombol "Tambah ke keranjang" utama tidak terlihat, disembunyikan saat footer terlihat, saat panel "ditambahkan ke keranjang" terbuka, dan saat produk habis. Kalau ukuran belum dipilih, tombolnya menggulir ke pilihan ukuran dan menampilkan pesan.
+
+Belum dikerjakan, menunggu pilihan Hanif: urutan blok beranda (daftar produk sebelum banner, bisa jadi memang diatur di CMS), animasi muncul bagian "Dari Kota Apam" yang lambat, dan tanda geser pada pilihan kategori katalog di HP.

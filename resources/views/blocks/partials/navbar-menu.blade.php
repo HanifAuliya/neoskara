@@ -1,5 +1,5 @@
 @if ($items !== [])
-    <nav aria-label="{{ __('store.nav.label') }}" class="hidden md:block">
+    <nav aria-label="{{ __('store.nav.label') }}" class="hidden lg:block">
         <ul class="flex items-center gap-6 lg:gap-8">
             @foreach ($items as $item)
                 @if ($item['children'] === [])

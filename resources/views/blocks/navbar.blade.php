@@ -12,7 +12,7 @@
     $menuArea = $centerLogo && $s['menu_position'] === 'center' ? 'left' : $s['menu_position'];
     $logoWidth = ['sm' => 'w-24 md:w-28', 'md' => 'w-31 md:w-37.5', 'lg' => 'w-36 md:w-48'][$s['logo_size']] ?? 'w-31 md:w-37.5';
     $menuId = 'mobile-menu-'.$block['id'];
-    $linkClass = 'relative py-1.5 text-[13px] font-semibold tracking-[0.14em] uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100';
+    $linkClass = 'relative whitespace-nowrap py-1.5 text-[13px] font-semibold tracking-[0.14em] uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100';
     $iconClass = 'inline-grid size-11 place-items-center rounded-full hover:bg-ink/10';
     // Latar bawaan: transparan di atas hero sampai halaman digulir, atau gelap semi-transparan.
     $hasCustomBg = $s['background'] !== 'auto';
@@ -55,7 +55,7 @@
                     aria-controls="{{ $menuId }}"
                     aria-expanded="false"
                     aria-label="{{ __('store.nav.open_menu') }}"
-                    class="-ml-2.5 inline-grid size-11 shrink-0 place-items-center rounded-full hover:bg-ink/10 md:hidden"
+                    class="-ml-2.5 inline-grid size-11 shrink-0 place-items-center rounded-full hover:bg-ink/10 lg:hidden"
                 >
                     <span class="relative block h-3.5 w-5" aria-hidden="true">
                         <span class="absolute top-0 left-0 h-[1.6px] w-full bg-current transition-transform duration-300 ease-brand" x-bind:class="open && 'translate-y-[6px] rotate-45'"></span>
@@ -133,7 +133,7 @@
             x-transition:leave="transition duration-200"
             x-transition:leave-end="opacity-0"
             aria-label="{{ __('store.nav.label') }}"
-            class="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-surface md:hidden"
+            class="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-surface md:h-[calc(100dvh-4.5rem)] lg:hidden"
         >
             <div class="mx-auto w-full max-w-[calc(80rem+6rem)] px-4 py-6 sm:px-8">
                 <ul>

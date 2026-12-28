@@ -26,6 +26,33 @@
         busy: false,
         error: null,
         added: null,
+        buyBoxVisible: true,
+        footerVisible: false,
+        observer: null,
+        init() {
+            // Bar beli di bawah layar HP muncul saat tombol utama tidak terlihat; disembunyikan di footer supaya tidak menutupi isinya.
+            if (! this.$refs.buyBox) return
+            this.observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.target === this.$refs.buyBox) this.buyBoxVisible = entry.isIntersecting
+                    else this.footerVisible = entry.isIntersecting
+                })
+            })
+            this.observer.observe(this.$refs.buyBox)
+            const footer = document.querySelector('footer')
+            if (footer) this.observer.observe(footer)
+        },
+        destroy() {
+            this.observer?.disconnect()
+        },
+        stickyBuy() {
+            if (this.variant === null) {
+                this.error = @js(__('store.product.choose_size_first'));
+                this.$refs.sizes.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                return
+            }
+            this.addToCart()
+        },
         get maxQty() {
             return this.variant ? Math.max(1, Math.min(this.variant.stock, this.maxPerItem)) : this.maxPerItem
         },
@@ -134,7 +161,7 @@
                                 aria-pressed="{{ $color->id === $defaultColor ? 'true' : 'false' }}"
                                 aria-label="{{ $color->name }}"
                                 title="{{ $color->name }}"
-                                class="size-10 rounded-full border border-ink/40 ring-offset-2 ring-offset-surface transition aria-pressed:ring-2 aria-pressed:ring-ink"
+                                class="size-10 rounded-full border-2 border-ink/50 shadow-[inset_0_0_0_2px_var(--color-surface)] ring-offset-2 ring-offset-surface transition aria-pressed:ring-2 aria-pressed:ring-ink"
                                 style="background-color: {{ $color->hex_code }}"
                             ></button>
                         @endforeach
@@ -142,7 +169,7 @@
                 </fieldset>
 
                 {{-- Ukuran per warna. Varian stok 0 berlabel Habis dan tidak bisa dipilih. --}}
-                <fieldset class="mt-7">
+                <fieldset class="mt-7 scroll-mt-24" x-ref="sizes">
                     <div class="mb-3 flex items-center justify-between gap-4">
                         <legend class="text-xs font-bold tracking-[0.18em] uppercase">{{ __('store.product.size') }}</legend>
                         @if ($sizeCharts->isNotEmpty())
@@ -198,7 +225,7 @@
                 </fieldset>
 
                 {{-- Tambah ke keranjang: hanya id varian & jumlah yang dikirim; harga dan stok dicek ulang di server. --}}
-                <div class="mt-6">
+                <div class="mt-6" x-ref="buyBox">
                     @if ($soldOut)
                         <x-button size="lg" class="w-full" disabled>{{ __('store.product.sold_out') }}</x-button>
                     @else
@@ -299,6 +326,34 @@
             </x-container>
         </section>
     @endif
+    @unless ($soldOut)
+        {{-- Bar beli yang menempel di bawah layar HP, supaya pembeli tidak perlu menggulir balik ke tombol utama. --}}
+        <div
+            x-show="!buyBoxVisible && !footerVisible && added === null"
+            x-cloak
+            x-transition:enter="transition duration-300 ease-brand"
+            x-transition:enter-start="translate-y-full"
+            x-transition:leave="transition duration-200"
+            x-transition:leave-end="translate-y-full"
+            class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+            data-sticky-buy
+        >
+            <div class="flex items-center gap-3">
+                <div class="min-w-0 flex-1">
+                    <p class="text-base">
+                        <span x-show="variant === null"><x-price :amount="$product->fromPrice()" :compare-at="$product->compareAtPrice()" /></span>
+                        <span x-show="variant !== null" x-cloak class="font-bold" x-bind:class="variant?.compare && 'text-accent'" x-text="variant?.price"></span>
+                    </p>
+                </div>
+                <x-button class="shrink-0" x-on:click="stickyBuy()" x-bind:disabled="busy">
+                    <span x-show="!busy && variant === null">{{ __('store.product.choose_size') }}</span>
+                    <span x-show="!busy && variant !== null" x-cloak>{{ __('store.product.add_to_cart') }}</span>
+                    <span x-show="busy" x-cloak>{{ __('store.product.adding') }}</span>
+                </x-button>
+            </div>
+        </div>
+    @endunless
+
     {{-- Panel "ditambahkan ke keranjang" (bottom sheet di HP, panel kanan di layar lebar). --}}
     <div
         x-show="added !== null"
