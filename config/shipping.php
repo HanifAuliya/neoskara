@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 return [
     /*
-     * Penyedia ongkir: `biteship` (dipilih Hanif 28 Des 2026, butuh BITESHIP_API_KEY) atau `fake`
-     * (tarif tiruan untuk lokal dan test). Driver `fake` ditolak di production supaya toko tidak
-     * menjual dengan ongkir palsu.
+     * Penyedia ongkir: `biteship` (dipilih Hanif 28 Des 2026, butuh BITESHIP_API_KEY). Selama key
+     * kosong, checkout menampilkan "ongkir tidak bisa dihitung" dan tidak membuat pesanan.
+     * `fake` (tarif tiruan) hanya untuk test (phpunit.xml) dan ditolak di production.
      */
-    'driver' => env('SHIPPING_DRIVER', 'fake'),
+    'driver' => env('SHIPPING_DRIVER', 'biteship'),
 
     // Asal pengiriman: Barabai, Hulu Sungai Tengah, Kalimantan Selatan.
     'origin' => [

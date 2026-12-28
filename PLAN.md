@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v1.1 · 2026-12-28 · Tahap 0–5 selesai (checkout + ongkir Biteship; tinggal isi API key Biteship)
+Status: draf v1.1 · 2026-12-28 · Tahap 0–5 selesai (checkout + ongkir Biteship; checkout baru bisa dipakai setelah API key Biteship diisi)
 
 ---
 
@@ -535,7 +535,7 @@ Perintah baru: `php artisan neoskara:release-expired-orders` (tiap 5 menit lewat
 5. **Batas**: maks. 3 pesanan menunggu pembayaran per akun (`CHECKOUT_MAX_PENDING_ORDERS`, supaya satu akun tidak menahan banyak stok) dan 6 percobaan buat pesanan per menit per akun (`CHECKOUT_PLACE_PER_MINUTE`).
 6. **State machine** di `App\Enums\OrderStatus::canTransitionTo()`; `Order::transitionTo()` menolak lompatan yang tidak sah dan selalu menulis riwayat (`actor`: `system`, `customer:<id>`, nanti `admin:<id>`).
 7. **Ongkir di balik interface** `App\Shipping\ShippingProvider` (`rates(tujuan, berat gram, kurir, nilai barang)` → `ShippingQuote` berisi daftar `ShippingRate` + nama tujuan). `GetShippingRates` menyaring kurir yang diizinkan (`SHIPPING_COURIERS`, bawaan jne, jnt, sicepat, pos, anteraja), membuang harga 0 atau di atas `SHIPPING_MAX_PRICE`, mengurutkan dari termurah, dan menyimpan jawaban di cache 30 menit (`SHIPPING_CACHE_MINUTES`) supaya kuota API hemat. Asal: Barabai, kode pos 71311 (`SHIPPING_ORIGIN_POSTAL_CODE`). Berat = jumlah `weight_grams` varian × jumlah.
-8. **Sementara pakai `FakeShippingProvider`** (`SHIPPING_DRIVER=fake`): tarif tetap per kg, setengah harga untuk kode pos Kalimantan Selatan. **Di production driver `fake` otomatis diganti "ongkir tidak tersedia"**, jadi toko tidak bisa menerima pesanan dengan ongkir palsu. Kalau API ongkir gagal, checkout menampilkan pesan ramah dan tidak membuat pesanan.
+8. **Ongkir selalu asli (Biteship)**, keputusan Hanif 28 Des 2026: `SHIPPING_DRIVER` bawaan `biteship`. Selama `BITESHIP_API_KEY` kosong, checkout (juga di lokal) menampilkan "ongkir sedang tidak bisa dihitung" dan tidak membuat pesanan. `FakeShippingProvider` (tarif tiruan) hanya dipakai test lewat `phpunit.xml` dan otomatis ditolak di production. Kalau API ongkir gagal, checkout menampilkan pesan ramah dan tidak membuat pesanan.
 9. Isian alamat dipindah ke partial `livewire/account/partials/address-fields.blade.php` (dipakai `/akun/alamat` dan checkout).
 10. **Teks dari CMS**: judul checkout, tombol & catatan buat pesanan, catatan keranjang (perlu masuk / ada barang habis), catatan "pembayaran online segera hadir" di detail pesanan masuk `SiteTexts`. Teks lama `store.cart.checkout_soon*` dan `store.product.coming_soon` dihapus.
 

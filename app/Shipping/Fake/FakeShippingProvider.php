@@ -11,7 +11,7 @@ use App\Shipping\ShippingRate;
 use App\Shipping\ShippingUnavailable;
 
 /**
- * Tarif tiruan untuk lokal dan test (sebelum BITESHIP_API_KEY diisi). Angkanya tetap
+ * Tarif tiruan untuk test (SHIPPING_DRIVER=fake di phpunit.xml). Angkanya tetap
  * (per kg dibulatkan ke atas, lebih murah di Kalimantan Selatan) supaya test bisa menghitung hasil.
  * Tidak pernah dipakai di production (lihat AppServiceProvider).
  */
