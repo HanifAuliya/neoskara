@@ -26,7 +26,7 @@ it('adds canonical link and organization data to every page', function (): void 
     $this->get('/')
         ->assertOk()
         ->assertSee('<link rel="canonical" href="'.url('/').'">', false)
-        ->assertSee('"@type":"ClothingStore"', false);
+        ->assertSee('"ClothingStore"', false);
 });
 
 it('adds product structured data on the product page', function (): void {

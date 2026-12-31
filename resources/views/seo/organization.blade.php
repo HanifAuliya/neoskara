@@ -4,7 +4,7 @@
         '@context' => 'https://schema.org',
         '@graph' => [
             [
-                '@type' => 'ClothingStore',
+                '@type' => ['Organization', 'ClothingStore'],
                 '@id' => url('/').'#organization',
                 'name' => config('app.name'),
                 'url' => url('/'),
