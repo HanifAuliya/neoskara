@@ -6,6 +6,10 @@
     $soldOut = $product->isSoldOut();
 @endphp
 
+@push('head')
+    @include('seo.product', ['product' => $product])
+@endpush
+
 <div
     x-data="{
         color: @js($defaultColor),
