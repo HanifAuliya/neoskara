@@ -31,6 +31,24 @@ enum OrderStatus: string
         }, true);
     }
 
+    /**
+     * Status berikutnya yang boleh dipilih admin. Kedaluwarsa hanya diberikan sistem (job batas waktu).
+     *
+     * @return list<self>
+     */
+    public function adminNextStatuses(): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (self $next): bool => $next !== self::Expired && $this->canTransitionTo($next),
+        ));
+    }
+
+    public function isFinal(): bool
+    {
+        return in_array($this, [self::Completed, self::Expired, self::Cancelled, self::Refunded], true);
+    }
+
     /** Stok pesanan ini masih ditahan (belum terjual, belum dikembalikan). */
     public function holdsReservation(): bool
     {

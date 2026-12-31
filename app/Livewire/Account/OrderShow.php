@@ -46,7 +46,7 @@ class OrderShow extends Component
     public function render(): View
     {
         $order = $this->order();
-        $order->load('items');
+        $order->load(['items', 'histories']);
 
         return view('livewire.account.order-show', ['order' => $order])
             ->title(__('store.order.title', ['number' => $order->number]));

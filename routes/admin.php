@@ -15,6 +15,8 @@ use App\Livewire\Admin\Collections\Index as CollectionIndex;
 use App\Livewire\Admin\Customers\Index as CustomerIndex;
 use App\Livewire\Admin\Customers\Show as CustomerShow;
 use App\Livewire\Admin\Dashboard;
+use App\Livewire\Admin\Orders\Index as OrderIndex;
+use App\Livewire\Admin\Orders\Show as OrderShow;
 use App\Livewire\Admin\Pages\Editor as PageEditor;
 use App\Livewire\Admin\Pages\Index as PageIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
@@ -54,6 +56,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::livewire('/koleksi', CollectionIndex::class)->name('collections.index');
         Route::livewire('/koleksi/baru', CollectionForm::class)->name('collections.create');
         Route::livewire('/koleksi/{collection:id}', CollectionForm::class)->whereNumber('collection')->name('collections.edit');
+
+        // Pesanan: daftar, detail, ubah status (OrderStatusService), resi, email ke pembeli.
+        Route::livewire('/pesanan', OrderIndex::class)->name('orders.index');
+        Route::livewire('/pesanan/{order}', OrderShow::class)->name('orders.show');
 
         // Pelanggan & email promo.
         Route::livewire('/pelanggan', CustomerIndex::class)->name('customers.index');

@@ -25,7 +25,6 @@
             </dl>
         </section>
 
-        {{-- Tahap 7: tautan ke halaman kelola pesanan. --}}
         <section class="admin-card xl:col-start-1" aria-labelledby="customer-orders">
             <h2 id="customer-orders" class="admin-heading mb-4">{{ __('admin.customers.orders') }}</h2>
             @if ($orders->isEmpty())
@@ -43,7 +42,7 @@
                     <tbody>
                         @foreach ($orders as $order)
                             <tr class="border-t border-line/60" wire:key="order-{{ $order->id }}">
-                                <td class="py-2 pr-4 font-semibold">{{ $order->number }}</td>
+                                <td class="py-2 pr-4 font-semibold"><a href="{{ route('admin.orders.show', $order) }}" class="hover:text-flame">{{ $order->number }}</a></td>
                                 <td class="py-2 pr-4">{{ $order->created_at->translatedFormat('j M Y, H:i') }}</td>
                                 <td class="py-2 pr-4"><x-badge :variant="$order->status->badgeVariant()">{{ $order->status->label() }}</x-badge></td>
                                 <td class="py-2 text-right tabular-nums">{{ \App\Support\Rupiah::format($order->total_amount) }}</td>

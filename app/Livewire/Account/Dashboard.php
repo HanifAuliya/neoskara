@@ -110,7 +110,7 @@ class Dashboard extends Component
         return view('livewire.account.dashboard', [
             'user' => $user,
             'addressCount' => $user->addresses()->count(),
-            'orders' => $user->orders()->latest('id')->limit(20)->get(),
+            'orders' => $user->orders()->latest('id')->limit(5)->get(),
         ])->title(__('store.account.title'));
     }
 

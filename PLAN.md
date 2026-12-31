@@ -4,7 +4,7 @@
 > Simpan di root `D:\neoskara\PLAN.md` supaya Claude di proyek ini dan Claude di VS Code mengikuti rencana yang sama.
 > Bagian bertanda **[KEPUTUSAN]** masih menunggu persetujuan Hanif.
 
-Status: draf v1.1 · 2026-12-28 · Tahap 0–5 selesai (checkout + ongkir Biteship; checkout baru bisa dipakai setelah API key Biteship diisi)
+Status: draf v1.2 · 2026-12-31 · Tahap 0–5 dan 7 selesai (checkout + ongkir Biteship; kelola pesanan + email status). Tahap 6 (Midtrans) belum; status Dibayar sementara diisi manual admin
 
 ---
 
@@ -151,7 +151,7 @@ Bagian paling kritis. Semua poin di bawah wajib ada sebelum go-live.
 | 4b. Masuk Google & kode email ✅ | Halaman masuk baru: Google atau kode 6 angka lewat email, akun dibuat otomatis; masuk dengan password tetap ada | Masuk lebih cepat tanpa password (28 Des 2026, lihat bagian 17) |
 | 5. Checkout & ongkir | PlaceOrder dengan reservasi stok, integrasi ongkir | Pesanan tercipta dengan benar (selesai 28 Des 2026, ongkir Biteship; lihat bagian 18) |
 | 6. Payment gateway | Integrasi sandbox, webhook aman, state machine, semua test bagian 7 | Pembayaran berjalan benar |
-| 7. Admin pesanan & notifikasi | Kelola pesanan, resi, email status | Operasional toko |
+| 7. Admin pesanan & notifikasi ✅ | Kelola pesanan, resi, email status | Operasional toko (31 Des 2026, lihat bagian 21; dikerjakan sebelum Tahap 6) |
 | 8. Polish & SEO | Halaman statis, Look Book, metadata, sitemap, performa gambar, cek mobile | Siap rilis |
 | 9. Go-live | Server/hosting, kunci production, backup, monitoring | Toko online |
 
@@ -612,3 +612,46 @@ Belum dikerjakan: nomor WhatsApp (menunggu Hanif), halaman Info (retur, pengirim
 - Beranda: blok produk menampilkan 6 produk terbaru dalam 3 kolom tanpa tombol kategori (judul "PVB Collection"); nama produk di kartu huruf kapital.
 - Shop: pencarian pindah ke dalam kolom filter di desktop; filter baru **Hanya yang tersedia** (`?tersedia=1`, `ProductFilter::$inStock`).
 - Community: foto jadi petak rapat seukuran (5 kolom di desktop) dengan judul serif di bawahnya, lalu ajakan Instagram.
+
+## 21. Catatan Tahap 7 (kelola pesanan & email status, 31 Des 2026)
+
+Branch `tahap-7-pesanan` (dari `seo-dasar`). **Dikerjakan sebelum Tahap 6 (Midtrans)**, jadi status "Dibayar" untuk sementara diisi manual oleh admin.
+
+### Route
+
+| Route | Isi |
+|---|---|
+| `GET /admin/pesanan` (`admin.orders.index`) | Daftar pesanan: filter status, cari nomor/nama (akun atau penerima)/email, terbaru dulu, 25 per halaman. Di bawahnya pengaturan **email ke pembeli** (centang per jenis email) |
+| `GET /admin/pesanan/{nomor}` (`admin.orders.show`) | Detail: barang (snapshot + SKU), subtotal/ongkir/total/berat, alamat, kurir pilihan pembeli, resi + tautan lacak, kontak, riwayat status (waktu WITA, pelaku, catatan). Panel **Ubah status**: hanya status berikutnya yang sah, catatan opsional, kurir + nomor resi wajib untuk "Dikirim" |
+| `GET /akun/pesanan` (`account.orders`) | Semua pesanan pembeli (10 per halaman, jumlah barang, total, resi) |
+| `GET /akun/pesanan/{nomor}` (`orders.show`) | Ditambah: kotak **Pengiriman** (kurir, nomor resi, tombol Lacak paket) dan **Riwayat status** |
+| `GET /akun` | Riwayat pesanan dipangkas ke 5 terbaru + tautan "Lihat semua pesanan" |
+| `GET /admin/pelanggan/{id}` | Nomor pesanan jadi tautan ke detail pesanan CMS |
+
+### Keputusan
+
+1. **Satu service status: `App\Services\OrderStatusService::transition(order, status, actor, catatan, resi)`.** Admin (`ChangeOrderStatus`), pembeli (`CancelOrder` → `ReleaseOrderStock`), job kedaluwarsa, dan **nanti webhook Midtrans (Tahap 6, actor `midtrans`) wajib lewat sini**. Di dalam `DB::transaction()` pesanan dikunci `lockForUpdate()`, status dibaca ulang, dicek `OrderStatus::canTransitionTo()`; gagal = `InvalidOrderTransition` (admin melihat pesan "mungkin statusnya sudah berubah"). Jadi klik ganda, tab lama, atau webhook ganda tidak berefek dua kali. `Order::transitionTo()` tetap menulis riwayat tapi hanya dipanggil service.
+2. **State machine tidak diubah**: menunggu pembayaran → dibayar → dikemas → dikirim → selesai; dibatalkan/kedaluwarsa hanya dari menunggu pembayaran; dana dikembalikan dari dibayar/dikemas. Admin tidak bisa memilih "Kedaluwarsa" (hanya sistem). Pesanan yang sudah dibayar tidak bisa "dibatalkan", pakai "Dana dikembalikan".
+3. **Stok kembali** (varian dikunci urut id, sama dengan PlaceOrder) untuk dibatalkan, kedaluwarsa, **dan dana dikembalikan** (barang belum keluar gudang karena refund hanya sebelum dikirim). Karena status dibaca ulang di dalam kunci, stok tidak pernah dikembalikan dua kali. Saat dibayar, `stock_reserved_until` dikosongkan supaya job kedaluwarsa tidak menyentuhnya.
+4. **"Dibayar" manual** sampai Midtrans ada; di CMS ada pengingat "tandai hanya setelah uang benar-benar masuk". Di Tahap 6 tombol ini bisa disembunyikan/dibatasi setelah webhook aktif.
+5. **Resi**: kolom baru `orders.tracking_courier` + `tracking_number` (migrasi `2027_01_04_000001`, juga `refunded_at` dan indeks `created_at`). Wajib saat "Dikirim" (dicek di Action dan di service): kurir dari daftar `config('shipping.tracking_couriers')` (bawaan kurir pilihan pembeli), nomor 6–40 huruf/angka/tanda hubung, disimpan huruf besar. **Tautan lacak** satu pola untuk semua kurir: `SHIPPING_TRACKING_URL` (bawaan `https://cekresi.com/?noresi={number}`), bisa ditimpa per kurir di `shipping.tracking_urls`. Resi tidak bisa diubah setelah dikirim (belum ada form koreksi).
+6. **Riwayat** memakai tabel `order_status_histories` yang sudah ada: status lama/baru, `actor` (`system`, `customer:<id>`, `admin:<id>`), catatan (`reason`, maks. 255), waktu. CMS menampilkan nama admin dan waktu WITA. **Catatan admin ikut tampil ke pembeli** di riwayat halaman pesanannya (diberi tahu di form).
+7. **Email status** (`App\Mail\OrderStatusMail`, template `mail/order-status` gaya brand yang sama dengan email lain, Bahasa Indonesia, versi teks): pesanan diterima (dari PlaceOrder, dengan batas bayar), dibayar, dikirim (kurir, resi, tautan lacak), selesai, dibatalkan/kedaluwarsa. Dikemas dan dana dikembalikan tidak berkirim email. Lewat **antrean database** (`ShouldQueue`, `afterCommit`, 3 percobaan, jeda 1 dan 5 menit) yang dijalankan cron `schedule:run` (bagian 14).
+8. **Email gagal tidak membatalkan status**: `OrderNotifier` dipanggil setelah transaksi selesai, semua error saat mengantrekan ditangkap dan dicatat `Log::error` (nomor pesanan, jenis email, pesan error). Gagal kirim di worker = job gagal di `failed_jobs` + log Laravel; pesanan tetap.
+9. **Toggle email** di CMS > Pesanan (bawah daftar), disimpan di `site_settings` kunci `order_emails` dan langsung berlaku (tanpa draf; bukan bagian `SiteSetting::KEYS` supaya tidak ikut terbit/buang draf tema). Bawaan semua aktif.
+10. **Akses**: CMS lewat gate `access-admin` + `OrderPolicy::manage`; pembeli hanya pesanannya sendiri (`OrderPolicy::view`, query lewat `$user->orders()`); pesanan orang lain = 403, nomor tidak dikenal = 404.
+
+### Sebelum live (Hostinger)
+
+- **Cron wajib** (bagian 14): `* * * * * php artisan schedule:run`. Tanpa cron, email status tidak terkirim dan pesanan tidak kedaluwarsa.
+- **SMTP**: isi `MAIL_MAILER=smtp` dan kredensial kotak email domain di `.env` server (bagian 14), aktifkan SPF/DKIM/DMARC. Selama SMTP belum ada, job email gagal dan tercatat di `failed_jobs`; setelah SMTP benar bisa dikirim ulang dengan `php artisan queue:retry all`.
+- Cek tautan lacak `cekresi.com` masih menerima `?noresi=`; kalau tidak, ganti `SHIPPING_TRACKING_URL` (atau per kurir).
+
+### Belum dikerjakan / ditunda
+
+- **Midtrans (Tahap 6)**: webhook memanggil `OrderStatusService::transition(..., OrderStatus::Paid, 'midtrans', ...)`; job kedaluwarsa cek API Midtrans dulu (komentar di `ReleaseExpiredOrdersCommand`).
+- Resi otomatis / pesan pickup / pelacakan status lewat Biteship Order API.
+- Koreksi resi setelah dikirim, catatan internal yang tidak terlihat pembeli, cetak label/invoice, ekspor CSV pesanan, laporan penjualan.
+- Email ke admin saat ada pesanan baru.
+- Teks halaman pesanan & email belum masuk `SiteTexts` (masih di `lang/id/*.php`).
+

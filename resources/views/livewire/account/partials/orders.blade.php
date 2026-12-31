@@ -1,4 +1,4 @@
-{{-- Riwayat pesanan (20 terbaru). Tahap 7: nomor resi ditampilkan setelah pesanan dikirim. --}}
+{{-- Riwayat pesanan (5 terbaru); semua pesanan di /akun/pesanan. --}}
 @php
     /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\Order> $orders */
     use App\Support\Rupiah;
@@ -25,5 +25,6 @@
                 </li>
             @endforeach
         </ul>
+        <a href="{{ route('account.orders') }}" wire:navigate class="mt-4 inline-block text-xs font-semibold tracking-[0.14em] uppercase underline underline-offset-4 hover:text-accent">{{ __('store.account.orders_all') }} &rarr;</a>
     @endif
 </section>

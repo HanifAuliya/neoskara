@@ -26,4 +26,26 @@ return [
 
     // Batas wajar ongkir satu pesanan; angka di luar ini dianggap jawaban API yang salah.
     'max_price' => (int) env('SHIPPING_MAX_PRICE', 2_000_000),
+
+    /*
+     * Tautan lacak paket di halaman & email pesanan. `{number}` diganti nomor resi, `{courier}` kode kurir.
+     * Satu tautan cek resi untuk semua kurir; per kurir bisa ditimpa di `tracking_urls`.
+     */
+    'tracking_url' => env('SHIPPING_TRACKING_URL', 'https://cekresi.com/?noresi={number}'),
+    'tracking_urls' => [],
+
+    // Kurir yang bisa dipilih admin saat mengisi resi (kode => nama tampilan).
+    'tracking_couriers' => [
+        'jne' => 'JNE',
+        'jnt' => 'J&T Express',
+        'sicepat' => 'SiCepat',
+        'pos' => 'POS Indonesia',
+        'anteraja' => 'AnterAja',
+        'tiki' => 'TIKI',
+        'ninja' => 'Ninja Xpress',
+        'idexpress' => 'ID Express',
+        'lion' => 'Lion Parcel',
+        'wahana' => 'Wahana',
+        'other' => 'Kurir lain',
+    ],
 ];

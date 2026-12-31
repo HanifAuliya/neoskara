@@ -13,6 +13,7 @@ use App\Livewire\Account\Addresses as AccountAddresses;
 use App\Livewire\Account\Dashboard as AccountDashboard;
 use App\Livewire\Account\ForgotPassword;
 use App\Livewire\Account\Login;
+use App\Livewire\Account\Orders as AccountOrders;
 use App\Livewire\Account\OrderShow;
 use App\Livewire\Account\Register;
 use App\Livewire\Account\ResetPassword;
@@ -59,6 +60,7 @@ Route::middleware('auth')->group(function (): void {
         ->name('verification.verify');
     Route::livewire('/akun', AccountDashboard::class)->middleware('verified')->name('account');
     Route::livewire('/akun/alamat', AccountAddresses::class)->middleware('verified')->name('account.addresses');
+    Route::livewire('/akun/pesanan', AccountOrders::class)->middleware('verified')->name('account.orders');
     Route::livewire('/akun/pesanan/{order}', OrderShow::class)->middleware('verified')->name('orders.show');
     Route::livewire('/checkout', CheckoutPage::class)->middleware('verified')->name('checkout');
 });

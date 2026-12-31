@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Support\Orders\TrackingLink;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -34,11 +35,14 @@ use LogicException;
  * @property string $courier_service
  * @property string $courier_service_name
  * @property string|null $courier_etd
+ * @property string|null $tracking_courier
+ * @property string|null $tracking_number
  * @property Carbon|null $stock_reserved_until
  * @property Carbon|null $paid_at
  * @property Carbon|null $shipped_at
  * @property Carbon|null $completed_at
  * @property Carbon|null $cancelled_at
+ * @property Carbon|null $refunded_at
  * @property string|null $notes
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -82,8 +86,8 @@ class Order extends Model
     }
 
     /**
-     * Ubah status sesuai state machine dan catat riwayatnya. Pemanggil yang menyimpan pesanan,
-     * di dalam transaksi yang sama.
+     * Ubah status sesuai state machine dan catat riwayatnya. Hanya dipanggil OrderStatusService
+     * (stok, resi, email) di dalam transaksinya; jangan dipanggil langsung dari tempat lain.
      */
     public function transitionTo(OrderStatus $next, string $actor, ?string $reason = null): void
     {
@@ -98,6 +102,7 @@ class Order extends Model
             OrderStatus::Shipped => $this->shipped_at = now(),
             OrderStatus::Completed => $this->completed_at = now(),
             OrderStatus::Cancelled, OrderStatus::Expired => $this->cancelled_at = now(),
+            OrderStatus::Refunded => $this->refunded_at = now(),
             default => null,
         };
         $this->save();
@@ -109,6 +114,16 @@ class Order extends Model
         $history->actor = $actor;
         $history->reason = $reason;
         $history->save();
+    }
+
+    public function trackingUrl(): ?string
+    {
+        return TrackingLink::url($this->tracking_courier, $this->tracking_number);
+    }
+
+    public function trackingCourierName(): string
+    {
+        return TrackingLink::courierName($this->tracking_courier);
     }
 
     /** Satu baris alamat untuk tampilan. */
@@ -140,6 +155,7 @@ class Order extends Model
             'shipped_at' => 'datetime',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 }

@@ -32,6 +32,36 @@ class OrderStatusHistory extends Model
         return $this->belongsTo(Order::class);
     }
 
+    /** `system`, `customer`, `admin`, `midtrans`, ... (bagian sebelum titik dua di `actor`). */
+    public function actorType(): string
+    {
+        return explode(':', $this->actor, 2)[0];
+    }
+
+    public function actorId(): ?int
+    {
+        $parts = explode(':', $this->actor, 2);
+
+        return isset($parts[1]) && ctype_digit($parts[1]) ? (int) $parts[1] : null;
+    }
+
+    /**
+     * Nama pelaku untuk CMS. `$adminNames` = id admin => nama (dimuat sekali per halaman).
+     *
+     * @param  array<int, string>  $adminNames
+     */
+    public function actorLabel(array $adminNames = []): string
+    {
+        return match ($this->actorType()) {
+            'admin' => isset($adminNames[(int) $this->actorId()])
+                ? __('admin.orders.actor.admin', ['name' => $adminNames[(int) $this->actorId()]])
+                : __('admin.orders.actor.admin_deleted'),
+            'customer' => __('admin.orders.actor.customer'),
+            'midtrans' => __('admin.orders.actor.midtrans'),
+            default => __('admin.orders.actor.system'),
+        };
+    }
+
     protected function casts(): array
     {
         return [

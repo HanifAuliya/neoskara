@@ -35,6 +35,19 @@
             </section>
         @endif
 
+        @if ($order->tracking_number)
+            <section class="mt-8 border border-ink bg-surface-raised p-5 sm:p-7" aria-labelledby="order-tracking-title" data-order-tracking>
+                <h2 id="order-tracking-title" class="text-2xl">{{ __('store.order.tracking_title') }}</h2>
+                @if ($order->shipped_at)
+                    <p class="mt-2 text-sm text-ink-muted">{{ __('store.order.shipped_at', ['date' => $order->shipped_at->timezone('Asia/Makassar')->translatedFormat('j F Y, H.i')]) }}</p>
+                @endif
+                <p class="mt-4 text-sm">{{ __('store.order.tracking_number') }}: <span class="font-bold">{{ $order->trackingCourierName() }}</span> · <span class="font-mono font-bold tracking-wider">{{ $order->tracking_number }}</span></p>
+                @if ($order->trackingUrl())
+                    <x-button :href="$order->trackingUrl()" target="_blank" rel="noopener noreferrer" size="sm" class="mt-5">{{ __('store.order.track') }} &nearr;</x-button>
+                @endif
+            </section>
+        @endif
+
         <section class="mt-8 border border-line bg-surface-raised p-5 sm:p-7" aria-labelledby="order-items-title">
             <h2 id="order-items-title" class="text-2xl">{{ __('store.order.items_title') }}</h2>
             <ul class="mt-5 divide-y divide-line">
@@ -63,6 +76,22 @@
             <p class="mt-4 text-sm font-semibold">{{ $address['recipient_name'] }} · {{ $address['phone'] }}</p>
             <p class="mt-1 text-sm text-ink-muted">{{ $order->addressSummary() }}</p>
             <p class="mt-4 text-sm">{{ $order->courier_name }} · {{ $order->courier_service_name }} @if ($order->courier_etd) <span class="text-ink-muted">({{ $order->courier_etd }})</span> @endif</p>
+        </section>
+
+        <section class="mt-8 border border-line bg-surface-raised p-5 sm:p-7" aria-labelledby="order-history-title" data-order-history>
+            <h2 id="order-history-title" class="text-2xl">{{ __('store.order.history_title') }}</h2>
+            <ol class="mt-5 space-y-4 border-l border-line pl-5 text-sm">
+                @foreach ($order->histories->reverse() as $history)
+                    <li wire:key="order-history-{{ $history->id }}" class="relative">
+                        <span class="absolute top-1.5 -left-[1.6rem] size-2.5 bg-accent" aria-hidden="true"></span>
+                        <p class="font-bold">{{ $history->to_status->label() }}</p>
+                        <p class="text-xs text-ink-muted">{{ __('store.order.history_at', ['date' => $history->created_at->timezone('Asia/Makassar')->translatedFormat('j F Y, H.i')]) }}</p>
+                        @if ($history->reason)
+                            <p class="mt-1 text-ink-muted">{{ $history->reason }}</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
         </section>
     </div>
 </x-container>

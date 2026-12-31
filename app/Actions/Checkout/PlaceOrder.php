@@ -19,6 +19,7 @@ use App\Shipping\ShippingRate;
 use App\Shipping\ShippingUnavailable;
 use App\Support\Cart\CartLimits;
 use App\Support\Checkout\OrderNumber;
+use App\Support\Orders\OrderNotifier;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -32,7 +33,7 @@ use LogicException;
  *
  * Di dalam satu transaksi: keranjang dan stok varian dikunci (`lockForUpdate`, urut id supaya
  * tidak deadlock), stok dikurangi sebagai reservasi, pesanan + snapshot barang dibuat, keranjang
- * dikosongkan. Stok kembali lewat CancelOrder atau ExpireOrder.
+ * dikosongkan. Stok kembali lewat OrderStatusService (batal, kedaluwarsa, dana dikembalikan).
  */
 final readonly class PlaceOrder
 {
@@ -40,6 +41,7 @@ final readonly class PlaceOrder
         private GetCartContents $getContents,
         private GetShippingRates $shippingRates,
         private CartLimits $limits,
+        private OrderNotifier $notifier,
     ) {}
 
     /**
@@ -83,7 +85,12 @@ final readonly class PlaceOrder
             throw $this->error('rate', __('store.checkout.rate_changed'));
         }
 
-        return DB::transaction(fn (): Order => $this->create($user, $cart, $address, $rate, $contents->weight(), $expectedTotal));
+        $order = DB::transaction(fn (): Order => $this->create($user, $cart, $address, $rate, $contents->weight(), $expectedTotal));
+
+        // Email "pesanan diterima" lewat antrean, setelah transaksi; gagal kirim tidak membatalkan pesanan.
+        $this->notifier->statusChanged($order);
+
+        return $order;
     }
 
     private function create(User $user, Cart $cart, Address $address, ShippingRate $rate, int $quotedWeight, int $expectedTotal): Order
