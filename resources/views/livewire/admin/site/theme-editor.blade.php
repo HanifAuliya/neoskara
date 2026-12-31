@@ -41,7 +41,7 @@
         <p role="status" class="border border-line bg-surface-raised px-4 py-2.5 text-sm">{{ session('status') }}</p>
     @endif
     @error('publish')
-        <p role="alert" class="border border-accent bg-ember/60 px-4 py-2.5 text-sm">{{ $message }}</p>
+        <p role="alert" class="border border-accent bg-notice px-4 py-2.5 text-sm">{{ $message }}</p>
     @enderror
 
     <div class="grid min-h-0 flex-1 gap-4 lg:grid-cols-[25rem_minmax(0,1fr)]">
@@ -72,7 +72,7 @@
                         <h2 class="admin-heading">{{ __('admin.theme.contrast') }}</h2>
                         @forelse ([...$issues['required'], ...$issues['suggested']] as $index => $issue)
                             @php($required = $index < count($issues['required']))
-                            <p @class(['border px-3 py-2 text-xs', 'border-accent bg-ember/60' => $required, 'border-flame/50' => ! $required])>
+                            <p @class(['border px-3 py-2 text-xs', 'border-accent bg-notice' => $required, 'border-flame/50' => ! $required])>
                                 {{ __($required ? 'admin.theme.contrast_error' : 'admin.theme.contrast_warning', ['text' => $colorLabel($issue[0]), 'background' => $colorLabel($issue[1]), 'ratio' => number_format($issue['ratio'], 2, ',', '.'), 'minimum' => number_format($issue['minimum'], 1, ',', '.')]) }}
                             </p>
                         @empty

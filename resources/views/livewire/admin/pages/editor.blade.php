@@ -53,7 +53,7 @@
     </div>
 
     @unless ($hasNavbar)
-        <p role="alert" class="border border-flame/50 bg-ember/60 px-4 py-2.5 text-sm">{{ __('admin.pages.no_navbar') }}</p>
+        <p role="alert" class="border border-flame/50 bg-notice px-4 py-2.5 text-sm">{{ __('admin.pages.no_navbar') }}</p>
     @endunless
 
     <div x-show="other" x-cloak role="status" class="flex flex-wrap items-center gap-3 border border-line bg-surface-raised px-4 py-2.5 text-sm">
