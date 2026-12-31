@@ -12,7 +12,7 @@
     <div class="{{ BlockLayout::inner($s) }}">
         <ul class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($photos as $photo)
-                <li class="img-skeleton group relative overflow-hidden" data-reveal style="--reveal-delay: {{ ($loop->index % 5) * 70 }}ms">
+                <li class="img-skeleton group relative overflow-hidden" data-reveal="photo" style="--reveal-delay: {{ ($loop->index % 5) * 70 }}ms">
                     <img
                         src="{{ \App\Support\PublicImage::url($photo['src']) }}"
                         @if ($srcset = \App\Support\PublicImage::srcset($photo['src'])) srcset="{{ $srcset }}" sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" @endif
@@ -32,7 +32,7 @@
         <header class="mt-6 grid gap-3 md:mt-8 md:grid-cols-[1fr_auto] md:items-end" data-reveal>
             <div>
                 <x-kicker>{{ $content['kicker'] }}</x-kicker>
-                <h2 id="{{ $headingId }}" class="mt-1 font-display-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-none font-medium">{{ $content['title'] }}</h2>
+                <h2 id="{{ $headingId }}" class="mt-1 font-display-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-none font-medium" data-reveal="title" style="--reveal-delay: 120ms">{{ $content['title'] }}</h2>
             </div>
             @if (filled($content['text']))
                 <p class="block-measure max-w-md text-sm text-ink-muted md:text-right">{{ $content['text'] }}</p>
