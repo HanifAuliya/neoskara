@@ -1,5 +1,5 @@
-<div class="admin-card">
-    <img src="{{ asset('images/brand/logo-white.png') }}" alt="Neoskara" width="217" height="59" class="mb-8 h-auto w-36">
+<div class="admin-card bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+    <img src="{{ asset('images/brand/wordmark-black.png') }}" alt="Neoskara" width="450" height="84" class="mb-8 h-auto w-36">
 
     <h1 class="mb-6 text-2xl">{{ __('admin.auth.heading') }}</h1>
 

@@ -195,7 +195,7 @@
                 </form>
                 <x-admin.field-error for="testEmail" />
                 @if ($notice)
-                    <p role="status" class="border border-flame/40 bg-ember/60 px-3 py-2 text-sm">{{ $notice }}</p>
+                    <p role="status" class="border border-flame/40 bg-notice px-3 py-2 text-sm">{{ $notice }}</p>
                 @endif
                 <p class="form-help">{{ __('admin.campaigns.test_help') }}</p>
             </section>

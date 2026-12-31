@@ -13,7 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="grid min-h-screen place-items-center bg-surface px-4 py-12 font-sans">
+    <body class="grid min-h-screen place-items-center bg-surface-raised px-4 py-12 font-sans">
         <main id="main-content" class="w-full max-w-sm">
             {{ $slot }}
         </main>

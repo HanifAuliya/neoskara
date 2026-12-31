@@ -13,7 +13,7 @@
 
     <div aria-live="polite" class="mt-6 space-y-2 empty:mt-0">
         @foreach ($notices as $notice)
-            <div role="status" wire:key="checkout-notice-{{ md5($notice) }}" class="border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ $notice }}</div>
+            <div role="status" wire:key="checkout-notice-{{ md5($notice) }}" class="border border-flame/40 bg-notice px-4 py-3 text-sm">{{ $notice }}</div>
         @endforeach
         @foreach ($errorsList as $message)
             <div role="alert" wire:key="checkout-error-{{ md5($message) }}" class="border border-accent/60 bg-surface-raised px-4 py-3 text-sm" data-checkout-error>{{ $message }}</div>

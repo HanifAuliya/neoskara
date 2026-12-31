@@ -3,14 +3,16 @@
     'ratio' => 'aspect-[3/4.6]',
     'priority' => false,
     'fill' => false,
+    'sizes' => '100vw',
 ])
 
 {{-- Foto dengan keterangan dan titik fokus yang diatur dari CMS. Foto tanpa src (belum diunggah) tidak ditampilkan.
      `fill` = memenuhi induknya (latar blok), rasio diabaikan. --}}
 @if (filled($photo['src'] ?? null))
-<figure {{ $attributes->class(['grain m-0 overflow-hidden bg-surface-raised', 'relative' => ! $fill, 'absolute inset-0' => $fill]) }}>
+<figure {{ $attributes->class(['img-skeleton grain m-0 overflow-hidden', 'relative' => ! $fill, 'absolute inset-0' => $fill]) }}>
     <img
         src="{{ \App\Support\PublicImage::url($photo['src']) }}"
+        @if ($srcset = \App\Support\PublicImage::srcset($photo['src'])) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif
         alt="{{ $photo['alt'] }}"
         @if ($priority) fetchpriority="high" @else loading="lazy" @endif
         decoding="async"

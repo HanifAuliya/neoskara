@@ -1,6 +1,6 @@
 <x-auth-card :title="__('store.auth.forgot_title')" :intro="__('store.auth.forgot_intro')">
     @if ($sent)
-        <div role="status" class="mb-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ __('store.auth.forgot_sent') }}</div>
+        <div role="status" class="mb-6 border border-flame/40 bg-notice px-4 py-3 text-sm">{{ __('store.auth.forgot_sent') }}</div>
     @endif
 
     <form wire:submit="send" class="space-y-5" novalidate>

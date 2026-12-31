@@ -6,11 +6,11 @@ namespace App\Actions\Admin\Campaigns;
 
 use App\Models\EmailCampaign;
 use App\Models\User;
+use App\Support\ImageOptimizer;
 use App\Support\PublicImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use RuntimeException;
 
 final class SaveCampaign
 {
@@ -30,10 +30,8 @@ final class SaveCampaign
         $newHero = null;
 
         if ($hero !== null) {
-            $newHero = $hero->store(PublicImage::UPLOAD_PREFIX.'campaigns', PublicImage::DISK);
-            if ($newHero === false) {
-                throw new RuntimeException('Gagal menyimpan foto kampanye.');
-            }
+            // JPEG, bukan WebP: foto ini ikut dikirim di email.
+            $newHero = ImageOptimizer::store($hero, PublicImage::UPLOAD_PREFIX.'campaigns', 'jpg');
         }
 
         try {

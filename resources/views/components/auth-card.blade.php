@@ -10,7 +10,7 @@
         @endif
 
         @if (session('status'))
-            <div role="status" class="mt-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ session('status') }}</div>
+            <div role="status" class="mt-6 border border-flame/40 bg-notice px-4 py-3 text-sm">{{ session('status') }}</div>
         @endif
 
         <div class="mt-8">

@@ -36,7 +36,8 @@
                 @endif
                 <div class="hero-intro block-actions flex flex-wrap justify-center gap-3" style="--intro-delay: 400ms">
                     @foreach ($buttons as $link)
-                        <x-button :href="$link['href']" :variant="$loop->first ? 'light' : 'outline'" size="lg" class="min-w-44">{{ $link['label'] }}</x-button>
+                        {{-- Tombol garis putih di atas foto (mockup): foto tetap terlihat, tulisan tetap terbaca. --}}
+                        <x-button :href="$link['href']" variant="outline" size="lg" class="min-w-44 rounded-md border-white/90 bg-black/35 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-black">{{ $link['label'] }}</x-button>
                     @endforeach
                 </div>
             @else

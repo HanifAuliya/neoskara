@@ -28,7 +28,10 @@
     --color-surface: #ffffff;
     --color-surface-raised: #f4f3f1;
     --color-surface-strong: #ebe9e5;
-    --color-surface-deep: #0a0a0a;
+    /* Latar kolom isian (input, daftar di CMS): putih di tema terang, hitam pekat di bagian gelap. */
+    --color-surface-deep: #ffffff;
+    /* Latar kotak pemberitahuan: tipis di tema terang, bara gelap di bagian gelap. */
+    --color-notice: #fdf0ea;
 
     --color-accent: #d71920;
     --color-accent-hover: #b0141a;
@@ -103,6 +106,7 @@
     --color-ink-subtle: #7d7972;
     --color-line: rgb(243 241 237 / 0.14);
     --color-flame: #f39a2b;
+    --color-notice: rgb(59 26 13 / 0.6);
     color: var(--color-ink);
     color-scheme: dark;
 }
@@ -111,7 +115,8 @@
     --color-surface: #ffffff;
     --color-surface-raised: #f4f3f1;
     --color-surface-strong: #ebe9e5;
-    --color-surface-deep: #0a0a0a;
+    --color-surface-deep: #ffffff;
+    --color-notice: #fdf0ea;
     --color-ink: #0a0a0a;
     --color-ink-muted: #5c5853;
     --color-ink-subtle: #8a8681;
@@ -223,6 +228,44 @@
 
     .animate-marquee,
     .animate-marquee-slow {
+        animation: none;
+    }
+}
+
+/*
+ * Tempat foto selama foto dimuat: kotak berkilau pelan seukuran foto (rasio sudah dipesan lewat aspect-*,
+ * jadi halaman tidak melompat), lalu foto muncul perlahan. Hanya aktif dengan JavaScript (.js) supaya foto
+ * tidak pernah tersembunyi kalau skrip gagal; app.js memberi data-loaded saat foto selesai dimuat.
+ */
+.img-skeleton {
+    background-color: var(--color-surface-raised);
+}
+
+.js .img-skeleton:has(img:not([data-loaded])) {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-surface) 70%, transparent) 50%, transparent 70%);
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.js .img-skeleton img {
+    transition: opacity 0.45s ease;
+}
+
+.js .img-skeleton img:not([data-loaded]) {
+    opacity: 0;
+}
+
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 120% 0;
+    }
+    to {
+        background-position: -120% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .img-skeleton:has(img:not([data-loaded])) {
         animation: none;
     }
 }
