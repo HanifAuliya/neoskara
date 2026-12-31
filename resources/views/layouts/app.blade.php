@@ -23,7 +23,13 @@
             {{ __('store.skip_to_content') }}
         </a>
 
-        @include('blocks.list', [...$siteRegions['header'], 'prefix' => 'header-', 'region' => 'header'])
+        @php
+            // Pita berjalan dan navbar ikut menempel bersama saat digulir, seperti di mockup.
+            $stickyHeader = collect($siteRegions['header']['blocks'])->contains(fn (array $block): bool => $block['type'] === 'navbar' && ($block['settings']['sticky'] ?? 'yes') === 'yes' && ($block['settings']['transparent'] ?? 'no') !== 'yes');
+        @endphp
+        <div @class(['sticky top-0 z-50' => $stickyHeader])>
+            @include('blocks.list', [...$siteRegions['header'], 'prefix' => 'header-', 'region' => 'header'])
+        </div>
 
         <main id="main-content" class="flex-1">
             @if (session('notice'))

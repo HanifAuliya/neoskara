@@ -15,7 +15,8 @@
     // Logo di tengah menyisakan separuh lebar untuk menu, jadi menu lengkap baru tampil mulai layar xl.
     $wide = $centerLogo && $items !== [];
     $deskMenu = $wide ? 'hidden xl:block' : 'hidden lg:block';
-    $mobileOnly = $wide ? 'xl:hidden' : 'lg:hidden';
+    // Dengan logo di tengah, tombol menu tetap tampil di desktop (mockup): membuka menu lengkap + akun.
+    $mobileOnly = $wide ? '' : 'lg:hidden';
     $linkClass = 'relative whitespace-nowrap py-1.5 text-[13px] font-semibold tracking-[0.14em] uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100';
     $iconClass = 'inline-grid size-11 place-items-center rounded-full hover:bg-ink/10';
     // Latar bawaan: transparan di atas hero sampai halaman digulir, atau gelap semi-transparan.
