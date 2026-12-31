@@ -174,9 +174,9 @@ final class HomeContent
                 'anchor' => 'shop',
                 'settings' => [],
                 'content' => [
-                    'kicker' => 'Neoskara Indonesia',
-                    'title' => 'Koleksi terbaru',
-                    'note' => 'Harga masih contoh sampai produk resmi dirilis.',
+                    'kicker' => 'Volume 2',
+                    'title' => 'PVB Collection',
+                    'note' => '',
                 ],
             ],
             [

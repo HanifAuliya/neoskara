@@ -191,6 +191,8 @@ return [
         'search_placeholder' => 'Cari kaos, hoodie, ...',
         'filters' => 'Filter',
         'categories' => 'Kategori',
+        'availability' => 'Ketersediaan',
+        'availability_in_stock' => 'Hanya yang tersedia',
         'open_filters' => 'Buka filter',
         'close_filters' => 'Tutup filter',
         'show_results' => 'Lihat :count produk',

@@ -55,6 +55,14 @@ it('filters by size and skips sold out variants of that size', function (): void
     expect(searchNames(new ProductFilter(sizes: ['XL'])))->toBe(['Ada XL']);
 });
 
+it('filters to products that still have stock', function (): void {
+    catalogProduct(['name' => 'Ada stok'], [['M', 'hitam', 150000, 0], ['L', 'hitam', 150000, 1]]);
+    catalogProduct(['name' => 'Habis'], [['M', 'hitam', 150000, 0]]);
+
+    expect(searchNames(new ProductFilter(inStock: true)))->toBe(['Ada stok'])
+        ->and(searchNames(new ProductFilter))->toHaveCount(2);
+});
+
 it('filters by color', function (): void {
     catalogProduct(['name' => 'Hitam'], [['M', 'hitam', 150000, 2]]);
     catalogProduct(['name' => 'Navy'], [['M', 'navy', 150000, 2]]);

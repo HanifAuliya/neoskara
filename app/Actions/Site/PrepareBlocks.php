@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class PrepareBlocks
 {
+    /** Beranda menampilkan dua baris tiga produk (mockup Hanif). */
+    private const int HOME_PRODUCT_LIMIT = 6;
+
     public function __construct(private readonly GetLatestProducts $latestProducts) {}
 
     /**
@@ -34,14 +37,14 @@ final class PrepareBlocks
         }
 
         $types = array_column($blocks, 'type');
-        $needsCategories = in_array('products', $types, true) || $this->usesCategoryLinks($blocks);
+        $needsCategories = $this->usesCategoryLinks($blocks);
 
         return [
             'blocks' => $blocks,
             'editing' => $editing,
             'data' => [
                 'categories' => $needsCategories ? Category::query()->topLevel()->ordered()->get() : new Collection,
-                'products' => in_array('products', $types, true) ? $this->latestProducts->handle() : new Collection,
+                'products' => in_array('products', $types, true) ? $this->latestProducts->handle(self::HOME_PRODUCT_LIMIT) : new Collection,
                 'elementProducts' => $this->elementProducts($blocks),
             ],
         ];

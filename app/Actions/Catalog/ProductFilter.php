@@ -28,6 +28,7 @@ final readonly class ProductFilter
         public ?int $maxPrice = null,
         public ?string $search = null,
         public ProductSort $sort = ProductSort::Newest,
+        public bool $inStock = false,
     ) {}
 
     /**
@@ -42,6 +43,7 @@ final readonly class ProductFilter
         mixed $maxPrice = null,
         mixed $search = null,
         mixed $sort = null,
+        bool $inStock = false,
     ): self {
         $min = self::price($minPrice);
         $max = self::price($maxPrice);
@@ -61,6 +63,7 @@ final readonly class ProductFilter
             maxPrice: $max,
             search: $search === '' ? null : $search,
             sort: (is_string($sort) ? ProductSort::tryFrom($sort) : null) ?? ProductSort::Newest,
+            inStock: $inStock,
         );
     }
 

@@ -5,11 +5,13 @@ declare(strict_types=1);
 use App\Enums\PageKind;
 use App\Livewire\Pages\Home;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Page;
 use App\Models\Product;
 use App\Support\BlockSchema;
 use App\Support\HomeContent;
 use Database\Seeders\CatalogSeeder;
+use Database\Seeders\PvbCatalogSeeder;
 use Database\Seeders\SitePagesSeeder;
 
 beforeEach(function (): void {
@@ -115,4 +117,23 @@ it('shows the social links in the footer and the WhatsApp button only with a num
     $footer->update(['published' => $blocks]);
 
     $this->get('/')->assertSee('https://wa.me/6281234567890', false);
+});
+
+it('seeds the Parisj Van Borneo collection with product and model photos', function (): void {
+    $this->seed(PvbCatalogSeeder::class);
+    $this->seed(PvbCatalogSeeder::class);
+
+    $products = Product::query()->where('slug', 'like', '%-parisj-van-borneo')->with('images', 'variants.size')->get();
+
+    expect($products)->toHaveCount(11)
+        ->and($products->firstWhere('slug', 'cap-parisj-van-borneo')?->variants->pluck('size.code')->all())->toBe(['ALL'])
+        ->and($products->firstWhere('slug', 'hoodie-parisj-van-borneo')?->images->first()?->path)->toBe('images/products/pvb/hoodie-front.jpg')
+        ->and(Collection::query()->where('slug', 'parisj-van-borneo')->firstOrFail()->products()->count())->toBe(11);
+
+    foreach ($products->flatMap->images as $image) {
+        expect(public_path($image->path))->toBeFile();
+    }
+
+    $this->get('/')->assertSeeInOrder(['PVB Collection', 'Boxy Shirt Parisj Van Borneo', 'Jersey Parisj Van Borneo'])
+        ->assertDontSee('Suit Parisj Van Borneo');
 });

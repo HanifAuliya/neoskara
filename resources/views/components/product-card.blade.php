@@ -45,7 +45,7 @@
     </div>
 
     <div class="pt-3.5">
-        <h3 class="text-[15px] leading-snug font-semibold max-sm:text-sm">
+        <h3 class="text-sm leading-snug font-semibold tracking-[0.04em] uppercase max-sm:text-[13px]">
             <a href="{{ $url }}" wire:navigate class="after:absolute after:inset-0 hover:underline">{{ $product->name }}</a>
         </h3>
         <p class="mt-0.5 text-[13px] text-ink-muted">{{ $product->colorLabel() }}</p>

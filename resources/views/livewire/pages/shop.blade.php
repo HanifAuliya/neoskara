@@ -76,6 +76,20 @@
                 </div>
 
                 <div class="space-y-8 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-5 max-lg:py-6 lg:sticky lg:top-28 lg:border lg:border-line lg:p-6">
+                    <label class="relative hidden lg:block">
+                        <span class="sr-only">{{ __('store.catalog.search') }}</span>
+                        <svg class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
+                        </svg>
+                        <input
+                            type="search"
+                            wire:model.live.debounce.400ms="search"
+                            maxlength="{{ \App\Actions\Catalog\ProductFilter::MAX_SEARCH_LENGTH }}"
+                            placeholder="{{ __('store.catalog.search_placeholder') }}"
+                            class="h-11 w-full rounded-(--radius-field) border border-line bg-surface pr-3 pl-10 text-sm placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+                        >
+                    </label>
+
                     @unless ($collection)
                         <nav aria-label="{{ __('store.catalog.categories') }}" class="hidden lg:block">
                             <h2 class="mb-3 text-xs leading-normal font-bold tracking-[0.18em] uppercase [font-stretch:normal]">{{ __('store.catalog.categories') }}</h2>
@@ -128,6 +142,17 @@
                     @endif
 
                     <fieldset>
+                        <legend class="mb-3 text-xs font-bold tracking-[0.18em] uppercase">{{ __('store.catalog.availability') }}</legend>
+                        <label class="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
+                            <input type="checkbox" wire:model.live="inStock" class="peer sr-only">
+                            <span class="grid size-4 place-items-center rounded-[3px] border border-ink/40 text-surface peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-flame" aria-hidden="true">
+                                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+                            </span>
+                            <span class="text-ink-muted peer-checked:text-ink">{{ __('store.catalog.availability_in_stock') }}</span>
+                        </label>
+                    </fieldset>
+
+                    <fieldset>
                         <legend class="mb-3 text-xs font-bold tracking-[0.18em] uppercase">{{ __('store.catalog.price') }}</legend>
                         <div class="grid grid-cols-2 gap-2">
                             @foreach (['minPrice' => 'price_min', 'maxPrice' => 'price_max'] as $field => $label)
@@ -161,7 +186,7 @@
             <section aria-labelledby="catalog-results" wire:loading.class="opacity-60" class="min-w-0 transition-opacity">
             {{-- Bilah atas: pencarian, urutan, tombol filter (mobile). --}}
             <div class="mb-6 flex flex-wrap items-center gap-3 border-b border-line pb-4">
-                <label class="relative min-w-0 flex-1 basis-56">
+                <label class="relative min-w-0 flex-1 basis-56 lg:hidden">
                     <span class="sr-only">{{ __('store.catalog.search') }}</span>
                     <svg class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
@@ -191,7 +216,11 @@
                     @endif
                 </button>
 
-                <label class="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                <p id="catalog-results" class="hidden text-[13px] text-ink-muted lg:block" aria-live="polite">
+                    {{ trans_choice('store.catalog.result_count', $products->total(), ['count' => $products->total()]) }}
+                </p>
+
+                <label class="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase lg:ml-auto">
                     <span class="max-sm:sr-only">{{ __('store.catalog.sort') }}</span>
                     <select wire:model.live="sort" class="h-11 rounded-(--radius-field) border border-line bg-surface-raised px-3 text-sm tracking-normal text-ink normal-case focus:border-ink focus:outline-none">
                         @foreach ($sortOptions as $option)
@@ -201,7 +230,7 @@
                 </label>
             </div>
 
-                <p id="catalog-results" class="mb-5 text-[13px] text-ink-muted" aria-live="polite">
+                <p class="mb-5 text-[13px] text-ink-muted lg:hidden">
                     {{ trans_choice('store.catalog.result_count', $products->total(), ['count' => $products->total()]) }}
                 </p>
 

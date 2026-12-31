@@ -40,6 +40,10 @@ final class SearchProducts
                 ->orWhereRaw("description like ? escape '!'", [$term]));
         }
 
+        if ($filter->inStock) {
+            $query->whereHas('variants', fn (Builder $variant) => $variant->where('stock', '>', 0));
+        }
+
         if ($filter->sizes !== [] || $filter->colors !== [] || $filter->minPrice !== null || $filter->maxPrice !== null) {
             // Satu varian harus memenuhi semua syarat sekaligus (mis. ukuran XL dan warna hitam di rentang harga).
             // Saat menyaring ukuran, varian yang habis tidak dihitung supaya hasilnya benar-benar bisa dibeli.

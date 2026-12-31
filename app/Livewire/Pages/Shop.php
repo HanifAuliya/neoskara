@@ -51,6 +51,9 @@ class Shop extends Component
     #[Url(except: 'terbaru')]
     public string $sort = 'terbaru';
 
+    #[Url(as: 'tersedia', except: false)]
+    public bool $inStock = false;
+
     public function mount(?Category $category = null, ?Collection $collection = null): void
     {
         $this->category = $category;
@@ -59,14 +62,14 @@ class Shop extends Component
 
     public function updated(string $property): void
     {
-        if (in_array(Str::before($property, '.'), ['search', 'sizes', 'colors', 'minPrice', 'maxPrice', 'sort'], true)) {
+        if (in_array(Str::before($property, '.'), ['search', 'sizes', 'colors', 'minPrice', 'maxPrice', 'sort', 'inStock'], true)) {
             $this->resetPage();
         }
     }
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'sizes', 'colors', 'minPrice', 'maxPrice');
+        $this->reset('search', 'sizes', 'colors', 'minPrice', 'maxPrice', 'inStock');
         $this->resetPage();
     }
 
@@ -81,6 +84,7 @@ class Shop extends Component
             colors: $this->colors,
             minPrice: $this->minPrice,
             maxPrice: $this->maxPrice,
+            inStock: $this->inStock,
             search: $this->search,
             sort: $this->sort,
         );
@@ -98,9 +102,9 @@ class Shop extends Component
             'sortOptions' => ProductSort::cases(),
             'pageTitle' => $title,
             'hasFilters' => $filter->sizes !== [] || $filter->colors !== [] || $filter->minPrice !== null
-                || $filter->maxPrice !== null || $filter->search !== null,
+                || $filter->maxPrice !== null || $filter->search !== null || $filter->inStock,
             'activeFilterCount' => count($filter->sizes) + count($filter->colors)
-                + (int) ($filter->minPrice !== null || $filter->maxPrice !== null),
+                + (int) ($filter->minPrice !== null || $filter->maxPrice !== null) + (int) $filter->inStock,
         ])->title($title)->layoutData(['description' => $description]);
     }
 

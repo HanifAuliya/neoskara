@@ -132,6 +132,14 @@
 }
 
 /* Judul bergaya tulisan tangan (About Us), selalu Playfair miring apa pun font tema. */
+@utility font-display-serif {
+    font-family: 'Playfair Display Variable', Georgia, serif;
+    font-style: normal;
+    font-stretch: normal;
+    text-transform: none;
+    letter-spacing: -0.01em;
+}
+
 @utility font-script {
     font-family: 'Playfair Display Variable', Georgia, serif;
     font-style: italic;

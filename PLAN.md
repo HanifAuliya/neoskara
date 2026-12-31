@@ -606,3 +606,9 @@ Bahan: mockup web, dokumen "WEB UI NEOSKARA", logo, dan foto dari folder WEBSITE
 **Shop**: filter di kolom kiri (kategori, ukuran, warna, harga) yang menempel saat digulir; pencarian dan urutan di atas daftar produk 3 kolom. Di HP, kategori tetap berupa tombol yang bisa digeser (dengan pudar di kanan sebagai tanda) dan filter lain di laci.
 
 Belum dikerjakan: nomor WhatsApp (menunggu Hanif), halaman Info (retur, pengiriman, cara pesan, panduan ukuran; tautannya masih `#`), form kontak dari dokumen mockup.
+
+**Lanjutan 31 Des 2026 (mockup HOMEPAGE, SHOP, ABOUT US, COMMUNITY + katalog Volume 2):**
+- Katalog **Parisj Van Borneo** (11 produk) dari folder katalog Hanif masuk lewat `PvbCatalogSeeder`, terpisah dari `CatalogSeeder` supaya test tetap memakai katalog kecil. Foto produk depan/belakang dipotong otomatis dari papan katalog (latar putih, 4:5) di `public/images/products/pvb/`, lalu foto model. Harga Rp299.000 sesuai mockup; stok (10 per ukuran), bahan, dan berat masih contoh. Topi memakai ukuran baru `ALL`. Kategori baru: Jersey & Polo, Topi. Koleksi `parisj-van-borneo`.
+- Beranda: blok produk menampilkan 6 produk terbaru dalam 3 kolom tanpa tombol kategori (judul "PVB Collection"); nama produk di kartu huruf kapital.
+- Shop: pencarian pindah ke dalam kolom filter di desktop; filter baru **Hanya yang tersedia** (`?tersedia=1`, `ProductFilter::$inStock`).
+- Community: foto jadi petak rapat seukuran (5 kolom di desktop) dengan judul serif di bawahnya, lalu ajakan Instagram.
