@@ -43,7 +43,7 @@
     </div>
 
     @if ($invalidRange)
-        <p role="alert" class="mb-6 border border-accent/50 bg-ember/60 px-4 py-3 text-sm">{{ __('admin.analytics.invalid_range', ['days' => \App\Support\Analytics\DateRange::MAX_DAYS]) }}</p>
+        <p role="alert" class="mb-6 border border-accent/50 bg-notice px-4 py-3 text-sm">{{ __('admin.analytics.invalid_range', ['days' => \App\Support\Analytics\DateRange::MAX_DAYS]) }}</p>
     @endif
 
     <div wire:loading.class="opacity-60" class="transition-opacity">

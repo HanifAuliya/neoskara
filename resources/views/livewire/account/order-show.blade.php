@@ -18,7 +18,7 @@
 
         <div aria-live="polite">
             @if ($notice)
-                <div role="status" wire:key="order-notice-{{ md5($notice) }}" class="mt-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ $notice }}</div>
+                <div role="status" wire:key="order-notice-{{ md5($notice) }}" class="mt-6 border border-flame/40 bg-notice px-4 py-3 text-sm">{{ $notice }}</div>
             @endif
             @if ($error)
                 <div role="alert" wire:key="order-error-{{ md5($error) }}" class="mt-6 border border-accent/60 bg-surface-raised px-4 py-3 text-sm">{{ $error }}</div>

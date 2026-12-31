@@ -14,7 +14,7 @@
 
         <div aria-live="polite">
             @if ($notice)
-                <div role="status" wire:key="address-notice-{{ md5($notice) }}" class="mt-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ $notice }}</div>
+                <div role="status" wire:key="address-notice-{{ md5($notice) }}" class="mt-6 border border-flame/40 bg-notice px-4 py-3 text-sm">{{ $notice }}</div>
             @endif
         </div>
 

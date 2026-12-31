@@ -28,7 +28,10 @@
     --color-surface: #ffffff;
     --color-surface-raised: #f4f3f1;
     --color-surface-strong: #ebe9e5;
-    --color-surface-deep: #0a0a0a;
+    /* Latar kolom isian (input, daftar di CMS): putih di tema terang, hitam pekat di bagian gelap. */
+    --color-surface-deep: #ffffff;
+    /* Latar kotak pemberitahuan: tipis di tema terang, bara gelap di bagian gelap. */
+    --color-notice: #fdf0ea;
 
     --color-accent: #d71920;
     --color-accent-hover: #b0141a;
@@ -103,6 +106,7 @@
     --color-ink-subtle: #7d7972;
     --color-line: rgb(243 241 237 / 0.14);
     --color-flame: #f39a2b;
+    --color-notice: rgb(59 26 13 / 0.6);
     color: var(--color-ink);
     color-scheme: dark;
 }
@@ -111,7 +115,8 @@
     --color-surface: #ffffff;
     --color-surface-raised: #f4f3f1;
     --color-surface-strong: #ebe9e5;
-    --color-surface-deep: #0a0a0a;
+    --color-surface-deep: #ffffff;
+    --color-notice: #fdf0ea;
     --color-ink: #0a0a0a;
     --color-ink-muted: #5c5853;
     --color-ink-subtle: #8a8681;

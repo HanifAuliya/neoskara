@@ -74,7 +74,7 @@ final class BlockLayout
     private const array BACKGROUND = [
         'surface' => 'bg-surface',
         'raised' => 'bg-surface-raised',
-        'deep' => 'bg-surface-deep',
+        'deep' => 'tone-dark bg-surface-deep',
         // Nada hitam/putih tetap: warna teks, garis, dan kartu di dalam blok ikut berubah (lihat .tone-* di app.css).
         'black' => 'tone-dark bg-surface',
         'white' => 'tone-light bg-surface',

@@ -1,6 +1,6 @@
 <x-auth-card :title="__('store.auth.signin_title')" :intro="$sentTo === null ? __('store.auth.signin_intro') : null">
     @if ($loginError)
-        <div role="alert" class="mb-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ $loginError }}</div>
+        <div role="alert" class="mb-6 border border-flame/40 bg-notice px-4 py-3 text-sm">{{ $loginError }}</div>
     @endif
 
     @if ($sentTo === null)

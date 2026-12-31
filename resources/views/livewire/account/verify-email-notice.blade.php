@@ -1,6 +1,6 @@
 <x-auth-card :title="__('store.auth.verify_title')" :intro="__('store.auth.verify_text', ['email' => $email])">
     @if ($message)
-        <div role="status" class="mb-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ $message }}</div>
+        <div role="status" class="mb-6 border border-flame/40 bg-notice px-4 py-3 text-sm">{{ $message }}</div>
     @endif
 
     <div class="flex flex-wrap items-center gap-4">
