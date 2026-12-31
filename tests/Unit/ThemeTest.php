@@ -12,7 +12,7 @@ it('computes WCAG contrast ratios', function (): void {
 it('falls back to the default theme for invalid values', function (): void {
     $theme = Theme::normalize(['colors' => ['accent' => 'url(evil)', 'ink' => '#ABCDEF'], 'font_body' => 'x', 'radius' => 'lg']);
 
-    expect($theme['colors']['accent'])->toBe('#e0301e')
+    expect($theme['colors']['accent'])->toBe('#d71920')
         ->and($theme['colors']['ink'])->toBe('#abcdef')
         ->and($theme['font_body'])->toBe('archivo')
         ->and($theme['radius'])->toBe('lg');

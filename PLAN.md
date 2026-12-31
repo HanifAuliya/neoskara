@@ -580,3 +580,29 @@ Belum dikerjakan, menunggu pilihan Hanif: urutan blok beranda (daftar produk seb
 4. **Beranda dibuka dengan banner lebar.** Blok hero dengan posisi media "background" sekarang tampil sebagai banner setinggi layar: foto memenuhi lebar (foto kedua berdampingan mulai tablet), gradasi dari warna latar tema, teks di kiri bawah. Bawaan `HomeContent` memakai mode ini; urutan beranda di database lokal diubah jadi hero → marquee → products → dst. Titik fokus foto tetap diatur dari CMS.
 5. **Bagian "Dari Kota Apam"** tidak lagi memakai kartu kotak dengan ilustrasi CSS warna-warni; diganti daftar bernomor (01–04) dengan garis atas yang menyala warna aksen saat disorot. Kolom `icon` di CMS masih ada tapi tidak digambar.
 6. **Animasi halus**: teks banner naik bergantian dan foto pelan-pelan mendekat sekali saat halaman dibuka; animasi muncul `data-reveal` dipercepat (0,6 dtk) dan kartu dalam daftar muncul bergantian lewat `--reveal-delay`. Semua mati jika pengguna memilih kurangi gerakan (`prefers-reduced-motion`).
+
+## 20. Revisi tampilan dari mockup Hanif (31 Des 2026)
+
+Bahan: mockup web, dokumen "WEB UI NEOSKARA", logo, dan foto dari folder WEBSITE kiriman Hanif. Permintaannya bukan menyalin persis, tapi merapikan proporsi warna dan penempatan. Branch `revisi-tampilan` (dari `perbaikan-ui`).
+
+**Arah warna berubah** dari streetwear gelap ke **putih sebagai dasar, hitam untuk bagian bercerita, merah sebagai aksen**. Supaya foto produk menonjol dan merah tidak ramai:
+- Tema bawaan (`Theme::DEFAULT_COLORS`, `@theme` di `app.css`) jadi terang: latar #ffffff, teks #0a0a0a, aksen #d71920.
+- Kelas `tone-dark` / `tone-light` menimpa variabel warna di dalam satu blok, jadi blok bisa hitam di halaman putih (dan sebaliknya) tanpa warna yang ditulis langsung. Pilihan latar blok di CMS bertambah "Hitam" dan "Putih".
+- Merah dipakai untuk pita berjalan di atas header, tombol aksi, harga diskon, dan judul script About Us.
+
+**Blok CMS baru** (semua bisa diubah dari editor halaman):
+- `story`: cerita dengan judul script, paragraf, kalimat penutup, foto, dan tautan (About Us).
+- `gallery`: galeri foto bergaya masonry, sampai 30 foto (Community / #NeoFCteam).
+- `archive`: satu tema rilis dengan foto yang bisa digeser dan penjelasannya (Archive).
+- `socials`: ikon media sosial "Find us" dan tombol WhatsApp mengambang. Tombol WhatsApp tersembunyi selama nomornya kosong; nomor 08… diubah ke 628….
+- `marquee` dapat gaya "pita" (pita merah kecil dengan ikon emblem) selain gaya tulisan besar.
+
+**Isi bawaan baru** (`HomeContent`):
+- Header: pita merah NEOSKARA INDONESIA, menu Shop / About Us / Community / Archive di kiri, logo huruf di tengah, ikon cari/akun/keranjang di kanan. Dengan logo di tengah, menu lengkap baru tampil mulai `xl` supaya tidak bertabrakan dengan logo.
+- Beranda: banner foto kampanye terbaru selebar layar dengan tombol "Shop here" (judul hero dikosongkan, h1 tetap ada untuk pembaca layar), lalu koleksi terbaru dengan tombol "Lihat semua produk" di tengah, lalu kampanye #SaveBorneo berlatar hitam. Blok marquee, komunitas, dan Kota Apam tetap tersedia sebagai templat.
+- Footer hitam: Find us (Instagram, YouTube, Facebook, TikTok, Threads), langganan email, emblem, kolom Shop / Neoskara / Info.
+- Halaman About Us, Community, dan Archive dibuat `SitePagesSeeder` kalau belum ada (halaman yang sudah ada tidak ditimpa). Teks Archive masih ringkas dan perlu dilengkapi Hanif dari CMS.
+
+**Shop**: filter di kolom kiri (kategori, ukuran, warna, harga) yang menempel saat digulir; pencarian dan urutan di atas daftar produk 3 kolom. Di HP, kategori tetap berupa tombol yang bisa digeser (dengan pudar di kanan sebagai tanda) dan filter lain di laci.
+
+Belum dikerjakan: nomor WhatsApp (menunggu Hanif), halaman Info (retur, pengiriman, cara pesan, panduan ukuran; tautannya masih `#`), form kontak dari dokumen mockup.

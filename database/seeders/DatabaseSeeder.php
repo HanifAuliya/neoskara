@@ -22,6 +22,6 @@ class DatabaseSeeder extends Seeder
             'password' => 'password',
         ]);
 
-        $this->call(CatalogSeeder::class);
+        $this->call([CatalogSeeder::class, SitePagesSeeder::class]);
     }
 }

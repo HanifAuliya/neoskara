@@ -19,7 +19,7 @@ final class BlockLayout
         'align' => ['auto', 'left', 'center', 'right'],
         'width' => ['auto', 'contained', 'narrow', 'full'],
         'spacing' => ['auto', 'none', 'sm', 'md', 'lg', 'xl'],
-        'background' => ['auto', 'surface', 'raised', 'deep', 'ember', 'navy', 'accent', 'ink', 'transparent', 'custom'],
+        'background' => ['auto', 'surface', 'raised', 'deep', 'black', 'white', 'ember', 'navy', 'accent', 'ink', 'transparent', 'custom'],
         'text_color' => ['auto', 'ink', 'muted', 'accent', 'flame', 'surface', 'on-accent', 'custom'],
         'title_size' => ['auto', 'sm', 'md', 'lg', 'xl'],
         'columns_layout' => ['equal', 'wide-left', 'wide-right', 'first-wide'],
@@ -45,6 +45,10 @@ final class BlockLayout
         'community' => ['media_position', 'align', 'width', 'spacing', 'title_size'],
         'hometown' => ['align', 'width', 'spacing', 'title_size'],
         'newsletter' => ['align', 'width', 'spacing', 'title_size', 'border'],
+        'story' => ['align', 'width', 'spacing', 'title_size'],
+        'gallery' => ['align', 'width', 'spacing', 'title_size', 'border'],
+        'archive' => ['media_position', 'width', 'spacing', 'title_size', 'border'],
+        'socials' => ['align', 'spacing', 'border'],
         'section' => ['align', 'width', 'spacing', 'columns_layout', 'valign', 'gap', 'border'],
         'announcement' => ['align', 'spacing'],
         'navbar' => ['logo_position', 'menu_position', 'sticky', 'transparent', 'logo_size', 'width', 'border'],
@@ -55,7 +59,7 @@ final class BlockLayout
     /** Preset per elemen di blok "Bagian bebas". */
     public const array ELEMENT_OPTIONS = [
         'align' => ['auto', 'left', 'center', 'right'],
-        'background' => ['auto', 'surface', 'raised', 'deep', 'ember', 'navy', 'accent', 'ink', 'transparent', 'custom'],
+        'background' => ['auto', 'surface', 'raised', 'deep', 'black', 'white', 'ember', 'navy', 'accent', 'ink', 'transparent', 'custom'],
         'text_color' => ['auto', 'ink', 'muted', 'accent', 'flame', 'surface', 'on-accent', 'custom'],
     ];
 
@@ -71,6 +75,9 @@ final class BlockLayout
         'surface' => 'bg-surface',
         'raised' => 'bg-surface-raised',
         'deep' => 'bg-surface-deep',
+        // Nada hitam/putih tetap: warna teks, garis, dan kartu di dalam blok ikut berubah (lihat .tone-* di app.css).
+        'black' => 'tone-dark bg-surface',
+        'white' => 'tone-light bg-surface',
         'ember' => 'bg-ember',
         'navy' => 'bg-navy',
         'accent' => 'bg-accent',
@@ -166,7 +173,7 @@ final class BlockLayout
     public static function default(string $type, string $key): string
     {
         return match ($key) {
-            'media_position' => $type === 'community' ? 'left' : 'right',
+            'media_position' => in_array($type, ['community', 'archive'], true) ? 'left' : 'right',
             'columns_layout' => $type === 'section' ? 'equal' : 'equal',
             'valign' => 'top',
             'gap' => 'md',

@@ -7,8 +7,13 @@
 @endphp
 
 @if ($media['background'])
-    {{-- Banner lebar: foto memenuhi layar (foto kedua tampil berdampingan mulai tablet), teks di kiri bawah. --}}
-    <section {{ $attrs->merge(['class' => 'hero-banner relative isolate flex min-h-[92svh] items-end md:min-h-[min(88svh,56rem)] overflow-hidden '.BlockLayout::section($s, 'pt-28 pb-12 md:pt-36 md:pb-20'), 'aria-labelledby' => $headingId]) }}>
+    @php
+        // Judul kosong = banner foto saja dengan tombol di tengah bawah (judul tetap ada untuk pembaca layar).
+        $minimal = blank($content['title']);
+        $buttons = array_values(array_filter([$content['primary'], $content['secondary']], fn (array $link): bool => filled($link['label']) && filled($link['href'])));
+    @endphp
+    {{-- Banner lebar: foto memenuhi layar (foto kedua berdampingan mulai tablet). Selalu bernada gelap karena di atas foto. --}}
+    <section {{ $attrs->merge(['class' => 'hero-banner tone-dark relative isolate flex overflow-hidden '.($minimal ? 'min-h-[78svh] items-end justify-center md:min-h-[min(82svh,54rem)] ' : 'min-h-[92svh] items-end md:min-h-[min(88svh,56rem)] ').BlockLayout::section($s, $minimal ? 'pt-24 pb-14 md:pb-20' : 'pt-28 pb-12 md:pt-36 md:pb-20'), 'aria-labelledby' => $headingId]) }}>
         <div @class(['absolute inset-0 -z-10 grid', 'md:grid-cols-2' => count($content['photos']) > 1]) aria-hidden="true">
             @foreach ($content['photos'] as $photo)
                 <div @class(['relative overflow-hidden', 'hidden md:block' => ! $loop->first])>
@@ -16,27 +21,43 @@
                 </div>
             @endforeach
         </div>
-        {{-- Gradasi dari warna latar tema supaya teks tetap terbaca di foto apa pun. --}}
-        <div class="absolute inset-0 -z-10 bg-linear-to-t from-surface via-surface/55 to-surface/15" aria-hidden="true"></div>
-        <div class="absolute inset-0 -z-10 hidden bg-linear-to-r from-surface/80 via-surface/30 to-transparent md:block" aria-hidden="true"></div>
+        @if ($minimal)
+            <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/60 via-black/10 to-black/0" aria-hidden="true"></div>
+        @else
+            <div class="absolute inset-0 -z-10 bg-linear-to-t from-surface via-surface/55 to-surface/15" aria-hidden="true"></div>
+            <div class="absolute inset-0 -z-10 hidden bg-linear-to-r from-surface/80 via-surface/30 to-transparent md:block" aria-hidden="true"></div>
+        @endif
 
         <div class="{{ BlockLayout::inner($s, 'relative w-full') }}">
-            <div class="block-measure max-w-3xl">
-                <div class="hero-intro" style="--intro-delay: 100ms"><x-kicker :parts="$content['kicker']" /></div>
-                <h1 id="{{ $headingId }}" class="mt-5 {{ BlockLayout::title($s, 'text-[clamp(3.5rem,10.5vw,10.5rem)]') }}">
-                    <span class="hero-intro block" style="--intro-delay: 200ms">{{ $content['title'] }}</span>
-                    @if (filled($content['title_outline']))
-                        <span class="hero-intro text-outline block" style="--intro-delay: 320ms">{{ $content['title_outline'] }}</span>
-                    @endif
-                </h1>
+            @if ($minimal)
+                <h1 id="{{ $headingId }}" class="sr-only">{{ config('app.name') }}</h1>
                 @if (filled($content['lead']))
-                    <p class="hero-intro block-measure mt-6 max-w-[30em] text-base text-ink-muted lg:text-lg" style="--intro-delay: 460ms">{{ $content['lead'] }}</p>
+                    <p class="hero-intro mx-auto mb-6 max-w-xl text-center text-sm tracking-[0.04em] text-ink md:text-base" style="--intro-delay: 250ms">{{ $content['lead'] }}</p>
                 @endif
-                <div class="hero-intro block-actions mt-8 flex flex-wrap gap-3" style="--intro-delay: 580ms">
-                    <x-button :href="$content['primary']['href']">{{ $content['primary']['label'] }}</x-button>
-                    <x-button :href="$content['secondary']['href']" variant="outline">{{ $content['secondary']['label'] }}</x-button>
+                <div class="hero-intro block-actions flex flex-wrap justify-center gap-3" style="--intro-delay: 400ms">
+                    @foreach ($buttons as $link)
+                        <x-button :href="$link['href']" :variant="$loop->first ? 'light' : 'outline'" size="lg" class="min-w-44">{{ $link['label'] }}</x-button>
+                    @endforeach
                 </div>
-            </div>
+            @else
+                <div class="block-measure max-w-3xl">
+                    <div class="hero-intro" style="--intro-delay: 100ms"><x-kicker :parts="$content['kicker']" /></div>
+                    <h1 id="{{ $headingId }}" class="mt-5 {{ BlockLayout::title($s, 'text-[clamp(3.5rem,10.5vw,10.5rem)]') }}">
+                        <span class="hero-intro block" style="--intro-delay: 200ms">{{ $content['title'] }}</span>
+                        @if (filled($content['title_outline']))
+                            <span class="hero-intro text-outline block" style="--intro-delay: 320ms">{{ $content['title_outline'] }}</span>
+                        @endif
+                    </h1>
+                    @if (filled($content['lead']))
+                        <p class="hero-intro block-measure mt-6 max-w-[30em] text-base text-ink-muted lg:text-lg" style="--intro-delay: 460ms">{{ $content['lead'] }}</p>
+                    @endif
+                    <div class="hero-intro block-actions mt-8 flex flex-wrap gap-3" style="--intro-delay: 580ms">
+                        @foreach ($buttons as $link)
+                            <x-button :href="$link['href']" :variant="$loop->first ? 'primary' : 'outline'">{{ $link['label'] }}</x-button>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         @if (filled($content['tag'] ?? null))
@@ -59,7 +80,9 @@
                 @endif
                 <div class="block-actions mt-9 flex flex-wrap gap-3">
                     <x-button :href="$content['primary']['href']">{{ $content['primary']['label'] }}</x-button>
-                    <x-button :href="$content['secondary']['href']" variant="outline">{{ $content['secondary']['label'] }}</x-button>
+                    @if (filled($content['secondary']['label']) && filled($content['secondary']['href']))
+                        <x-button :href="$content['secondary']['href']" variant="outline">{{ $content['secondary']['label'] }}</x-button>
+                    @endif
                 </div>
             </div>
 

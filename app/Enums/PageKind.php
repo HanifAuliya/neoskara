@@ -22,9 +22,9 @@ enum PageKind: string
     public function blockTypes(): array
     {
         return match ($this) {
-            self::Page => ['hero', 'section', 'products', 'campaign', 'community', 'hometown', 'marquee', 'newsletter'],
+            self::Page => ['hero', 'section', 'products', 'campaign', 'community', 'hometown', 'story', 'gallery', 'archive', 'marquee', 'newsletter', 'socials'],
             self::Header => ['announcement', 'navbar', 'marquee', 'section'],
-            self::Footer => ['footer_links', 'footer_bottom', 'section', 'newsletter', 'marquee'],
+            self::Footer => ['footer_links', 'footer_bottom', 'socials', 'section', 'newsletter', 'marquee'],
         };
     }
 

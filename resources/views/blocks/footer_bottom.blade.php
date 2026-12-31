@@ -13,7 +13,7 @@
 @endphp
 
 {{-- Garis atas dipasang di dalam container (selebar isi), bukan selebar layar. --}}
-<div {{ $attrs->merge(['class' => BlockLayout::section([...$s, 'border' => 'none'], 'pt-12 pb-7', 'bg-surface-deep').' text-xs tracking-[0.08em] text-ink-muted uppercase']) }}>
+<div {{ $attrs->merge(['class' => BlockLayout::section([...$s, 'border' => 'none'], 'pt-12 pb-7', 'tone-dark bg-surface').' text-xs tracking-[0.08em] text-ink-muted uppercase']) }}>
     <div class="{{ BlockLayout::inner(['width' => $s['width']], 'flex flex-wrap gap-2 pt-5 '.BlockLayout::border($s).' '.$justify) }}">
         @if (filled($content['left']))
             <p>{{ $fill($content['left']) }}</p>

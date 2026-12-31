@@ -15,13 +15,13 @@ final class Theme
 {
     /** Tema bawaan Neoskara (sama dengan @theme di resources/css/app.css). */
     public const array DEFAULT_COLORS = [
-        'surface' => '#0b0b0c',
-        'surface_raised' => '#141416',
-        'ink' => '#f1ece4',
-        'ink_muted' => '#9b968e',
-        'accent' => '#e0301e',
+        'surface' => '#ffffff',
+        'surface_raised' => '#f4f3f1',
+        'ink' => '#0a0a0a',
+        'ink_muted' => '#5c5853',
+        'accent' => '#d71920',
         'on_accent' => '#ffffff',
-        'flame' => '#f39a2b',
+        'flame' => '#c2410c',
         'ember' => '#3b1a0d',
         'navy' => '#1e2a47',
     ];
@@ -115,7 +115,8 @@ final class Theme
             '--color-surface' => $c['surface'],
             '--color-surface-raised' => $c['surface_raised'],
             '--color-surface-strong' => self::mix($c['surface_raised'], $c['ink'], 0.06),
-            '--color-surface-deep' => self::mix($c['surface'], '#000000', 0.35),
+            // Tema terang: "gelap" berarti hitam (footer dsb.), bukan abu-abu hasil campuran putih.
+            '--color-surface-deep' => self::luminance($c['surface']) < 0.4 ? self::mix($c['surface'], '#000000', 0.35) : '#0a0a0a',
             '--color-ink' => $c['ink'],
             '--color-ink-muted' => $c['ink_muted'],
             '--color-ink-subtle' => self::mix($c['ink_muted'], $c['surface'], 0.3),

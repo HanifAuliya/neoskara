@@ -23,7 +23,17 @@ return [
         'close_menu' => 'Tutup menu',
     ],
 
+    'story' => [
+        'find_us' => 'Temukan kami di Instagram',
+    ],
+
+    'archive' => [
+        'previous' => 'Foto sebelumnya',
+        'next' => 'Foto berikutnya',
+    ],
+
     'footer' => [
+        'whatsapp' => 'Chat lewat WhatsApp',
         'address' => 'Neoskara Indonesia. Barabai, Hulu Sungai Tengah, Kalimantan Selatan.',
         'shop' => 'Shop',
         'all_products' => 'Semua produk',
@@ -180,6 +190,7 @@ return [
         'search' => 'Cari produk',
         'search_placeholder' => 'Cari kaos, hoodie, ...',
         'filters' => 'Filter',
+        'categories' => 'Kategori',
         'open_filters' => 'Buka filter',
         'close_filters' => 'Tutup filter',
         'show_results' => 'Lihat :count produk',

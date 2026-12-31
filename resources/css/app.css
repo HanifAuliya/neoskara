@@ -6,13 +6,14 @@
 @import '@fontsource-variable/space-grotesk/wght.css';
 @import '@fontsource-variable/oswald/wght.css';
 @import '@fontsource-variable/playfair-display/wght.css';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 /*
- * Tema brand Neoskara: gelap, streetwear, aksen merah-oranye dari logo.
- * Sumber: desain github.com/HanifAuliya/neoskara-ui (PLAN.md, keputusan #5).
+ * Tema brand Neoskara: dasar putih supaya foto produk menonjol, bagian hitam (.tone-dark) untuk banner,
+ * About Us, dan footer, merah hanya untuk aksen. Revisi dari mockup Hanif (PLAN.md bagian 20).
  * Komponen hanya memakai nama token; ganti nilai di sini saja.
  */
 @theme {
@@ -20,19 +21,19 @@
     --font-serif: 'Cinzel', 'Trajan Pro', Georgia, serif;
     --font-heading: var(--font-sans);
 
-    --color-ink: #f1ece4;
-    --color-ink-muted: #9b968e;
-    --color-ink-subtle: #6f6b65;
-    --color-line: rgb(241 236 228 / 0.12);
-    --color-surface: #0b0b0c;
-    --color-surface-raised: #141416;
-    --color-surface-strong: #1c1c1f;
-    --color-surface-deep: #070708;
+    --color-ink: #0a0a0a;
+    --color-ink-muted: #5c5853;
+    --color-ink-subtle: #8a8681;
+    --color-line: rgb(10 10 10 / 0.12);
+    --color-surface: #ffffff;
+    --color-surface-raised: #f4f3f1;
+    --color-surface-strong: #ebe9e5;
+    --color-surface-deep: #0a0a0a;
 
-    --color-accent: #e0301e;
-    --color-accent-hover: #b8220f;
+    --color-accent: #d71920;
+    --color-accent-hover: #b0141a;
     --color-on-accent: #ffffff;
-    --color-flame: #f39a2b;
+    --color-flame: #c2410c;
     --color-ember: #3b1a0d;
     --color-navy: #1e2a47;
     --color-gold: #d8b04c;
@@ -46,6 +47,7 @@
     --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     --animate-marquee: marquee 36s linear infinite;
+    --animate-marquee-slow: marquee 60s linear infinite;
 
     @keyframes marquee {
         to {
@@ -57,7 +59,7 @@
 @layer base {
     html {
         @apply scroll-smooth bg-surface text-ink antialiased;
-        color-scheme: dark;
+        color-scheme: light;
         scroll-padding-top: 5rem;
     }
 
@@ -87,6 +89,38 @@
     }
 }
 
+/*
+ * Nada tetap untuk bagian tertentu, tidak ikut tema CMS: hitam (banner, About Us, footer) dan putih.
+ * Variabel warna diganti di elemen itu saja, jadi semua token di dalamnya ikut berubah.
+ */
+.tone-dark {
+    --color-surface: #0a0a0a;
+    --color-surface-raised: #161616;
+    --color-surface-strong: #202020;
+    --color-surface-deep: #000000;
+    --color-ink: #f3f1ed;
+    --color-ink-muted: #b3aea6;
+    --color-ink-subtle: #7d7972;
+    --color-line: rgb(243 241 237 / 0.14);
+    --color-flame: #f39a2b;
+    color: var(--color-ink);
+    color-scheme: dark;
+}
+
+.tone-light {
+    --color-surface: #ffffff;
+    --color-surface-raised: #f4f3f1;
+    --color-surface-strong: #ebe9e5;
+    --color-surface-deep: #0a0a0a;
+    --color-ink: #0a0a0a;
+    --color-ink-muted: #5c5853;
+    --color-ink-subtle: #8a8681;
+    --color-line: rgb(10 10 10 / 0.12);
+    --color-flame: #c2410c;
+    color: var(--color-ink);
+    color-scheme: light;
+}
+
 /* Huruf berongga untuk judul besar dan marquee. */
 @utility text-outline {
     color: transparent;
@@ -95,6 +129,15 @@
     @media (width >= 40rem) {
         -webkit-text-stroke-width: 1.5px;
     }
+}
+
+/* Judul bergaya tulisan tangan (About Us), selalu Playfair miring apa pun font tema. */
+@utility font-script {
+    font-family: 'Playfair Display Variable', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-stretch: normal;
+    letter-spacing: -0.02em;
 }
 
 /* Teks tampilan besar (marquee, menu HP, judul kartu) ikut font judul dari tema. */
@@ -170,7 +213,8 @@
         transition: none;
     }
 
-    .animate-marquee {
+    .animate-marquee,
+    .animate-marquee-slow {
         animation: none;
     }
 }

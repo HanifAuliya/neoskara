@@ -17,8 +17,8 @@ beforeEach(function (): void {
 
 it('renders the Neoskara default theme as CSS variables', function (): void {
     $this->get('/')
-        ->assertSee('--color-accent: #e0301e;', false)
-        ->assertSee('--color-surface: #0b0b0c;', false)
+        ->assertSee('--color-accent: #d71920;', false)
+        ->assertSee('--color-surface: #ffffff;', false)
         ->assertSee('data-button-style="solid"', false);
 });
 
@@ -33,7 +33,7 @@ it('keeps theme changes in the draft until published', function (): void {
 
     expect(SiteSetting::for('theme')->draft['colors']['accent'])->toBe('#1d4ed8');
 
-    $this->get('/')->assertSee('--color-accent: #e0301e;', false);
+    $this->get('/')->assertSee('--color-accent: #d71920;', false);
     $this->get(route('admin.preview', Page::home()))->assertSee('--color-accent: #1d4ed8;', false)->assertSee("'Oswald Variable'", false);
     $this->get(route('shop', ['pratinjau' => 1]))->assertSee('--color-accent: #1d4ed8;', false);
 
@@ -49,7 +49,7 @@ it('only shows drafts to admins, even with the preview flag', function (): void 
     Livewire::test(ThemeEditor::class)->set('theme.colors.accent', '#1d4ed8');
 
     auth()->logout();
-    $this->get(route('shop', ['pratinjau' => 1]))->assertSee('--color-accent: #e0301e;', false)->assertDontSee('#1d4ed8');
+    $this->get(route('shop', ['pratinjau' => 1]))->assertSee('--color-accent: #d71920;', false)->assertDontSee('#1d4ed8');
 
     $this->actingAs(User::factory()->create());
     $this->get(route('shop', ['pratinjau' => 1]))->assertDontSee('#1d4ed8');
@@ -71,21 +71,21 @@ it('rejects anything but hex colors and known presets', function (string $proper
 
 it('refuses to publish when text would be unreadable, but warns for softer pairs', function (): void {
     $component = Livewire::test(ThemeEditor::class)
-        ->set('theme.colors.ink', '#111111')
+        ->set('theme.colors.ink', '#eeeeee')
         ->assertHasNoErrors()
         ->assertSee('kontrasnya')
         ->call('publish')
         ->assertHasErrors('publish');
 
-    expect(SiteSetting::for('theme')->published['colors']['ink'])->toBe('#f1ece4');
+    expect(SiteSetting::for('theme')->published['colors']['ink'])->toBe('#0a0a0a');
 
-    $component->set('theme.colors.ink', '#f1ece4')
-        ->set('theme.colors.ink_muted', '#333333')
+    $component->set('theme.colors.ink', '#0a0a0a')
+        ->set('theme.colors.ink_muted', '#bbbbbb')
         ->assertSee(__('admin.theme.colors.ink_muted'))
         ->call('publish')
         ->assertHasNoErrors();
 
-    expect(SiteSetting::for('theme')->published['colors']['ink_muted'])->toBe('#333333');
+    expect(SiteSetting::for('theme')->published['colors']['ink_muted'])->toBe('#bbbbbb');
 });
 
 it('resets to the Neoskara theme and discards drafts', function (): void {

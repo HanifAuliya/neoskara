@@ -31,14 +31,14 @@
                     <span aria-current="page" class="text-ink">{{ __('store.nav.shop') }}</span>
                 @endif
             </nav>
-            <h1 class="mt-3 text-[clamp(3rem,8vw,6.5rem)]">{{ $pageTitle }}</h1>
+            <h1 class="mt-3 text-[clamp(2.25rem,5vw,3.75rem)]">{{ $pageTitle }}</h1>
         </x-container>
     @endif
 
     <x-container class="pt-6 pb-16 md:pt-10 md:pb-28">
         {{-- Kategori: tautan biasa supaya tiap kategori punya URL sendiri. --}}
         @unless ($collection)
-            <nav aria-label="{{ __('store.catalog.filters') }}" class="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            <nav aria-label="{{ __('store.catalog.categories') }}" class="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_85%,transparent)] lg:hidden">
                 @foreach ([null, ...$options['categories']] as $item)
                     @php($current = $item === null ? $category === null : $category?->is($item))
                     <a
@@ -51,49 +51,7 @@
             </nav>
         @endunless
 
-        {{-- Bilah atas: pencarian, urutan, tombol filter (mobile). --}}
-        <div class="flex flex-wrap items-center gap-3 border-y border-line py-3.5">
-            <label class="relative min-w-0 flex-1 basis-56">
-                <span class="sr-only">{{ __('store.catalog.search') }}</span>
-                <svg class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
-                </svg>
-                <input
-                    id="catalog-search"
-                    type="search"
-                    wire:model.live.debounce.400ms="search"
-                    maxlength="{{ \App\Actions\Catalog\ProductFilter::MAX_SEARCH_LENGTH }}"
-                    placeholder="{{ __('store.catalog.search_placeholder') }}"
-                    class="h-11 w-full rounded-(--radius-field) border border-line bg-surface-raised pr-3 pl-10 text-sm placeholder:text-ink-subtle focus:border-ink focus:outline-none"
-                >
-            </label>
-
-            <button
-                type="button"
-                x-on:click="filtersOpen = true"
-                aria-controls="catalog-filters"
-                x-bind:aria-expanded="filtersOpen.toString()"
-                aria-expanded="false"
-                class="inline-flex h-11 items-center gap-2 rounded-(--radius-field) border border-line px-4 text-xs font-bold tracking-[0.14em] uppercase hover:border-ink lg:hidden"
-            >
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
-                {{ __('store.catalog.filters') }}
-                @if ($activeFilterCount > 0)
-                    <span class="grid size-5 place-items-center rounded-full bg-accent text-[10px] text-on-accent">{{ $activeFilterCount }}</span>
-                @endif
-            </button>
-
-            <label class="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
-                <span class="max-sm:sr-only">{{ __('store.catalog.sort') }}</span>
-                <select wire:model.live="sort" class="h-11 rounded-(--radius-field) border border-line bg-surface-raised px-3 text-sm tracking-normal text-ink normal-case focus:border-ink focus:outline-none">
-                    @foreach ($sortOptions as $option)
-                        <option value="{{ $option->value }}">{{ $option->label() }}</option>
-                    @endforeach
-                </select>
-            </label>
-        </div>
-
-        <div class="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[15rem_1fr] lg:gap-12">
+        <div class="grid gap-8 lg:grid-cols-[15rem_1fr] lg:gap-12 xl:grid-cols-[16.5rem_1fr]">
             {{-- Latar gelap drawer filter di mobile. --}}
             <div
                 x-show="filtersOpen"
@@ -117,7 +75,29 @@
                     </button>
                 </div>
 
-                <div class="space-y-8 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-5 max-lg:py-6">
+                <div class="space-y-8 max-lg:flex-1 max-lg:overflow-y-auto max-lg:px-5 max-lg:py-6 lg:sticky lg:top-28 lg:border lg:border-line lg:p-6">
+                    @unless ($collection)
+                        <nav aria-label="{{ __('store.catalog.categories') }}" class="hidden lg:block">
+                            <h2 class="mb-3 text-xs leading-normal font-bold tracking-[0.18em] uppercase [font-stretch:normal]">{{ __('store.catalog.categories') }}</h2>
+                            <ul class="space-y-0.5">
+                                @foreach ([null, ...$options['categories']] as $item)
+                                    @php($current = $item === null ? $category === null : $category?->is($item))
+                                    <li>
+                                        <a
+                                            href="{{ $item ? route('categories.show', $item) : route('shop') }}"
+                                            wire:navigate
+                                            @if ($current) aria-current="page" @endif
+                                            class="group flex items-center gap-3 py-1.5 text-sm text-ink-muted transition-colors hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+                                        >
+                                            <span class="size-4 rounded-[3px] border border-ink/40 transition-colors group-aria-[current=page]:border-ink group-aria-[current=page]:bg-ink" aria-hidden="true"></span>
+                                            {{ $item->name ?? __('store.catalog.all_categories') }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </nav>
+                    @endunless
+
                     @if ($options['sizes']->isNotEmpty())
                         <fieldset>
                             <legend class="mb-3 text-xs font-bold tracking-[0.18em] uppercase">{{ __('store.catalog.size') }}</legend>
@@ -178,7 +158,49 @@
                 </div>
             </aside>
 
-            <section aria-labelledby="catalog-results" wire:loading.class="opacity-60" class="transition-opacity">
+            <section aria-labelledby="catalog-results" wire:loading.class="opacity-60" class="min-w-0 transition-opacity">
+            {{-- Bilah atas: pencarian, urutan, tombol filter (mobile). --}}
+            <div class="mb-6 flex flex-wrap items-center gap-3 border-b border-line pb-4">
+                <label class="relative min-w-0 flex-1 basis-56">
+                    <span class="sr-only">{{ __('store.catalog.search') }}</span>
+                    <svg class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
+                    </svg>
+                    <input
+                        id="catalog-search"
+                        type="search"
+                        wire:model.live.debounce.400ms="search"
+                        maxlength="{{ \App\Actions\Catalog\ProductFilter::MAX_SEARCH_LENGTH }}"
+                        placeholder="{{ __('store.catalog.search_placeholder') }}"
+                        class="h-11 w-full rounded-(--radius-field) border border-line bg-surface-raised pr-3 pl-10 text-sm placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+                    >
+                </label>
+
+                <button
+                    type="button"
+                    x-on:click="filtersOpen = true"
+                    aria-controls="catalog-filters"
+                    x-bind:aria-expanded="filtersOpen.toString()"
+                    aria-expanded="false"
+                    class="inline-flex h-11 items-center gap-2 rounded-(--radius-field) border border-line px-4 text-xs font-bold tracking-[0.14em] uppercase hover:border-ink lg:hidden"
+                >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+                    {{ __('store.catalog.filters') }}
+                    @if ($activeFilterCount > 0)
+                        <span class="grid size-5 place-items-center rounded-full bg-accent text-[10px] text-on-accent">{{ $activeFilterCount }}</span>
+                    @endif
+                </button>
+
+                <label class="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                    <span class="max-sm:sr-only">{{ __('store.catalog.sort') }}</span>
+                    <select wire:model.live="sort" class="h-11 rounded-(--radius-field) border border-line bg-surface-raised px-3 text-sm tracking-normal text-ink normal-case focus:border-ink focus:outline-none">
+                        @foreach ($sortOptions as $option)
+                            <option value="{{ $option->value }}">{{ $option->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+
                 <p id="catalog-results" class="mb-5 text-[13px] text-ink-muted" aria-live="polite">
                     {{ trans_choice('store.catalog.result_count', $products->total(), ['count' => $products->total()]) }}
                 </p>

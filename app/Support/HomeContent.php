@@ -27,6 +27,7 @@ final class HomeContent
     /** Jenis blok yang punya view; blok lain diabaikan supaya data CMS yang salah tidak merusak halaman. */
     public const array BLOCK_TYPES = [
         'hero', 'marquee', 'products', 'campaign', 'community', 'hometown', 'newsletter', 'section',
+        'story', 'gallery', 'archive', 'socials',
         'announcement', 'navbar', 'footer_links', 'footer_bottom',
     ];
 
@@ -39,22 +40,26 @@ final class HomeContent
     {
         return [
             [
-                'type' => 'announcement',
+                'type' => 'marquee',
                 'anchor' => null,
-                'settings' => ['background' => 'accent', 'text_color' => 'on-accent', 'align' => 'center'],
-                'content' => ['text' => 'Open pre-order', 'highlight' => '#SAVEBORNEO', 'suffix' => 'now', 'href' => '/#saveborneo'],
+                'settings' => ['border' => 'none'],
+                'content' => [
+                    'items' => ['Neoskara Indonesia'],
+                    'style' => 'ribbon',
+                    'icon' => ['src' => 'images/brand/emblem-white.png', 'alt' => '', 'caption' => '', 'focus' => '50% 50%'],
+                ],
             ],
             [
                 'type' => 'navbar',
                 'anchor' => null,
-                'settings' => [],
+                'settings' => ['logo_position' => 'center', 'menu_position' => 'left'],
                 'content' => [
-                    'logo' => ['src' => 'images/brand/logo.png', 'alt' => 'Neoskara Indonesia, beranda', 'caption' => '', 'focus' => '50% 50%'],
+                    'logo' => ['src' => 'images/brand/wordmark-black.png', 'alt' => 'Neoskara Indonesia, beranda', 'caption' => '', 'focus' => '50% 50%'],
                     'items' => [
                         ['label' => 'Shop', 'href' => '/shop', 'visible' => true, 'children' => []],
-                        ['label' => '#SaveBorneo', 'href' => '/koleksi/saveborneo', 'visible' => true, 'children' => []],
-                        ['label' => 'NeoFC', 'href' => '/#neofc', 'visible' => true, 'children' => []],
-                        ['label' => 'Kota Apam', 'href' => '/#tentang', 'visible' => true, 'children' => []],
+                        ['label' => 'About Us', 'href' => '/halaman/about-us', 'visible' => true, 'children' => []],
+                        ['label' => 'Community', 'href' => '/halaman/community', 'visible' => true, 'children' => []],
+                        ['label' => 'Archive', 'href' => '/halaman/archive', 'visible' => true, 'children' => []],
                     ],
                     'show_search' => true,
                     'show_account' => true,
@@ -73,28 +78,53 @@ final class HomeContent
     {
         return [
             [
+                'type' => 'socials',
+                'anchor' => null,
+                'settings' => ['background' => 'black'],
+                'content' => [
+                    'title' => 'Find us',
+                    'items' => [
+                        ['platform' => 'instagram', 'href' => 'https://www.instagram.com/neoskara/'],
+                        ['platform' => 'youtube', 'href' => 'https://youtube.com/@neoskara'],
+                        ['platform' => 'facebook', 'href' => 'https://www.facebook.com/profile.php?id=61571488271182'],
+                        ['platform' => 'tiktok', 'href' => 'https://www.tiktok.com/@neoskaraindonesia'],
+                        ['platform' => 'threads', 'href' => 'https://www.threads.com/@neoskara'],
+                    ],
+                    'whatsapp' => '',
+                    'whatsapp_message' => 'Halo Neoskara, saya mau tanya soal produk.',
+                ],
+            ],
+            [
+                'type' => 'newsletter',
+                'anchor' => 'newsletter',
+                'settings' => ['background' => 'black', 'border' => 'top'],
+                'content' => [
+                    'title' => 'Berlangganan email kami',
+                    'text' => 'Kabar rilis, pre-order, dan promo terbaru langsung ke email pian.',
+                ],
+            ],
+            [
                 'type' => 'footer_links',
                 'anchor' => null,
-                'settings' => ['background' => 'deep'],
+                'settings' => ['background' => 'black'],
                 'content' => [
-                    'logo' => ['src' => 'images/brand/logo-white.png', 'alt' => 'Neoskara', 'caption' => '', 'focus' => '50% 50%'],
+                    'logo' => ['src' => 'images/brand/emblem-white.png', 'alt' => 'Neoskara', 'caption' => '', 'focus' => '50% 50%'],
                     'address' => 'Neoskara Indonesia. Barabai, Hulu Sungai Tengah, Kalimantan Selatan.',
                     'columns' => [
                         ['title' => 'Shop', 'links' => [
                             ['kind' => 'link', 'label' => 'Semua produk', 'href' => '/shop'],
                             ['kind' => 'categories', 'label' => '', 'href' => ''],
-                            ['kind' => 'link', 'label' => '#SaveBorneo', 'href' => '/koleksi/saveborneo'],
-                            ['kind' => 'link', 'label' => 'NeoFC', 'href' => '/#neofc'],
                         ]],
-                        ['title' => 'Bantuan', 'links' => [
+                        ['title' => 'Neoskara', 'links' => [
+                            ['kind' => 'link', 'label' => 'About Us', 'href' => '/halaman/about-us'],
+                            ['kind' => 'link', 'label' => 'Community', 'href' => '/halaman/community'],
+                            ['kind' => 'link', 'label' => 'Archive', 'href' => '/halaman/archive'],
+                        ]],
+                        ['title' => 'Info', 'links' => [
+                            ['kind' => 'link', 'label' => 'Retur policy', 'href' => '#'],
+                            ['kind' => 'link', 'label' => 'Shipping', 'href' => '#'],
+                            ['kind' => 'link', 'label' => 'How to order', 'href' => '#'],
                             ['kind' => 'link', 'label' => 'Panduan ukuran', 'href' => '#'],
-                            ['kind' => 'link', 'label' => 'Cara pre-order', 'href' => '#'],
-                            ['kind' => 'link', 'label' => 'Pengiriman', 'href' => '#'],
-                            ['kind' => 'link', 'label' => 'Retur', 'href' => '#'],
-                        ]],
-                        ['title' => 'Ikuti', 'links' => [
-                            ['kind' => 'link', 'label' => 'Instagram @neoskara', 'href' => 'https://www.instagram.com/neoskara/', 'new_tab' => true],
-                            ['kind' => 'link', 'label' => '@neofcteam', 'href' => 'https://www.instagram.com/neofcteam/', 'new_tab' => true],
                         ]],
                     ],
                 ],
@@ -102,7 +132,7 @@ final class HomeContent
             [
                 'type' => 'footer_bottom',
                 'anchor' => null,
-                'settings' => ['background' => 'deep'],
+                'settings' => ['background' => 'black'],
                 'content' => ['left' => '© {tahun} Neoskara Indonesia', 'right' => 'Dari Barabai, Borneo'],
             ],
         ];
@@ -119,38 +149,24 @@ final class HomeContent
             [
                 'type' => 'hero',
                 'anchor' => null,
-                // Banner lebar dengan foto penuh sebagai pembuka beranda (permintaan Hanif, 28 Des 2026).
+                // Banner foto kampanye terbaru selebar layar dengan tombol di tengah (mockup Hanif, 31 Des 2026).
                 'settings' => ['media_position' => 'background'],
                 'content' => [
-                    'kicker' => ['Barabai', 'Hulu Sungai Tengah', 'Borneo'],
-                    'title' => 'Neoskara',
-                    'title_outline' => 'Indonesia',
-                    'lead' => 'Pakaian harian dari Barabai, Kota Apam di kaki Pegunungan Meratus. Potongan oversize, sablon bersih, dan cerita yang kami pakai dengan bangga.',
-                    'primary' => ['label' => 'Belanja sekarang', 'href' => '#shop'],
-                    'secondary' => ['label' => 'Pre-order #SaveBorneo', 'href' => '#saveborneo'],
+                    'kicker' => [],
+                    'title' => '',
+                    'title_outline' => '',
+                    'lead' => '',
+                    'primary' => ['label' => 'Shop here', 'href' => '/shop'],
+                    'secondary' => ['label' => '', 'href' => ''],
                     'photos' => [
                         [
-                            'src' => 'images/lookbook/hoodie-zip-nskr.jpg',
-                            'alt' => 'Model memakai hoodie zip hitam Neoskara dengan logo X besar, berdiri di depan kafe pada malam hari',
-                            'caption' => 'Hoodie Zip NSKR',
-                            'focus' => '50% 50%',
-                        ],
-                        [
-                            'src' => 'images/lookbook/kaos-neoskara-indonesia.jpg',
-                            'alt' => 'Model memakai kaos hitam bertuliskan Neoskara Indonesia dan celana pendek bergaris',
-                            'caption' => 'Kaos Neoskara Indonesia',
-                            'focus' => '50% 50%',
+                            'src' => 'images/lookbook/kampanye-saveborneo.jpg',
+                            'alt' => 'Dua model memakai kaos hitam kampanye #SaveBorneo, salah satunya memakai masker gas, di depan rumah kayu pada malam hari',
+                            'caption' => '',
+                            'focus' => '50% 32%',
                         ],
                     ],
-                    'tag' => 'ネオスカラ — 001',
-                ],
-            ],
-            [
-                'type' => 'marquee',
-                'anchor' => null,
-                'settings' => [],
-                'content' => [
-                    'items' => ['#SaveBorneo', 'Neoskara Indonesia', 'Barabai Kota Apam', 'Pre-order now', '#NeoFCteam', 'Murakata', 'Hulu Sungai Tengah'],
+                    'tag' => '',
                 ],
             ],
             [
@@ -158,15 +174,15 @@ final class HomeContent
                 'anchor' => 'shop',
                 'settings' => [],
                 'content' => [
-                    'kicker' => 'Koleksi',
-                    'title' => 'Shop',
+                    'kicker' => 'Neoskara Indonesia',
+                    'title' => 'Koleksi terbaru',
                     'note' => 'Harga masih contoh sampai produk resmi dirilis.',
                 ],
             ],
             [
                 'type' => 'campaign',
                 'anchor' => 'saveborneo',
-                'settings' => ['media_side' => 'right'],
+                'settings' => ['media_side' => 'right', 'background' => 'black'],
                 'content' => [
                     'kicker' => ['Kampanye', 'Karhutla'],
                     'title' => 'Save Borneo',
@@ -182,6 +198,152 @@ final class HomeContent
                         'caption' => 'Kaos #SaveBorneo',
                         'focus' => '50% 50%',
                     ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Templat blok baru: isi awal blok pertama dengan jenis itu, tanpa anchor (anchor harus unik),
+     * tersembunyi dulu sampai admin selesai mengisinya.
+     *
+     * @return Block|null
+     */
+    public static function template(string $type): ?array
+    {
+        $defaults = [...self::defaultBlocks(), ...self::extraTemplates(), ...array_merge(...array_column(self::defaultPages(), 'blocks'))];
+
+        foreach ($defaults as $block) {
+            if ($block['type'] === $type) {
+                return BlockSchema::normalizeBlock([...$block, 'anchor' => null, 'visible' => false]);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Halaman tambahan awal (About Us, Community, Archive), dibuat seeder kalau belum ada.
+     *
+     * @return list<array{slug: string, title: string, meta_description: string, blocks: list<DefaultBlock>}>
+     */
+    public static function defaultPages(): array
+    {
+        return [
+            [
+                'slug' => 'about-us',
+                'title' => 'About Us',
+                'meta_description' => 'Neoskara (NSKR), label streetwear dan sportswear dari Kalimantan yang berakar pada budaya lokal, komunitas, dan kepedulian lingkungan.',
+                'blocks' => [
+                    [
+                        'type' => 'story',
+                        'anchor' => null,
+                        'settings' => [],
+                        'content' => [
+                            'title' => 'about us',
+                            'body' => "Born in Kalimantan, Neoskara (NSKR) is an Indonesian streetwear and sportswear label rooted in local culture, community, and environmental awareness. Across everyday apparel and jerseys, we translate Indonesian heritage and narratives into graphic pieces built for daily wear.\n\nNeoskara stands as a platform to speak up and move together. Through campaigns like #SAVEBORNEO and #SAVEMERATUS alongside our @neofcteam community, we bring creativity, sport, and care for Indonesian issues into one shared movement.",
+                            'closing' => 'Above all, #WeBelieve in those who never give up, in every aspect of life.',
+                            'photo' => ['src' => 'images/lookbook/about-us.jpg', 'alt' => 'Kolase foto anggota Neoskara memakai produk Neoskara di jalanan Barabai', 'caption' => '', 'focus' => '50% 30%'],
+                            'cta' => ['label' => '@neoskara', 'href' => 'https://www.instagram.com/neoskara/'],
+                        ],
+                    ],
+                    ...array_values(array_filter(self::extraTemplates(), fn (array $block): bool => $block['type'] === 'hometown')),
+                ],
+            ],
+            [
+                'slug' => 'community',
+                'title' => 'Community',
+                'meta_description' => 'Foto pelanggan dan komunitas #NeoFCteam yang memakai Neoskara.',
+                'blocks' => [
+                    [
+                        'type' => 'gallery',
+                        'anchor' => null,
+                        'settings' => [],
+                        'content' => [
+                            'kicker' => 'Community',
+                            'title' => '#NeoFCteam',
+                            'text' => 'Foto pelanggan dan teman-teman komunitas yang memakai Neoskara. Tag @neoskara di Instagram supaya fotomu bisa tampil di sini.',
+                            'photos' => [
+                                ['src' => 'images/community/neofcteam-01.jpg', 'alt' => 'Anggota komunitas memakai jersey putih bernomor 23 di depan gedung bercat biru', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-02.jpg', 'alt' => 'Pelanggan berhijab memakai hoodie hitam Neoskara di depan pintu kayu', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-03.jpg', 'alt' => 'Pelanggan berkacamata memakai kemeja hitam Neoskara, berswafoto di cermin', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-04.jpg', 'alt' => 'Pelanggan memakai kaos tanpa lengan hitam Neoskara di depan pintu biru', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-05.jpg', 'alt' => 'Pelari memakai kaos tanpa lengan Neoskara dengan nomor dada lomba', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-06.jpg', 'alt' => 'Pelanggan memakai kaos hitam Neoskara dan topi di bawah pohon', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-07.jpg', 'alt' => 'Pelanggan memakai hoodie zip hitam bergambar X dan topi Neoskara', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-08.jpg', 'alt' => 'Pelanggan memakai kaos hitam Neoskara duduk di tangga', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-09.jpg', 'alt' => 'Pelanggan memakai kaos merah Neoskara di pinggir lapangan', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/community/neofcteam-10.jpg', 'alt' => 'Pelanggan berhijab memakai kaos putih Neoskara sambil membaca buku di kafe', 'caption' => '', 'focus' => '50% 50%'],
+                            ],
+                            'cta' => ['label' => '@neoskara', 'href' => 'https://www.instagram.com/neoskara/'],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'archive',
+                'title' => 'Archive',
+                'meta_description' => 'Arsip tema perilisan Neoskara dari volume ke volume.',
+                'blocks' => [
+                    [
+                        'type' => 'archive',
+                        'anchor' => 'volume-1',
+                        'settings' => [],
+                        'content' => [
+                            'label' => 'Volume 1',
+                            'title' => 'Garuda Series',
+                            'released' => '',
+                            'body' => "Seri pertama Neoskara mengangkat Garuda, dilanjutkan Volume 1.2 Garudaism. Kaos Vol. 1 Garuda dirilis dalam tiga warna: putih, hitam, dan merah.\n\nCerita lengkap tema ini bisa ditulis dari CMS.",
+                            'photos' => [
+                                ['src' => 'images/archive/archive-1.jpg', 'alt' => 'Sampul Volume 1 Garuda dan Volume 1.2 Garudaism', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/archive/archive-2.jpg', 'alt' => 'Model memakai kaos dan jaket Vol. 1 Garuda warna putih, hitam, dan merah', 'caption' => '', 'focus' => '50% 50%'],
+                            ],
+                            'cta' => ['label' => '', 'href' => ''],
+                        ],
+                    ],
+                    [
+                        'type' => 'archive',
+                        'anchor' => 'the-orange-cat',
+                        'settings' => ['media_position' => 'right'],
+                        'content' => [
+                            'label' => 'Kolaborasi',
+                            'title' => '#TheOrangeCat',
+                            'released' => 'Neoskara × Kofdik',
+                            'body' => "Rilis kolaborasi Neoskara bersama Kofdik dengan tema #TheOrangeCat.\n\nCerita lengkap tema ini bisa ditulis dari CMS.",
+                            'photos' => [
+                                ['src' => 'images/archive/archive-3.jpg', 'alt' => 'Sampul #TheOrangeCat dan logo kolaborasi', 'caption' => '', 'focus' => '50% 50%'],
+                                ['src' => 'images/archive/archive-4.jpg', 'alt' => 'Tiga orang memakai jersey kolaborasi Neoskara x Kofdik di sebuah kafe', 'caption' => '', 'focus' => '50% 50%'],
+                            ],
+                            'cta' => ['label' => '', 'href' => ''],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Templat untuk jenis blok yang tidak ada di beranda awal.
+     *
+     * @return list<DefaultBlock>
+     */
+    public static function extraTemplates(): array
+    {
+        return [
+            ...self::defaultHeaderBlocks(),
+            ...self::defaultFooterBlocks(),
+            [
+                'type' => 'announcement',
+                'anchor' => null,
+                'settings' => ['background' => 'accent', 'text_color' => 'on-accent', 'align' => 'center'],
+                'content' => ['text' => 'Open pre-order', 'highlight' => '#SAVEBORNEO', 'suffix' => 'now', 'href' => '/koleksi/saveborneo'],
+            ],
+            [
+                'type' => 'marquee',
+                'anchor' => null,
+                'settings' => [],
+                'content' => [
+                    'items' => ['#SaveBorneo', 'Neoskara Indonesia', 'Barabai Kota Apam', 'Pre-order now', '#NeoFCteam', 'Murakata', 'Hulu Sungai Tengah'],
                 ],
             ],
             [
@@ -238,47 +400,6 @@ final class HomeContent
                     ],
                 ],
             ],
-            [
-                'type' => 'newsletter',
-                'anchor' => 'newsletter',
-                'settings' => [],
-                'content' => [
-                    'title' => 'Jangan sampai ketinggalan rilis',
-                    'text' => 'Kabar pre-order dan drop terbaru langsung ke email pian.',
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * Templat blok baru: isi awal blok pertama dengan jenis itu, tanpa anchor (anchor harus unik),
-     * tersembunyi dulu sampai admin selesai mengisinya.
-     *
-     * @return Block|null
-     */
-    public static function template(string $type): ?array
-    {
-        $defaults = [...self::defaultBlocks(), ...self::extraTemplates()];
-
-        foreach ($defaults as $block) {
-            if ($block['type'] === $type) {
-                return BlockSchema::normalizeBlock([...$block, 'anchor' => null, 'visible' => false]);
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Templat untuk jenis blok yang tidak ada di beranda awal.
-     *
-     * @return list<DefaultBlock>
-     */
-    public static function extraTemplates(): array
-    {
-        return [
-            ...self::defaultHeaderBlocks(),
-            ...self::defaultFooterBlocks(),
             [
                 'type' => 'section',
                 'anchor' => null,

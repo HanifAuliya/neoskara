@@ -284,6 +284,7 @@ class BlockForm extends Form
             $this->type === 'section' && $last === 'items' => ['label' => __('admin.blocks.defaults.link'), 'href' => '/'],
             $this->type === 'hometown' && $path === 'cards' => ['icon' => BlockSchema::HOMETOWN_ICONS[0], 'label' => '', 'title' => '', 'text' => ''],
             $this->type === 'hometown' && $path === 'points' => ['title' => '', 'text' => ''],
+            $this->type === 'socials' && $path === 'items' => ['platform' => BlockSchema::SOCIAL_PLATFORMS[0], 'href' => 'https://'],
             default => null,
         };
     }
@@ -293,7 +294,11 @@ class BlockForm extends Form
         $last = (string) last(explode('.', $path));
 
         return match (true) {
-            $last === 'photos' => 2,
+            $last === 'photos' => match ($this->type) {
+                'gallery' => BlockSchema::MAX_GALLERY_PHOTOS,
+                'archive' => 8,
+                default => 2,
+            },
             $this->type === 'section' && $path === 'columns' => BlockSchema::MAX_COLUMNS,
             $this->type === 'footer_links' && $path === 'columns' => BlockSchema::MAX_LINK_COLUMNS,
             $last === 'links', $last === 'items' && $this->type === 'section' => BlockSchema::MAX_COLUMN_LINKS,

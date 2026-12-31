@@ -34,6 +34,11 @@ final class BlockSchema
 {
     public const array HOMETOWN_ICONS = ['apam', 'meratus', 'murakata', 'sungai'];
 
+    public const array SOCIAL_PLATFORMS = ['instagram', 'youtube', 'facebook', 'tiktok', 'threads', 'x', 'whatsapp'];
+
+    /** Batas foto per blok galeri (halaman Community). */
+    public const int MAX_GALLERY_PHOTOS = 30;
+
     public const array ELEMENT_TYPES = ['heading', 'paragraph', 'photo', 'button', 'spacer', 'products', 'links'];
 
     public const string ID_PATTERN = '/^[a-z0-9]{8,32}$/';
@@ -61,16 +66,20 @@ final class BlockSchema
         return match ($type) {
             'hero' => [
                 ['key' => 'kicker', 'kind' => 'lines', 'max_items' => 4],
-                ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 40],
+                // Judul boleh kosong: banner hanya foto + tombol di tengah (judul tetap ada untuk pembaca layar).
+                ['key' => 'title', 'kind' => 'text', 'max' => 40],
                 ['key' => 'title_outline', 'kind' => 'text', 'max' => 40],
                 ['key' => 'lead', 'kind' => 'textarea', 'max' => 400],
                 ['key' => 'primary', 'kind' => 'link', 'required' => true],
-                ['key' => 'secondary', 'kind' => 'link', 'required' => true],
+                ['key' => 'secondary', 'kind' => 'link'],
                 ['key' => 'photos', 'kind' => 'photos', 'min_items' => 1, 'max_items' => 2],
                 ['key' => 'tag', 'kind' => 'text', 'max' => 40],
             ],
             'marquee' => [
                 ['key' => 'items', 'kind' => 'lines', 'min_items' => 1, 'max_items' => 12],
+                // display = huruf besar (beranda), ribbon = pita tipis (header), dipisah ikon/logo kecil kalau ada.
+                ['key' => 'style', 'kind' => 'select', 'options' => ['display', 'ribbon']],
+                ['key' => 'icon', 'kind' => 'photo'],
             ],
             'products' => [
                 ['key' => 'kicker', 'kind' => 'text', 'max' => 60],
@@ -110,6 +119,38 @@ final class BlockSchema
                     ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 60],
                     ['key' => 'text', 'kind' => 'textarea', 'max' => 200],
                 ]],
+            ],
+            'story' => [
+                ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 40],
+                ['key' => 'body', 'kind' => 'textarea', 'required' => true, 'max' => 2000],
+                ['key' => 'closing', 'kind' => 'textarea', 'max' => 300],
+                ['key' => 'photo', 'kind' => 'photo'],
+                ['key' => 'cta', 'kind' => 'link'],
+            ],
+            'gallery' => [
+                ['key' => 'kicker', 'kind' => 'text', 'max' => 60],
+                ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 60],
+                ['key' => 'text', 'kind' => 'textarea', 'max' => 600],
+                ['key' => 'photos', 'kind' => 'photos', 'min_items' => 1, 'max_items' => self::MAX_GALLERY_PHOTOS],
+                ['key' => 'cta', 'kind' => 'link'],
+            ],
+            'archive' => [
+                ['key' => 'label', 'kind' => 'text', 'max' => 60],
+                ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 60],
+                ['key' => 'released', 'kind' => 'text', 'max' => 40],
+                ['key' => 'body', 'kind' => 'textarea', 'max' => 1500],
+                ['key' => 'photos', 'kind' => 'photos', 'min_items' => 1, 'max_items' => 8],
+                ['key' => 'cta', 'kind' => 'link'],
+            ],
+            'socials' => [
+                ['key' => 'title', 'kind' => 'text', 'max' => 60],
+                ['key' => 'items', 'kind' => 'items', 'max_items' => 8, 'fields' => [
+                    ['key' => 'platform', 'kind' => 'select', 'options' => self::SOCIAL_PLATFORMS],
+                    ['key' => 'href', 'kind' => 'url', 'required' => true],
+                ]],
+                // Nomor WhatsApp untuk tombol chat melayang di pojok kanan bawah; kosong = tombol tidak tampil.
+                ['key' => 'whatsapp', 'kind' => 'text', 'max' => 20],
+                ['key' => 'whatsapp_message', 'kind' => 'text', 'max' => 200],
             ],
             'newsletter' => [
                 ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 80],

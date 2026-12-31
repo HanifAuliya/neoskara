@@ -111,7 +111,7 @@ it('links the navbar and footer to the catalog pages', function (): void {
     $this->get(route('shop'))
         ->assertSee('href="/shop"', false)
         ->assertSee('href="'.route('categories.show', 'outer').'"', false)
-        ->assertSee('href="/koleksi/saveborneo"', false);
+        ->assertSee('href="/halaman/about-us"', false);
 });
 
 it('only offers filter options used on the current page', function (): void {

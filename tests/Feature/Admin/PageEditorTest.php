@@ -33,14 +33,15 @@ function draftBlock(Page $page, string $type): array
 
 it('moves the coded home, header, and footer into pages unchanged', function (): void {
     expect(array_column(Page::home()->publishedBlocks(), 'type'))->toBe(array_column(HomeContent::defaultBlocks(), 'type'))
-        ->and(array_column(Page::header()->publishedBlocks(), 'type'))->toBe(['announcement', 'navbar'])
-        ->and(array_column(Page::footer()->publishedBlocks(), 'type'))->toBe(['footer_links', 'footer_bottom'])
+        ->and(array_column(Page::header()->publishedBlocks(), 'type'))->toBe(['marquee', 'navbar'])
+        ->and(array_column(Page::footer()->publishedBlocks(), 'type'))->toBe(['socials', 'newsletter', 'footer_links', 'footer_bottom'])
         ->and(Page::home()->hasUnpublishedChanges())->toBeFalse();
 
     $this->get('/')
-        ->assertSee('#SAVEBORNEO')
-        ->assertSee('/koleksi/saveborneo')
-        ->assertSee('images/brand/logo.png')
+        ->assertSee('images/lookbook/kampanye-saveborneo.jpg')
+        ->assertSee('/halaman/about-us')
+        ->assertSee('images/brand/wordmark-black.png')
+        ->assertSee('https://www.tiktok.com/@neoskaraindonesia')
         ->assertSee('Neoskara Indonesia. Barabai, Hulu Sungai Tengah, Kalimantan Selatan.')
         ->assertSee('© '.now()->year.' Neoskara Indonesia');
 });
@@ -92,37 +93,37 @@ it('discards the draft back to the last published version', function (): void {
     Livewire::test(Editor::class, ['page' => $home])
         ->call('select', $hero['id'])
         ->set('form.content.title', 'Coba-coba')
-        ->call('deleteBlock', draftBlock($home, 'newsletter')['id'])
+        ->call('deleteBlock', draftBlock($home, 'campaign')['id'])
         ->call('discard');
 
     $home->refresh();
-    expect(draftBlock($home, 'hero')['content']['title'])->toBe('Neoskara')
-        ->and(array_column($home->draftBlocks(), 'type'))->toContain('newsletter')
+    expect(draftBlock($home, 'hero')['content']['title'])->toBe('')
+        ->and(array_column($home->draftBlocks(), 'type'))->toContain('campaign')
         ->and($home->hasUnpublishedChanges())->toBeFalse();
 });
 
 it('reorders, hides, duplicates, and deletes blocks in the draft', function (): void {
     $home = Page::home();
-    $newsletter = draftBlock($home, 'newsletter');
+    $campaign = draftBlock($home, 'campaign');
 
     $component = Livewire::test(Editor::class, ['page' => $home])
-        ->call('sortBlock', $newsletter['id'], 0);
-    expect($home->fresh()->draftBlocks()[0]['type'])->toBe('newsletter');
+        ->call('sortBlock', $campaign['id'], 0);
+    expect($home->fresh()->draftBlocks()[0]['type'])->toBe('campaign');
 
-    $component->call('toggleVisible', $newsletter['id']);
-    expect(draftBlock($home, 'newsletter')['visible'])->toBeFalse();
+    $component->call('toggleVisible', $campaign['id']);
+    expect(draftBlock($home, 'campaign')['visible'])->toBeFalse();
 
-    $component->call('duplicateBlock', $newsletter['id']);
-    $copies = array_values(array_filter($home->fresh()->draftBlocks(), fn (array $b): bool => $b['type'] === 'newsletter'));
+    $component->call('duplicateBlock', $campaign['id']);
+    $copies = array_values(array_filter($home->fresh()->draftBlocks(), fn (array $b): bool => $b['type'] === 'campaign'));
     expect($copies)->toHaveCount(2)
         ->and($copies[1]['anchor'])->toBeNull()
         ->and($copies[1]['id'])->not->toBe($copies[0]['id']);
 
     $component->call('deleteBlock', $copies[1]['id']);
-    expect(array_filter($home->fresh()->draftBlocks(), fn (array $b): bool => $b['type'] === 'newsletter'))->toHaveCount(1);
+    expect(array_filter($home->fresh()->draftBlocks(), fn (array $b): bool => $b['type'] === 'campaign'))->toHaveCount(1);
 
     Livewire::test(Editor::class, ['page' => $home])->call('publish');
-    $this->get('/')->assertDontSee('id="newsletter"', false);
+    $this->get('/')->assertDontSee('id="saveborneo"', false);
 });
 
 it('rejects unsafe links, unknown presets, bad colors, and duplicate anchors', function (string $property, mixed $value): void {
@@ -170,7 +171,7 @@ it('adds blocks only of the types the page kind allows', function (): void {
         ->call('addBlock')
         ->assertHasNoErrors();
 
-    expect(array_count_values(array_column($header->fresh()->draftBlocks(), 'type'))['announcement'])->toBe(2);
+    expect(array_count_values(array_column($header->fresh()->draftBlocks(), 'type'))['announcement'])->toBe(1);
 });
 
 it('builds a free section with columns and elements, and sanitizes paragraph HTML', function (): void {
@@ -235,12 +236,12 @@ it('edits footer columns including the automatic category list', function (): vo
 
     Livewire::test(Editor::class, ['page' => $footer])
         ->call('select', $links['id'])
-        ->call('removeItem', 'columns', 1)
+        ->call('removeItem', 'columns', 2)
         ->set('form.content.columns.0.title', 'Belanja')
         ->assertHasNoErrors()
         ->call('publish');
 
-    $this->get('/')->assertSee('Belanja')->assertDontSee('Cara pre-order')->assertSee(route('categories.show', 'kaos'));
+    $this->get('/')->assertSee('Belanja')->assertDontSee('How to order')->assertSee(route('categories.show', 'kaos'));
 });
 
 it('stores uploaded photos and removes ones no version uses anymore', function (): void {

@@ -15,11 +15,11 @@
     };
 @endphp
 
-<footer {{ $attrs->merge(['class' => BlockLayout::section($s, 'pt-12 md:pt-20', 'bg-surface-deep').' text-sm text-ink-muted']) }}>
+<footer {{ $attrs->merge(['class' => BlockLayout::section($s, 'pt-12 md:pt-20', 'tone-dark bg-surface').' text-sm text-ink-muted']) }}>
     <div class="{{ BlockLayout::inner($s, 'grid grid-cols-2 gap-8 '.$grid) }}">
         <div class="col-span-2 md:col-span-1">
             @if (filled($content['logo']['src']))
-                <img src="{{ PublicImage::url($content['logo']['src']) }}" alt="{{ $content['logo']['alt'] }}" class="h-auto w-42.5" loading="lazy">
+                <img src="{{ PublicImage::url($content['logo']['src']) }}" alt="{{ $content['logo']['alt'] }}" class="h-auto max-h-18 w-auto max-w-42.5" loading="lazy">
             @endif
             @if (filled($content['address']))
                 <p class="mt-4 max-w-[24em]">{{ $content['address'] }}</p>
