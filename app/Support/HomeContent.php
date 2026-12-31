@@ -27,7 +27,7 @@ final class HomeContent
     /** Jenis blok yang punya view; blok lain diabaikan supaya data CMS yang salah tidak merusak halaman. */
     public const array BLOCK_TYPES = [
         'hero', 'marquee', 'products', 'campaign', 'community', 'hometown', 'newsletter', 'section',
-        'story', 'gallery', 'archive', 'socials',
+        'story', 'gallery', 'archive', 'lookbook', 'socials',
         'announcement', 'navbar', 'footer_links', 'footer_bottom',
     ];
 
@@ -57,6 +57,7 @@ final class HomeContent
                     'logo' => ['src' => 'images/brand/wordmark-black.png', 'alt' => 'Neoskara Indonesia, beranda', 'caption' => '', 'focus' => '50% 50%'],
                     'items' => [
                         ['label' => 'Shop', 'href' => '/shop', 'visible' => true, 'children' => []],
+                        ['label' => 'Catalog', 'href' => '/halaman/catalog', 'visible' => true, 'children' => []],
                         ['label' => 'About Us', 'href' => '/halaman/about-us', 'visible' => true, 'children' => []],
                         ['label' => 'Community', 'href' => '/halaman/community', 'visible' => true, 'children' => []],
                         ['label' => 'Archive', 'href' => '/halaman/archive', 'visible' => true, 'children' => []],
@@ -248,6 +249,25 @@ final class HomeContent
                         ],
                     ],
                     ...array_values(array_filter(self::extraTemplates(), fn (array $block): bool => $block['type'] === 'hometown')),
+                ],
+            ],
+            [
+                'slug' => 'catalog',
+                'title' => 'Catalog',
+                'meta_description' => 'Lookbook Parisj Van Borneo: semua produk Neoskara Volume 2 dengan foto model dan foto produknya.',
+                'blocks' => [
+                    [
+                        'type' => 'lookbook',
+                        'anchor' => null,
+                        'settings' => [],
+                        'content' => [
+                            'kicker' => 'Lookbook · Volume 2',
+                            'title' => 'Parisj Van Borneo',
+                            'lead' => 'Sebelas potong untuk malam-malam di kota kecil Kalimantan. Dipotret di jalanan Barabai, dipakai teman-teman sendiri.',
+                            'collection' => 'parisj-van-borneo',
+                            'cta' => ['label' => 'Belanja koleksi', 'href' => '/koleksi/parisj-van-borneo'],
+                        ],
+                    ],
                 ],
             ],
             [

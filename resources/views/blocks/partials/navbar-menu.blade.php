@@ -1,6 +1,6 @@
 @if ($items !== [])
     <nav aria-label="{{ __('store.nav.label') }}" class="{{ $deskMenu }}">
-        <ul class="flex items-center gap-6 lg:gap-8">
+        <ul @class(['flex items-center', 'gap-5 2xl:gap-8' => $wide, 'gap-6 lg:gap-8' => ! $wide])>
             @foreach ($items as $item)
                 @if ($item['children'] === [])
                     <li><a href="{{ $item['href'] ?: '#' }}" class="{{ $linkClass }}">{{ $item['label'] }}</a></li>

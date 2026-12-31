@@ -142,6 +142,13 @@ final class BlockSchema
                 ['key' => 'photos', 'kind' => 'photos', 'min_items' => 1, 'max_items' => 8],
                 ['key' => 'cta', 'kind' => 'link'],
             ],
+            'lookbook' => [
+                ['key' => 'kicker', 'kind' => 'text', 'max' => 60],
+                ['key' => 'title', 'kind' => 'text', 'required' => true, 'max' => 60],
+                ['key' => 'lead', 'kind' => 'textarea', 'max' => 600],
+                ['key' => 'collection', 'kind' => 'text', 'required' => true, 'max' => 120],
+                ['key' => 'cta', 'kind' => 'link'],
+            ],
             'socials' => [
                 ['key' => 'title', 'kind' => 'text', 'max' => 60],
                 ['key' => 'items', 'kind' => 'items', 'max_items' => 8, 'fields' => [

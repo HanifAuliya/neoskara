@@ -359,6 +359,7 @@ return [
             'story' => 'Cerita (About Us)',
             'gallery' => 'Galeri foto',
             'archive' => 'Arsip rilis',
+            'lookbook' => 'Lookbook koleksi',
             'socials' => 'Media sosial & WhatsApp',
         ],
         'type_help' => [
@@ -377,6 +378,7 @@ return [
             'story' => 'Judul besar bergaya tulisan tangan, cerita singkat, dan foto latar.',
             'gallery' => 'Kumpulan foto (mis. pelanggan & komunitas) dengan judul dan tautan.',
             'archive' => 'Satu tema rilis: foto yang bisa digeser dan penjelasannya. Tambah satu blok per rilis.',
+            'lookbook' => 'Katalog bergaya majalah dari satu koleksi: tiap produk tampil dengan foto model, foto produk, dan harganya. Otomatis ikut isi koleksi. Foto pertama & kedua produk dianggap foto produk, sisanya foto model.',
             'socials' => 'Ikon media sosial dan tombol WhatsApp melayang (isi nomornya untuk menampilkan).',
         ],
         'elements' => [
@@ -472,6 +474,7 @@ return [
             'closing' => 'Kalimat penutup',
             'style' => 'Gaya',
             'released' => 'Waktu rilis',
+            'collection' => 'Slug koleksi (mis. parisj-van-borneo)',
             'platform' => 'Platform',
             'whatsapp' => 'Nomor WhatsApp (mis. 0812…)',
             'whatsapp_message' => 'Pesan awal WhatsApp',

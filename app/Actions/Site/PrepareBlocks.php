@@ -7,6 +7,7 @@ namespace App\Actions\Site;
 use App\Actions\Catalog\GetLatestProducts;
 use App\Actions\Catalog\SearchProducts;
 use App\Models\Category;
+use App\Models\Collection as ProductCollection;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @phpstan-import-type Block from \App\Support\HomeContent
  *
- * @phpstan-type BlockData array{categories: Collection<int, Category>, products: Collection<int, Product>, elementProducts: array<string, Collection<int, Product>>}
+ * @phpstan-type BlockData array{categories: Collection<int, Category>, products: Collection<int, Product>, elementProducts: array<string, Collection<int, Product>>, lookbooks: array<string, ProductCollection|null>}
  */
 final class PrepareBlocks
 {
@@ -46,6 +47,7 @@ final class PrepareBlocks
                 'categories' => $needsCategories ? Category::query()->topLevel()->ordered()->get() : new Collection,
                 'products' => in_array('products', $types, true) ? $this->latestProducts->handle(self::HOME_PRODUCT_LIMIT) : new Collection,
                 'elementProducts' => $this->elementProducts($blocks),
+                'lookbooks' => $this->lookbooks($blocks),
             ],
         ];
     }
@@ -95,6 +97,31 @@ final class PrepareBlocks
                     $result[(string) $element['id']] = $this->products((string) $element['source'], (string) $element['ref'], (int) $element['limit']);
                 }
             }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Koleksi untuk setiap blok lookbook (per id blok), dengan produk aktif berurutan sesuai koleksi.
+     * null = slug tidak ditemukan atau koleksi belum rilis; blok lalu tidak menampilkan apa pun di toko.
+     *
+     * @param  list<Block>  $blocks
+     * @return array<string, ProductCollection|null>
+     */
+    private function lookbooks(array $blocks): array
+    {
+        $result = [];
+
+        foreach ($blocks as $block) {
+            if ($block['type'] !== 'lookbook') {
+                continue;
+            }
+            $result[$block['id']] = ProductCollection::query()
+                ->released()
+                ->where('slug', (string) $block['content']['collection'])
+                ->with(['products' => fn ($query) => $query->active()->with(SearchProducts::CARD_RELATIONS)])
+                ->first();
         }
 
         return $result;

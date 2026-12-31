@@ -137,3 +137,39 @@ it('seeds the Parisj Van Borneo collection with product and model photos', funct
     $this->get('/')->assertSeeInOrder(['PVB Collection', 'Boxy Shirt Parisj Van Borneo', 'Jersey Parisj Van Borneo'])
         ->assertDontSee('Suit Parisj Van Borneo');
 });
+
+it('shows the Parisj Van Borneo lookbook with model and product photos for every piece', function (): void {
+    $this->seed(PvbCatalogSeeder::class);
+    $this->seed(SitePagesSeeder::class);
+
+    $this->get('/halaman/catalog')
+        ->assertOk()
+        ->assertSee('Parisj Van Borneo')
+        ->assertSee(__('store.lookbook.pieces', ['count' => 11]))
+        ->assertSeeInOrder(['look-boxy-shirt-parisj-van-borneo', 'look-undershirt-parisj-van-borneo', 'look-loose-pants-parisj-van-borneo'], false)
+        ->assertSee('images/products/pvb/boxy-shirt-front.jpg')
+        ->assertSee('images/products/pvb/boxy-shirt-1.jpg')
+        ->assertSee(route('products.show', 'hoodie-parisj-van-borneo'), false)
+        ->assertSee('/koleksi/parisj-van-borneo', false);
+});
+
+it('hides products that are no longer active from the lookbook', function (): void {
+    $this->seed(PvbCatalogSeeder::class);
+    $this->seed(SitePagesSeeder::class);
+    Product::query()->where('slug', 'cap-parisj-van-borneo')->update(['is_active' => false]);
+
+    $this->get('/halaman/catalog')->assertOk()->assertDontSee('look-cap-parisj-van-borneo', false)
+        ->assertSee(__('store.lookbook.pieces', ['count' => 10]));
+});
+
+it('adds the Catalog link to an existing header menu once, after Shop', function (): void {
+    Page::header();
+    $this->seed(SitePagesSeeder::class);
+    $this->seed(SitePagesSeeder::class);
+
+    foreach (Page::header()->publishedBlocks() as $block) {
+        if ($block['type'] === 'navbar') {
+            expect(array_column($block['content']['items'], 'label'))->toBe(['Shop', 'Catalog', 'About Us', 'Community', 'Archive']);
+        }
+    }
+});

@@ -48,6 +48,7 @@ final class BlockLayout
         'story' => ['align', 'width', 'spacing', 'title_size'],
         'gallery' => ['align', 'width', 'spacing', 'title_size', 'border'],
         'archive' => ['media_position', 'width', 'spacing', 'title_size', 'border'],
+        'lookbook' => ['width', 'spacing', 'title_size', 'border'],
         'socials' => ['align', 'spacing', 'border'],
         'section' => ['align', 'width', 'spacing', 'columns_layout', 'valign', 'gap', 'border'],
         'announcement' => ['align', 'spacing'],

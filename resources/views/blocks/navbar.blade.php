@@ -17,7 +17,7 @@
     $deskMenu = $wide ? 'hidden xl:block' : 'hidden lg:block';
     // Dengan logo di tengah, tombol menu tetap tampil di desktop (mockup): membuka menu lengkap + akun.
     $mobileOnly = $wide ? '' : 'lg:hidden';
-    $linkClass = 'relative whitespace-nowrap py-1.5 text-[13px] font-semibold tracking-[0.14em] uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100';
+    $linkClass = 'relative whitespace-nowrap py-1.5 font-semibold uppercase '.($wide ? 'text-[12px] tracking-[0.12em] 2xl:text-[13px] 2xl:tracking-[0.14em]' : 'text-[13px] tracking-[0.14em]').' after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100';
     $iconClass = 'inline-grid size-11 place-items-center rounded-full hover:bg-ink/10';
     // Latar bawaan: transparan di atas hero sampai halaman digulir, atau gelap semi-transparan.
     $hasCustomBg = $s['background'] !== 'auto';

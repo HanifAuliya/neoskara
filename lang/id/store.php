@@ -27,6 +27,16 @@ return [
         'find_us' => 'Temukan kami di Instagram',
     ],
 
+    'lookbook' => [
+        'pieces' => ':count potong',
+        'from' => 'Mulai',
+        'index' => 'Daftar isi',
+        'view_product' => 'Lihat produk',
+        'product_shot' => 'Foto produk',
+        'more_looks' => 'Foto lainnya',
+        'empty' => 'Koleksi ":slug" belum ada atau belum rilis. Periksa slug koleksi di blok ini.',
+    ],
+
     'archive' => [
         'previous' => 'Foto sebelumnya',
         'next' => 'Foto berikutnya',
