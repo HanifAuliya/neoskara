@@ -24,7 +24,7 @@
     x-bind:class="menuOpen && 'translate-x-0'"
 >
     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 border-b border-line px-6 py-5">
-        <img src="{{ asset('images/brand/logo-white.png') }}" alt="Neoskara" width="217" height="59" class="h-auto w-28">
+        <img src="{{ asset('images/brand/wordmark-black.png') }}" alt="Neoskara" width="450" height="84" class="h-auto w-28">
         <span class="text-[10px] font-bold tracking-[0.2em] text-flame uppercase">CMS</span>
     </a>
 

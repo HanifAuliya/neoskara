@@ -20,7 +20,7 @@
     ];
 
     $classes = implode(' ', [
-        'inline-flex items-center justify-center gap-2 rounded-(--radius-button) border font-bold tracking-[0.14em] uppercase transition-colors duration-300 ease-brand disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-(--radius-button) border font-bold tracking-[0.14em] uppercase transition-[color,background-color,border-color,transform] duration-300 ease-brand active:scale-[0.98] disabled:cursor-not-allowed',
         $variants[$variant] ?? $variants['primary'],
         $sizes[$size] ?? $sizes['md'],
     ]);

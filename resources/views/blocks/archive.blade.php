@@ -28,11 +28,12 @@
             }"
             data-reveal
         >
-            <ul x-ref="track" x-on:scroll.debounce.80ms="sync()" class="flex snap-x snap-mandatory overflow-x-auto bg-surface-raised [scrollbar-width:none]" aria-label="{{ $content['title'] }}">
+            <ul x-ref="track" x-on:scroll.debounce.80ms="sync()" class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" aria-label="{{ $content['title'] }}">
                 @foreach ($photos as $photo)
-                    <li class="w-full flex-none snap-center">
+                    <li class="img-skeleton w-full flex-none snap-center">
                         <img
                             src="{{ \App\Support\PublicImage::url($photo['src']) }}"
+                            @if ($srcset = \App\Support\PublicImage::srcset($photo['src'])) srcset="{{ $srcset }}" sizes="(min-width: 768px) 55vw, 100vw" @endif
                             alt="{{ $photo['alt'] }}"
                             loading="lazy"
                             decoding="async"

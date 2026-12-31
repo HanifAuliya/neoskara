@@ -14,7 +14,7 @@
     @endphp
     {{-- Banner lebar: foto memenuhi layar (foto kedua berdampingan mulai tablet). Selalu bernada gelap karena di atas foto. --}}
     <section {{ $attrs->merge(['class' => 'hero-banner tone-dark relative isolate flex overflow-hidden '.($minimal ? 'min-h-[78svh] items-end justify-center md:min-h-[min(82svh,54rem)] ' : 'min-h-[92svh] items-end md:min-h-[min(88svh,56rem)] ').BlockLayout::section($s, $minimal ? 'pt-24 pb-14 md:pb-20' : 'pt-28 pb-12 md:pt-36 md:pb-20'), 'aria-labelledby' => $headingId]) }}>
-        <div @class(['absolute inset-0 -z-10 grid', 'md:grid-cols-2' => count($content['photos']) > 1]) aria-hidden="true">
+        <div @class(['hero-parallax absolute inset-0 -z-10 grid', 'md:grid-cols-2' => count($content['photos']) > 1]) aria-hidden="true">
             @foreach ($content['photos'] as $photo)
                 <div @class(['relative overflow-hidden', 'hidden md:block' => ! $loop->first])>
                     <x-photo :photo="array_merge($photo, ['caption' => null])" fill :priority="$loop->first" class="hero-banner-photo" />
@@ -36,7 +36,8 @@
                 @endif
                 <div class="hero-intro block-actions flex flex-wrap justify-center gap-3" style="--intro-delay: 400ms">
                     @foreach ($buttons as $link)
-                        <x-button :href="$link['href']" :variant="$loop->first ? 'light' : 'outline'" size="lg" class="min-w-44">{{ $link['label'] }}</x-button>
+                        {{-- Tombol garis putih di atas foto (mockup): foto tetap terlihat, tulisan tetap terbaca. --}}
+                        <x-button :href="$link['href']" variant="outline" size="lg" class="min-w-44 rounded-md border-white/90 bg-black/35 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-black">{{ $link['label'] }}</x-button>
                     @endforeach
                 </div>
             @else

@@ -26,13 +26,37 @@ function setupReveal() {
 }
 
 document.documentElement.classList.add('js');
+
+/*
+ * Tanda foto sudah dimuat (untuk .img-skeleton). Event load tidak menggelembung, jadi didengar di fase capture;
+ * foto yang sudah ada di cache (complete) ditandai langsung. Foto gagal dimuat juga ditandai supaya kilau berhenti.
+ */
+function markLoaded(img) {
+    img.setAttribute('data-loaded', '');
+}
+
+document.addEventListener('load', (event) => {
+    if (event.target instanceof HTMLImageElement) markLoaded(event.target);
+}, true);
+document.addEventListener('error', (event) => {
+    if (event.target instanceof HTMLImageElement) markLoaded(event.target);
+}, true);
+
+function markCompleteImages() {
+    document.querySelectorAll('.img-skeleton img:not([data-loaded])').forEach((img) => {
+        if (img.complete) markLoaded(img);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', markCompleteImages);
+document.addEventListener('livewire:navigated', markCompleteImages);
 document.addEventListener('DOMContentLoaded', setupReveal);
 document.addEventListener('livewire:navigated', setupReveal);
 
 // Kartu produk baru dari filter/paginasi Livewire juga perlu dimunculkan.
 document.addEventListener('livewire:init', () => {
     window.Livewire.hook('commit', ({ succeed }) => {
-        succeed(() => queueMicrotask(setupReveal));
+        succeed(() => queueMicrotask(() => { setupReveal(); markCompleteImages(); }));
     });
 });
 

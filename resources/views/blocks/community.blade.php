@@ -16,7 +16,7 @@
 
     <div @class([BlockLayout::inner($s, 'relative grid items-center gap-8 md:gap-16 lg:gap-24'), $s['media_position'] === 'right' ? 'md:grid-cols-[1.2fr_0.8fr]' : $media['grid']])>
         @unless ($media['background'])
-            <div @class([$art, $media['media'], 'order-last' => $artLast, 'max-w-md' => in_array($s['media_position'], ['top', 'bottom'], true)]) data-reveal>
+            <div @class([$art, $media['media'], 'order-last' => $artLast, 'max-w-md' => in_array($s['media_position'], ['top', 'bottom'], true)]) data-reveal="photo">
                 <x-tee-art class="w-[64%]" />
             </div>
         @endunless

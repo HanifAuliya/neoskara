@@ -1,6 +1,6 @@
 <div>
     @if ($sent)
-        <p role="status" class="border border-flame/40 bg-ember/60 px-4 py-3 text-sm">{{ __('store.newsletter.check_email') }}</p>
+        <p role="status" class="border border-flame/40 bg-notice px-4 py-3 text-sm">{{ __('store.newsletter.check_email') }}</p>
     @else
         <form wire:submit="subscribe" class="flex flex-wrap gap-2.5" novalidate>
             <label for="{{ $inputId }}" class="sr-only">{{ __('store.newsletter.email') }}</label>

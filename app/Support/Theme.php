@@ -115,8 +115,9 @@ final class Theme
             '--color-surface' => $c['surface'],
             '--color-surface-raised' => $c['surface_raised'],
             '--color-surface-strong' => self::mix($c['surface_raised'], $c['ink'], 0.06),
-            // Tema terang: "gelap" berarti hitam (footer dsb.), bukan abu-abu hasil campuran putih.
-            '--color-surface-deep' => self::luminance($c['surface']) < 0.4 ? self::mix($c['surface'], '#000000', 0.35) : '#0a0a0a',
+            // surface-deep dipakai untuk latar kolom isian: lebih gelap dari latar di tema gelap, putih di tema terang.
+            '--color-surface-deep' => self::luminance($c['surface']) < 0.4 ? self::mix($c['surface'], '#000000', 0.35) : '#ffffff',
+            '--color-notice' => self::luminance($c['surface']) < 0.4 ? 'rgb(59 26 13 / 0.6)' : '#fdf0ea',
             '--color-ink' => $c['ink'],
             '--color-ink-muted' => $c['ink_muted'],
             '--color-ink-subtle' => self::mix($c['ink_muted'], $c['surface'], 0.3),

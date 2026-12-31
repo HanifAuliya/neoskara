@@ -36,13 +36,13 @@
         </header>
 
         <div class="lg:flex">
-            <div x-show="menuOpen" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-surface-deep/70 lg:hidden" x-on:click="menuOpen = false"></div>
+            <div x-show="menuOpen" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-black/50 lg:hidden" x-on:click="menuOpen = false"></div>
 
             <x-admin.sidebar />
 
             <main id="main-content" class="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
                 @if (session('status'))
-                    <div role="status" class="mb-6 border border-flame/40 bg-ember/60 px-4 py-3 text-sm">
+                    <div role="status" class="mb-6 border border-flame/40 bg-notice px-4 py-3 text-sm">
                         {{ session('status') }}
                     </div>
                 @endif
