@@ -30,6 +30,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $password null = akun dari kode email/Google yang belum membuat password
  * @property string|null $google_id
  * @property bool $is_admin
+ * @property string|null $two_factor_secret base32, terenkripsi
+ * @property list<string>|null $two_factor_recovery_codes HMAC kode cadangan, terenkripsi
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property int|null $two_factor_last_step
  * @property Carbon|null $marketing_consent_at
  * @property string|null $marketing_consent_ip
  * @property Carbon $created_at
@@ -39,7 +43,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Order> $orders
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'marketing_consent_ip', 'google_id'])]
+#[Hidden(['password', 'remember_token', 'marketing_consent_ip', 'google_id', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -49,6 +53,16 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         // Akun yang baru dibuat belum membawa nilai bawaan kolom dari database (null = bukan admin).
         return $this->getAttribute('is_admin') === true;
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && is_string($this->two_factor_secret) && $this->two_factor_secret !== '';
+    }
+
+    public function recoveryCodesLeft(): int
+    {
+        return count($this->two_factor_recovery_codes ?? []);
     }
 
     public function hasPassword(): bool
@@ -103,6 +117,10 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'marketing_consent_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
         ];
     }
 }

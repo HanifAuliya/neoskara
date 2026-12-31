@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\LogoutController;
 use App\Http\Controllers\Admin\PreviewController;
 use App\Http\Controllers\Admin\SubscriberExportController;
+use App\Http\Middleware\EnsureAdminTwoFactor;
 use App\Livewire\Admin\Analytics\Index as AnalyticsIndex;
 use App\Livewire\Admin\Auth\Login;
+use App\Livewire\Admin\Auth\TwoFactorChallenge;
 use App\Livewire\Admin\Campaigns\Form as CampaignForm;
 use App\Livewire\Admin\Campaigns\Index as CampaignIndex;
 use App\Livewire\Admin\Categories\Index as CategoryIndex;
@@ -21,20 +23,28 @@ use App\Livewire\Admin\Pages\Editor as PageEditor;
 use App\Livewire\Admin\Pages\Index as PageIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductIndex;
+use App\Livewire\Admin\Security\TwoFactor as SecurityTwoFactor;
 use App\Livewire\Admin\Site\ThemeEditor;
 use App\Livewire\Admin\Subscribers\Index as SubscriberIndex;
 use Illuminate\Support\Facades\Route;
 
 /*
- * CMS admin. Semua halaman (kecuali login) butuh login + gate `access-admin`.
+ * CMS admin. Semua halaman (kecuali login) butuh login + gate `access-admin` + 2FA (PLAN.md bagian 22).
  * Livewire menerapkan ulang middleware `auth` dan `can` pada setiap request update komponen,
  * dan setiap aksi juga dicek lewat Policy di komponennya.
  */
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::livewire('/login', Login::class)->middleware('guest')->name('login');
+    // Langkah kedua login: belum login, sesi hanya membawa tanda "password benar, menunggu kode".
+    Route::livewire('/login/kode', TwoFactorChallenge::class)->middleware('guest')->name('two-factor.challenge');
     Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
 
-    Route::middleware(['auth', 'can:access-admin'])->group(function (): void {
+    // Pasang / kelola authenticator. Satu-satunya halaman yang boleh dibuka admin yang belum memasang 2FA.
+    Route::livewire('/keamanan', SecurityTwoFactor::class)
+        ->middleware(['auth', 'can:access-admin', EnsureAdminTwoFactor::class.':setup'])
+        ->name('security');
+
+    Route::middleware(['auth', 'can:access-admin', EnsureAdminTwoFactor::class])->group(function (): void {
         Route::livewire('/', Dashboard::class)->name('dashboard');
         Route::livewire('/analisis', AnalyticsIndex::class)->name('analytics');
 

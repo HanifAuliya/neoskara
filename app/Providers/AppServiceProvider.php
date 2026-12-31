@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Site\GetSiteRegions;
+use App\Http\Middleware\EnsureAdminTwoFactor;
 use App\Models\User;
 use App\Shipping\Biteship\BiteshipShippingProvider;
 use App\Shipping\Fake\FakeShippingProvider;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +58,9 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn (): Password => $this->app->isProduction()
             ? Password::min(10)->max(255)->letters()->numbers()->uncompromised()
             : Password::min(10)->max(255)->letters()->numbers());
+
+        // 2FA admin dicek ulang juga di setiap request update komponen Livewire, bukan hanya saat halaman dibuka.
+        Livewire::addPersistentMiddleware([EnsureAdminTwoFactor::class]);
 
         // Dipakai middleware `can:access-admin` di semua route /admin; aksi per model dicek lagi lewat Policy.
         Gate::define('access-admin', fn (User $user): bool => $user->isAdmin());

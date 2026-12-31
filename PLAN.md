@@ -206,7 +206,7 @@ Membuat akun admin: `php artisan neoskara:make-admin` (email & nama boleh lewat 
 Keputusan:
 1. **Satu peran dulu**: kolom `users.is_admin` (tidak fillable). Gate `access-admin` di semua route `/admin` (middleware `auth` + `can:access-admin`, yang juga dijalankan ulang Livewire di setiap request update), dan setiap aksi dicek lagi lewat Policy (`ProductPolicy`, `CategoryPolicy`, `CollectionPolicy`, `ColorPolicy`, turunan `AdminOnlyPolicy`).
 2. **Login admin** di `App\Actions\Admin\Auth\LoginAdmin`: hanya akun `is_admin`; akun non-admin mendapat pesan yang sama dengan password salah. Rate limit 5 percobaan/menit per email+IP dan 20/menit per IP. Session di-regenerate setelah login. Tamu yang membuka `/admin/*` diarahkan ke `/admin/login` (sampai login pembeli ada di Tahap 4).
-3. **2FA admin belum dibuat**, dicatat sebagai lanjutan (rencana: TOTP + kode cadangan, wajib untuk semua admin sebelum go-live).
+3. **2FA admin** dibuat 31 Des 2026 (TOTP + kode cadangan, wajib untuk semua admin), lihat bagian 22.
 4. **Status tampil produk** diturunkan lewat enum `ProductStatus` (aktif, terjadwal, nonaktif, terhapus). Mengaktifkan produk tanpa tanggal terbit = terbit sekarang; tanggal mendatang = terjadwal.
 5. **Hapus produk = soft delete** (bisa dipulihkan dari filter "Terhapus"); tidak ada hapus permanen dari CMS supaya pesanan nanti tetap bisa merujuk produk/varian.
 6. **Varian**: warna × ukuran varian yang sudah tersimpan tidak bisa diubah (selalu dibaca ulang dari DB); untuk kombinasi lain admin menambah baris. Varian yang dibuang di-soft delete, dan kalau kombinasinya ditambah lagi, varian lama dipulihkan. SKU unik di seluruh tabel (termasuk yang terhapus), disimpan huruf besar, boleh ditukar antar-varian produk yang sama. Tombol "Buat varian" mengisi kombinasi warna × ukuran terpilih dengan harga dasar.
@@ -655,3 +655,18 @@ Branch `tahap-7-pesanan` (dari `seo-dasar`). **Dikerjakan sebelum Tahap 6 (Midtr
 - Email ke admin saat ada pesanan baru.
 - Teks halaman pesanan & email belum masuk `SiteTexts` (masih di `lang/id/*.php`).
 
+## 22. 2FA admin (31 Des 2026)
+
+Branch `tahap-7b-2fa-admin` (dari `tahap-7-pesanan`). Tidak bergantung pada email/SMTP.
+
+Keputusan:
+1. **Faktor kedua = aplikasi authenticator (TOTP, RFC 6238)**: Google Authenticator, Microsoft Authenticator, 2FAS, Authy, dll. Paket `pragmarx/google2fa` untuk kode, `bacon/bacon-qr-code` untuk QR SVG yang dibuat di server (rahasia tidak dikirim ke layanan QR luar). Kode ±30 detik diterima (jam HP meleset), kode yang sudah dipakai ditolak (`users.two_factor_last_step`).
+2. **Wajib untuk semua admin.** Middleware `EnsureAdminTwoFactor` di semua route admin (juga dijalankan ulang Livewire di setiap request update). Admin yang belum memasang hanya bisa membuka `/admin/keamanan`; admin yang sudah memasang tapi sesinya belum lolos kode dikeluarkan.
+3. **Login dua langkah.** `/admin/login` mengecek password tanpa login (`Auth::validate`), lalu sesi ditandai "menunggu kode" selama 5 menit dan admin diarahkan ke `/admin/login/kode`. Baru setelah kode benar `Auth::login` + regenerate session. Tanda "sudah lolos" di sesi terikat ke waktu aktivasi 2FA, jadi setelah reset/ganti HP sesi lain tidak lagi lolos.
+4. **Admin lama (sudah ada di server) tidak terkunci**: login pertama setelah deploy tetap pakai password, lalu langsung diarahkan ke halaman pemasangan (pindai QR, ketik kode pertama). Pasang secepatnya setelah deploy, karena sampai dipasang password saja masih cukup untuk sampai ke halaman pemasangan.
+5. **Pemulihan**: 8 kode cadangan sekali pakai (format `XXXX-XXXX-XXXX`, ditampilkan sekali, disimpan sebagai HMAC dengan APP_KEY). Dari `/admin/keamanan` admin bisa membuat kode cadangan baru atau ganti HP, keduanya butuh kode authenticator/kode cadangan yang sekarang. Jalan terakhir kalau HP dan kode cadangan hilang: `php artisan neoskara:admin-2fa-reset email-admin` dari terminal server (hPanel > SSH), yang menghapus authenticator, memutus semua sesi akun itu, lalu admin memasang ulang.
+6. **Penyimpanan**: `two_factor_secret` dan `two_factor_recovery_codes` memakai cast `encrypted` (APP_KEY). **Jangan ganti APP_KEY di server**: kalau berubah, semua admin harus di-reset dengan perintah di atas.
+7. **Pembatasan percobaan**: 5 kode salah/menit per akun, 20/menit per IP (login, ganti HP, buat kode baru); pemasangan 5/menit per akun+IP.
+8. Test: `actingAs()` di `tests/TestCase.php` menganggap admin sudah lolos 2FA; test 2FA memakai `actingAsWithoutTwoFactor()`.
+
+Deploy: `composer install --no-dev` (paket baru), `php artisan migrate --force`, build aset. Setelah deploy, Hanif login sekali dan memasang authenticator.

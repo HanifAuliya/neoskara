@@ -14,6 +14,7 @@
         ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'label' => __('admin.nav.customers')],
         ['route' => 'admin.subscribers.index', 'active' => 'admin.subscribers.*', 'label' => __('admin.nav.subscribers')],
         ['route' => 'admin.campaigns.index', 'active' => 'admin.campaigns.*', 'label' => __('admin.nav.campaigns')],
+        ['route' => 'admin.security', 'active' => 'admin.security', 'label' => __('admin.nav.security')],
     ];
 @endphp
 

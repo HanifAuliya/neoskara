@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Admin\Auth;
 
 use App\Actions\Admin\Auth\LoginAdmin;
+use App\Enums\AdminLoginResult;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
@@ -23,8 +24,16 @@ class Login extends Component
     {
         $this->validate();
 
-        $loginAdmin->handle($this->email, $this->password, (string) request()->ip());
+        $result = $loginAdmin->handle($this->email, $this->password, (string) request()->ip());
+        $this->reset('password');
 
+        if ($result === AdminLoginResult::TwoFactorRequired) {
+            $this->redirectRoute('admin.two-factor.challenge', navigate: false);
+
+            return;
+        }
+
+        // Belum memasang 2FA: middleware mengarahkan ke halaman pemasangan dulu.
         $this->redirectIntended(route('admin.dashboard'), navigate: false);
     }
 
