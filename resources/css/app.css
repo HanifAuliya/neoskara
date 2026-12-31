@@ -187,6 +187,91 @@
     transform: none;
 }
 
+/* Varian foto: foto terbuka dari bawah seperti tirai lalu sedikit mengecil ke ukuran aslinya. */
+.js [data-reveal='photo'] {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1s var(--ease-brand);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal='photo'] img {
+    transform: scale(1.12);
+    transition: transform 1.4s var(--ease-brand), opacity 0.45s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal='photo'].is-in {
+    clip-path: inset(0 0 0 0);
+}
+
+.js [data-reveal='photo'].is-in img {
+    transform: none;
+}
+
+/* Judul bagian: tiap baris naik dari balik garis bawahnya. */
+.js [data-reveal='title'] {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.4em;
+    transition:
+        clip-path 0.9s var(--ease-brand),
+        translate 0.9s var(--ease-brand);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal='title'].is-in {
+    clip-path: inset(0 0 -0.2em 0);
+    translate: 0 0;
+}
+
+/* Pindah halaman: halaman lama memudar, yang baru naik sedikit (browser yang mendukung saja). */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: page-out 0.25s ease both;
+}
+
+::view-transition-new(root) {
+    animation: page-in 0.45s var(--ease-brand) both;
+}
+
+@keyframes page-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+/* Foto banner bergeser lebih pelan dari halaman saat digulir (efek kedalaman), hanya di browser yang mendukung. */
+@supports (animation-timeline: scroll()) {
+    .hero-parallax {
+        animation: hero-parallax linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+    }
+
+    /* Diperbesar sedikit supaya bagian atas foto tidak terlihat kosong saat bergeser turun. */
+    @keyframes hero-parallax {
+        from {
+            transform: scale(1.15);
+        }
+        to {
+            transform: translateY(7%) scale(1.15);
+        }
+    }
+}
+
 /* Pembuka banner beranda: teks naik bergantian, foto pelan-pelan mendekat. Sekali saja saat halaman dibuka. */
 @keyframes hero-intro {
     from {
@@ -220,10 +305,22 @@
         scroll-behavior: auto;
     }
 
-    .js [data-reveal] {
+    .js [data-reveal],
+    .js [data-reveal] img {
         opacity: 1;
         transform: none;
+        translate: none;
+        clip-path: none;
         transition: none;
+    }
+
+    .hero-parallax {
+        animation: none;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
     }
 
     .animate-marquee,

@@ -10,7 +10,7 @@
     <div class="{{ BlockLayout::inner($s) }}">
         <header class="mb-7 md:mb-10" data-reveal>
             <x-kicker>{{ $content['kicker'] }}</x-kicker>
-            <h2 id="{{ $headingId }}" class="mt-2 {{ BlockLayout::title($s, 'text-[clamp(1.75rem,3.2vw,2.75rem)]') }}">{{ $content['title'] }}</h2>
+            <h2 id="{{ $headingId }}" class="mt-2 {{ BlockLayout::title($s, 'text-[clamp(1.75rem,3.2vw,2.75rem)]') }}" data-reveal="title" style="--reveal-delay: 120ms">{{ $content['title'] }}</h2>
         </header>
 
         <ul class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12">
