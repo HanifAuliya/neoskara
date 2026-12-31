@@ -12,9 +12,10 @@
     <div class="{{ BlockLayout::inner($s) }}">
         <ul class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($photos as $photo)
-                <li class="group relative overflow-hidden bg-surface-raised" data-reveal style="--reveal-delay: {{ ($loop->index % 5) * 70 }}ms">
+                <li class="img-skeleton group relative overflow-hidden" data-reveal style="--reveal-delay: {{ ($loop->index % 5) * 70 }}ms">
                     <img
                         src="{{ \App\Support\PublicImage::url($photo['src']) }}"
+                        @if ($srcset = \App\Support\PublicImage::srcset($photo['src'])) srcset="{{ $srcset }}" sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" @endif
                         alt="{{ $photo['alt'] }}"
                         loading="lazy"
                         decoding="async"

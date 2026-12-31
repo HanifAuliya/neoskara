@@ -9,7 +9,7 @@
 @endphp
 
 <article {{ $attributes->class('group relative') }} data-reveal>
-    <div class="relative aspect-[4/5] overflow-hidden bg-surface-raised">
+    <div class="img-skeleton relative aspect-[4/5] overflow-hidden">
         @if ($soldOut)
             <x-badge variant="light" class="absolute top-3 left-3 z-10">{{ __('store.product.sold_out') }}</x-badge>
         @elseif (filled($product->badge))
@@ -19,6 +19,7 @@
         @if ($image)
             <img
                 src="{{ $image->url() }}"
+                @if ($srcset = \App\Support\PublicImage::srcset($image->path)) srcset="{{ $srcset }}" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 33vw, 50vw" @endif
                 alt="{{ $image->alt }}"
                 loading="lazy"
                 decoding="async"
@@ -35,6 +36,7 @@
         @if ($hover)
             <img
                 src="{{ $hover->url() }}"
+                @if ($hoverSrcset = \App\Support\PublicImage::srcset($hover->path)) srcset="{{ $hoverSrcset }}" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 33vw, 50vw" @endif
                 alt=""
                 loading="lazy"
                 decoding="async"

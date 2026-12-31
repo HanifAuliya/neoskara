@@ -7,6 +7,7 @@ namespace App\Actions\Admin\Products;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Support\ImageFocus;
+use App\Support\ImageOptimizer;
 use App\Support\PublicImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -26,11 +27,7 @@ final class StoreProductImages
 
         try {
             foreach ($files as $file) {
-                $path = $file->store(PublicImage::UPLOAD_PREFIX.'products/'.$product->id, PublicImage::DISK);
-                if ($path === false) {
-                    throw new \RuntimeException('Gagal menyimpan foto.');
-                }
-                $stored[] = $path;
+                $stored[] = ImageOptimizer::store($file, PublicImage::UPLOAD_PREFIX.'products/'.$product->id);
             }
 
             return DB::transaction(function () use ($product, $stored, $colorId): array {

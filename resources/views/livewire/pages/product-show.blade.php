@@ -108,9 +108,10 @@
                                 'sm:col-span-2' => $loop->first && $images->count() % 2 === 1,
                             ])
                         >
-                            <figure class="grain relative m-0 overflow-hidden bg-surface-raised">
+                            <figure class="img-skeleton grain relative m-0 overflow-hidden">
                                 <img
                                     src="{{ $image->url() }}"
+                                    @if ($srcset = \App\Support\PublicImage::srcset($image->path)) srcset="{{ $srcset }}" sizes="(min-width: 1024px) 30vw, 100vw" @endif
                                     alt="{{ $image->alt }}"
                                     @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif
                                     decoding="async"

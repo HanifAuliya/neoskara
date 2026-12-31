@@ -232,6 +232,44 @@
     }
 }
 
+/*
+ * Tempat foto selama foto dimuat: kotak berkilau pelan seukuran foto (rasio sudah dipesan lewat aspect-*,
+ * jadi halaman tidak melompat), lalu foto muncul perlahan. Hanya aktif dengan JavaScript (.js) supaya foto
+ * tidak pernah tersembunyi kalau skrip gagal; app.js memberi data-loaded saat foto selesai dimuat.
+ */
+.img-skeleton {
+    background-color: var(--color-surface-raised);
+}
+
+.js .img-skeleton:has(img:not([data-loaded])) {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-surface) 70%, transparent) 50%, transparent 70%);
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.js .img-skeleton img {
+    transition: opacity 0.45s ease;
+}
+
+.js .img-skeleton img:not([data-loaded]) {
+    opacity: 0;
+}
+
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 120% 0;
+    }
+    to {
+        background-position: -120% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .img-skeleton:has(img:not([data-loaded])) {
+        animation: none;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

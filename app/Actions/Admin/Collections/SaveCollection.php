@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Actions\Admin\Collections;
 
 use App\Models\Collection;
+use App\Support\ImageOptimizer;
 use App\Support\PublicImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 final class SaveCollection
 {
@@ -25,10 +25,7 @@ final class SaveCollection
         $newBanner = null;
 
         if ($banner !== null) {
-            $newBanner = $banner->store(PublicImage::UPLOAD_PREFIX.'collections', PublicImage::DISK);
-            if ($newBanner === false) {
-                throw new RuntimeException('Gagal menyimpan banner.');
-            }
+            $newBanner = ImageOptimizer::store($banner, PublicImage::UPLOAD_PREFIX.'collections');
         }
 
         try {
