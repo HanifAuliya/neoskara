@@ -9,6 +9,15 @@
             <meta name="robots" content="noindex, nofollow">
         @endif
 
+        <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:title" content="{{ isset($title) ? $title.' | '.config('app.name') : config('app.name') }}">
+        <meta property="og:description" content="{{ $description ?? __('store.meta_description') }}">
+        <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+        <meta property="og:type" content="website">
+        @include('seo.organization')
+        @stack('head')
+
         <title>{{ isset($title) ? $title.' | '.config('app.name') : config('app.name') }}</title>
 
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">

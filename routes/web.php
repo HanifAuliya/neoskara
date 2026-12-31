@@ -8,6 +8,7 @@ use App\Http\Controllers\Account\LogoutController;
 use App\Http\Controllers\Account\VerifyEmailController;
 use App\Http\Controllers\Newsletter\ConfirmSubscriptionController;
 use App\Http\Controllers\Newsletter\OneClickUnsubscribeController;
+use App\Http\Controllers\Seo\SitemapController;
 use App\Livewire\Account\Addresses as AccountAddresses;
 use App\Livewire\Account\Dashboard as AccountDashboard;
 use App\Livewire\Account\ForgotPassword;
@@ -28,6 +29,7 @@ use App\Livewire\Pages\Shop;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', Home::class)->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::livewire('/shop', Shop::class)->name('shop');
 Route::livewire('/kategori/{category:slug}', Shop::class)->name('categories.show');

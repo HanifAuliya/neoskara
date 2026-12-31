@@ -1,0 +1,18 @@
+# Neoskara
+
+> Neoskara Indonesia adalah label streetwear dari Barabai, Hulu Sungai Tengah, Kalimantan Selatan (Borneo). Toko online ini menjual kaos, kemeja, celana, jaket, dan topi buatan Neoskara sendiri, dengan pesan #SAVEBORNEO.
+
+Harga dalam rupiah (IDR). Pengiriman ke seluruh Indonesia dari Barabai. Situs ini masih dalam tahap pratinjau.
+
+## Belanja
+
+- [Semua produk](https://neoskara.haniefforlan.site/shop): katalog lengkap dengan harga, ukuran, dan stok
+- [Peta situs](https://neoskara.haniefforlan.site/sitemap.xml): daftar semua halaman produk, kategori, dan koleksi
+
+## Tentang
+
+- [About Us](https://neoskara.haniefforlan.site/halaman/about-us): cerita brand Neoskara
+- [Community](https://neoskara.haniefforlan.site/halaman/community): komunitas #NeoFCteam
+- [Archive](https://neoskara.haniefforlan.site/halaman/archive): koleksi dan tema sebelumnya
+- [Ketentuan Layanan](https://neoskara.haniefforlan.site/halaman/ketentuan-layanan)
+- [Instagram](https://www.instagram.com/neoskara/)
